@@ -187,7 +187,7 @@
   .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media (max-width:520px){.purpose-row{grid-template-columns:1fr;gap:0}}
   .lvl{display:inline-block;padding:.05em .8em;border-radius:999px;font-size:.92em;font-weight:700;background:var(--red);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-  .id-foot{position:relative;flex:none;margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding:.4em 1em;background:rgba(0,0,0,.25);font-size:.68em;color:#dfe6f3}
+  .id-foot{position:relative;flex:none;margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;padding:.4em 1em;background:rgba(0,0,0,.25);font-size:.68em;color:#dfe6f3}
   .id-foot > div:first-child > div:first-child{font-size:.85em}
   .id-no{font-family:'Poppins',monospace;font-weight:700;color:var(--gold);font-size:1.25em;letter-spacing:.06em}
   .meter{margin-top:.4em;height:.45em;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden;width:72%}
@@ -254,6 +254,11 @@
   /* Image preview (used when the phone browser cannot download, e.g. Facebook app) */
   #imgView{position:fixed;inset:0;z-index:400;background:rgba(10,20,40,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;color:#fff}
   #imgView.show{display:flex}
+  #imgView [hidden]{display:none}
+  #imgView .imgview-howto{font-size:1rem;line-height:1.7;max-width:440px}
+  #imgView .imgview-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  #imgView .imgview-btns .btn{width:auto}
+  #imgView .imgview-close{color:#fff;border-color:rgba(255,255,255,.7)}
   #imgView img{max-width:100%;max-height:70vh;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 
   /* ================= PHONES (768px and smaller) ================= */
@@ -725,8 +730,11 @@
 
 <div id="imgView" role="dialog" aria-label="Image preview">
   <img id="imgViewPic" alt="រូបភាពសម្រាប់រក្សាទុក">
-  <p>👆 ចុចសង្កត់លើរូបភាពដើម្បី Save ទុកក្នុងទូរស័ព្ទ<br><small>(Long press the image to save)</small></p>
-  <button class="btn btn-gold" id="imgViewClose" style="width:auto">✕ បិទ (Close)</button>
+  <p class="imgview-howto">👆 ចុចសង្កត់លើរូបភាព ២ វិនាទី រួចជ្រើសរើស Save Image ដើម្បីរក្សាទុក</p>
+  <div class="imgview-btns">
+    <button type="button" class="btn btn-gold" id="imgViewShare" hidden>📤 Save / Share រូបភាព</button>
+    <button type="button" class="btn btn-outline imgview-close" id="imgViewClose">✕ បិទ (Close)</button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -874,7 +882,22 @@
 
   /* ---------- Download as picture (PNG) ---------- */
   const CAN_DOWNLOAD = 'download' in HTMLAnchorElement.prototype;
-  const showImage = url => { $('#imgViewPic').src = url; $('#imgView').classList.add('show'); };
+  // phones: show the picture too (long-press / Save-Share is easier than finding a downloaded file)
+  const IS_MOBILE = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  let shareFile = null;
+  const showImage = (url, file) => {
+    $('#imgViewPic').src = url;
+    shareFile = file || null;
+    // "Save / Share" only where the phone can share files (it opens the phone menu: Save Image, Messenger, Telegram…)
+    let canShare = false;
+    try { canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch {}
+    $('#imgViewShare').hidden = !canShare;
+    $('#imgView').classList.add('show');
+  };
+  $('#imgViewShare').onclick = async () => {
+    if (!shareFile) return;
+    try { await navigator.share({ files: [shareFile], title: 'MRO' }); } catch (e) { /* closed by the user */ }
+  };
   const saveAsPng = async (el, file, btn, fixedScale) => {
     if (!el || !el.offsetWidth) return;
     if (!window.html2canvas) { toast('⚠️ មិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស'); return; }
@@ -890,14 +913,20 @@
         onclone: doc => doc.querySelectorAll('.stamp, .idcard').forEach(n => { n.style.animation = 'none'; })
       });
       const url = canvas.toDataURL('image/png');
-      if (IN_APP || !CAN_DOWNLOAD) {
-        // Facebook / Messenger / Telegram etc. block downloads: show the picture so people can long-press it
-        showImage(url);
-      } else {
+      let pngFile = null;
+      try {
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+        if (blob) pngFile = new File([blob], file, { type: 'image/png' });
+      } catch {}
+      // Normal Chrome / Safari (computer and phone): download the PNG file as usual.
+      // Facebook / Messenger block this, so there we only show the picture.
+      if (!IN_APP && CAN_DOWNLOAD) {
         const a = document.createElement('a'); a.download = file; a.href = url;
         document.body.appendChild(a); a.click(); a.remove();
         toast('✅ បានទាញយក ' + file);
       }
+      // Facebook / Messenger and all phones: show the picture (long-press to save, or Save / Share)
+      if (IN_APP || IS_MOBILE || !CAN_DOWNLOAD) showImage(url, pngFile);
     } catch (err) {
       console.error(err);
       toast('⚠️ មិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស');
