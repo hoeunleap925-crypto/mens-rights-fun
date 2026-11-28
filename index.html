@@ -42,6 +42,11 @@
   .nav ul{list-style:none;display:flex;gap:4px}
   .nav ul a{color:#e8edf7;padding:8px 12px;border-radius:8px;font-size:.92rem;display:block;transition:.2s}
   .nav ul a:hover{background:rgba(212,175,55,.18);color:var(--gold-2)}
+  @media (min-width:961px){
+    .nav ul{gap:10px}
+    .nav ul a{border:1.5px solid rgba(212,175,55,.6);border-radius:999px;padding:6px 16px}
+    .nav ul a.active{border-color:var(--gold)}
+  }
   .burger{display:none;background:none;border:2px solid var(--gold);color:var(--gold);border-radius:8px;font-size:1.3rem;width:44px;height:40px;cursor:pointer}
   @media (max-width:960px){
     .burger{display:block}
