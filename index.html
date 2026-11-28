@@ -59,6 +59,8 @@
   .badge{display:inline-block;background:rgba(212,175,55,.15);border:1px solid var(--gold);color:var(--gold-2);padding:4px 14px;border-radius:999px;font-size:.85rem;margin-bottom:18px}
   .hero h1{font-size:clamp(1.8rem,4.6vw,3rem);line-height:1.55;margin-bottom:16px}
   .hero h1 span{color:var(--gold)}
+  .hero h1{margin-bottom:4px}
+  .hero-note{display:inline-block;font-weight:600;font-size:1rem;letter-spacing:.12em;color:#ffd9d9;border-top:2px solid var(--red);padding-top:6px;margin-bottom:6px}
   .hero p.sub{font-size:1.08rem;color:#d7deeb;max-width:620px}
   .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
   .btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;font:inherit;font-weight:600;padding:12px 22px;border-radius:10px;transition:transform .15s, box-shadow .15s;font-size:1rem}
@@ -365,8 +367,7 @@
         <div>
           <span class="badge">🏛️ វិបផតថលផ្លូវការ (មិនសូវផ្លូវការ) · Official-ish Portal</span>
           <h1 class="kh">អង្គការ<span>សិទ្ធិបុរស</span></h1>
-          <p class="sub">ទីពឹងចុងក្រោយរបស់បុរសៗដែលកំពុងរងការគាបសង្កត់ផ្នែកហិរញ្ញវត្ថុ និងសេរីភាពពេលរាត្រី (បង្កើតឡើងដើម្បីកម្សាន្តសប្បាយប៉ុណ្ណោះ)។</p>
-          <p class="sub" style="font-size:.9rem;margin-top:6px;opacity:.8">The last hope for men suffering from financial oppression and a lack of night-time freedom. (For entertainment only.)</p>
+          <p class="hero-note">NOT A GENUINE INSTITUTION</p>
           <div class="cta">
             <a href="#member" class="btn btn-gold">🪪 ចុះឈ្មោះជាសមាជិក</a>
             <a href="#permission" class="btn btn-red">📝 បង្កើតលិខិតសុំច្បាប់ប្រពន្ធ</a>
@@ -486,12 +487,24 @@
               <input id="mAge" type="number" inputmode="numeric" min="1" max="120" required placeholder="ឧ. ៣០">
             </div>
           </div>
-          <label for="mLevel">កម្រិតនៃការខ្លាចប្រពន្ធ (Fear Level)</label>
-          <select id="mLevel">
-            <option value="1">កម្រិតស្រាល (Mild)</option>
-            <option value="2">កម្រិតមធ្យម (Medium)</option>
-            <option value="3">កម្រិតធ្ងន់ធ្ងរ / ប្រធានសមាគម (Severe / President)</option>
-          </select>
+          <div class="form-row">
+            <div>
+              <label for="mWho">ខ្លាចអ្នកណា? (Who)</label>
+              <select id="mWho">
+                <option value="w">ប្រពន្ធ</option>
+                <option value="g">សង្សារ</option>
+              </select>
+            </div>
+            <div>
+              <label for="mLevel">កម្រិត (Level)</label>
+              <select id="mLevel">
+                <option value="0">អត់</option>
+                <option value="1" selected>ស្រាល</option>
+                <option value="2">មធ្យម</option>
+                <option value="3">ធ្ងន់ធ្ងរ</option>
+              </select>
+            </div>
+          </div>
           <label for="mPhoto">រូបថតរបស់អ្នក (Your Photo)</label>
           <div class="photo-pick">
             <div class="photo-thumb" id="mPhotoThumb" hidden></div>
@@ -523,7 +536,7 @@
                     <div><div class="k">ភេទ / Sex</div><div class="v" id="cSex">—</div></div>
                     <div><div class="k">អាយុ / Age</div><div class="v" id="cAge">—</div></div>
                   </div>
-                  <div class="k">កម្រិតខ្លាចប្រពន្ធ / Fear Level</div>
+                  <div class="k" id="cLevelLabel">កម្រិតខ្លាចប្រពន្ធ / Fear Level</div>
                   <div><span class="lvl" id="cLevel">កម្រិតស្រាល</span></div>
                   <div class="meter"><i id="cMeter" style="width:33%"></i></div>
                   <div class="k" style="margin-top:.4em">ចេញថ្ងៃ / Issued</div>
@@ -549,9 +562,8 @@
   <section class="hotline">
     <div class="container">
       <h2 class="moul">ខ្សែទូរស័ព្ទបន្ទាន់ 24/7</h2>
-      <div class="phone">☎ 1-800-ខ្លាច-ប្រពន្ធ</div>
-      <p>សម្រាប់ករណីភ្លេចថ្ងៃខួប ទិញម្ហូបខុស ឬឆ្លើយសារយឺត ៥ នាទី។ (លេខនេះមិនដំណើរការទេ 😂)</p>
-      <p style="margin-top:14px">ប្រពន្ធដើរមកជិតហើយ? ចុចប៊ូតុងក្រហម <b>ប៊ូតុងអាសន្ន</b> នៅជ្រុងខាងស្តាំខាងក្រោម! 🚨</p>
+      <div class="phone">COMING SOON</div>
+      <p>មកដល់ឆាប់ៗនេះ</p>
     </div>
   </section>
 </main>
@@ -561,7 +573,6 @@
     <div class="foot-grid">
       <div class="brand"><img class="emblem" src="logo-web.png" alt="ឡូហ្គោ អង្គការសិទ្ធិបុរស">
         <div><div class="t1 moul" style="color:#fff">អង្គការសិទ្ធិបុរស</div><div class="t2">Men's Rights Organization (Just For Fun)</div></div></div>
-      <div>📍 ទីស្នាក់ការ៖ ហាងកាហ្វេជ្រុងផ្លូវ (ពេលប្រពន្ធអនុញ្ញាត)</div>
     </div>
     <div class="disclaimer">
       <b>បញ្ជាក់៖</b> គេហទំព័រនេះបង្កើតឡើងក្នុងគោលបំណងកម្សាន្តសប្បាយ (Parody / Just For Fun) តែប៉ុណ្ណោះ មិនមែនជាស្ថាប័នផ្លូវការឡើយ។ សូមគោរព និងស្រឡាញ់ភរិយារបស់អ្នក! ❤️
@@ -760,10 +771,17 @@
   $('#imgView').addEventListener('click', e => { if (e.target.id === 'imgView') $('#imgView').classList.remove('show'); });
 
   /* ---------- Member card ---------- */
+  // key is '1'..'3' for wife, 'g1'..'g3' for girlfriend
+  const levelKey = () => ($('#mWho').value === 'g' ? 'g' : '') + $('#mLevel').value;
   const LEVELS = {
+    0:{ t:'អត់ខ្លាច / វីរបុរស', w:'0%', face:'😎', bg:'#1565c0' },
     1:{ t:'កម្រិតស្រាល', w:'33%', face:'🙂', bg:'#2e7d32' },
     2:{ t:'កម្រិតមធ្យម', w:'66%', face:'😰', bg:'#c77700' },
-    3:{ t:'កម្រិតធ្ងន់ធ្ងរ / ប្រធានសមាគម', w:'100%', face:'😱', bg:'#B22222' }
+    3:{ t:'កម្រិតធ្ងន់ធ្ងរ / ប្រធានសមាគម', w:'100%', face:'😱', bg:'#B22222' },
+    g0:{ t:'អត់ខ្លាច / វីរបុរស', w:'0%', face:'😎', bg:'#1565c0', gf:true },
+    g1:{ t:'កម្រិតស្រាល', w:'33%', face:'😊', bg:'#2e7d32', gf:true },
+    g2:{ t:'កម្រិតមធ្យម', w:'66%', face:'🥺', bg:'#c77700', gf:true },
+    g3:{ t:'កម្រិតធ្ងន់ធ្ងរ / ទាសករស្នេហ៍', w:'100%', face:'😵', bg:'#B22222', gf:true }
   };
   const genId = () => `MRO-${String(Math.floor(Math.random()*10000)).padStart(4,'0')}`;
   $('#cDate').textContent = khDate(now);
@@ -790,7 +808,7 @@
       p.classList.add('has-pic'); p.textContent = '';
     } else {
       p.style.backgroundImage = t.style.backgroundImage = '';
-      p.classList.remove('has-pic'); p.textContent = LEVELS[$('#mLevel').value].face;
+      p.classList.remove('has-pic'); p.textContent = LEVELS[levelKey()].face;
     }
     t.hidden = $('#mPhotoClear').hidden = !photoURL;
   };
@@ -829,7 +847,8 @@
 
   $('#cardForm').addEventListener('submit', e => {
     e.preventDefault();
-    const L = LEVELS[$('#mLevel').value];
+    const L = LEVELS[levelKey()];
+    $('#cLevelLabel').textContent = L.gf ? 'កម្រិតខ្លាចសង្សារ / Fear Level' : 'កម្រិតខ្លាចប្រពន្ធ / Fear Level';
     $('#cName').textContent = $('#mName').value.trim();
     $('#cSex').textContent = $('#mSex').value;
     $('#cAge').textContent = kh($('#mAge').value) + ' ឆ្នាំ';
