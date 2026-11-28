@@ -881,11 +881,11 @@
       } catch (e) { console.warn('image not inlined', src, e); }
     }));
   };
-  const saveAsPng = async (el, file, btn, fixedScale) => {
-    if (!el || !el.offsetWidth) return;
-    if (!window.html2canvas) { toast('⚠️ មិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស'); return; }
+  const saveAsPng = async (el, file, btn, fixedScale, loadingText) => {
+    if (!el || !el.offsetWidth) { alert('Error: nothing to capture (រកមិនឃើញរូបភាព)'); return; }
+    if (!window.html2canvas) { alert('Error: html2canvas did not load. សូមពិនិត្យអ៊ីនធឺណិត ហើយបើកទំព័រម្តងទៀត'); return; }
     const label = btn.innerHTML;
-    btn.disabled = true; btn.innerHTML = '⏳ កំពុងបង្កើតរូបភាព...';
+    btn.disabled = true; btn.innerHTML = loadingText || '⏳ កំពុងបង្កើតរូបភាព...';
     try {
       await document.fonts.ready;
       await inlineImages(el);
@@ -896,24 +896,31 @@
         ignoreElements: n => n.classList && n.classList.contains('shine'),
         onclone: doc => doc.querySelectorAll('.stamp, .idcard').forEach(n => { n.style.animation = 'none'; })
       });
-      const url = canvas.toDataURL('image/png');
+      // A Blob link is lighter for phones than a very long data: link; fall back to data: if needed
+      let url, isBlob = false;
+      const blob = await new Promise(r => { try { canvas.toBlob(r, 'image/png'); } catch { r(null); } });
+      if (blob) { url = URL.createObjectURL(blob); isBlob = true; } else url = canvas.toDataURL('image/png');
       const a = document.createElement('a'); a.download = file; a.href = url;
       document.body.appendChild(a); a.click(); a.remove();
+      if (isBlob) setTimeout(() => URL.revokeObjectURL(url), 60000);
       toast('✅ បានទាញយក ' + file);
     } catch (err) {
       console.error(err);
-      toast('⚠️ មិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស');
+      alert('Error: ' + (err && err.message ? err.message : err) + '\nមិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស');
     } finally {
       btn.disabled = false; btn.innerHTML = label;
     }
   };
   // The letter is downloaded as a full A4 page: copy it into a hidden A4-sized box, take the picture, remove the box
   $('#dlSlip').onclick = async e => {
-    const slip = $('#slip'); if (!slip) return;
+    const btn = e.currentTarget;
+    const slip = $('#slip');
+    if (!slip) { alert('Error: សូមចុច "ចេញលិខិតផ្លូវការ" ជាមុនសិន (make the letter first)'); return; }
     const page = document.createElement('div'); page.className = 'a4-page';
     const copy = slip.cloneNode(true); copy.removeAttribute('id');
     page.appendChild(copy); document.body.appendChild(page);
-    try { await saveAsPng(copy, 'MRO-Permission-Slip-A4.png', e.currentTarget); }
+    // fixed A4 size 794×1123 at 2× = 1588×2246 px: sharp, and small enough for phone memory
+    try { await saveAsPng(copy, 'MRO-Permission-Slip-A4.png', btn, 2, '⏳ កំពុងបង្កើតលិខិត...'); }
     finally { page.remove(); }
   };
 
