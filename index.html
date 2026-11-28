@@ -252,14 +252,6 @@
   .nav ul a.active{background:var(--gold);color:var(--navy)}
 
   /* Image preview (used when the phone browser cannot download, e.g. Facebook app) */
-  #imgView{position:fixed;inset:0;z-index:400;background:rgba(10,20,40,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;color:#fff}
-  #imgView.show{display:flex}
-  #imgView [hidden]{display:none}
-  #imgView .imgview-howto{font-size:1rem;line-height:1.7;max-width:440px}
-  #imgView .imgview-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-  #imgView .imgview-btns .btn{width:auto}
-  #imgView .imgview-close{color:#fff;border-color:rgba(255,255,255,.7)}
-  #imgView img{max-width:100%;max-height:70vh;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 
   /* ================= PHONES (768px and smaller) ================= */
   @media (max-width:768px){
@@ -728,15 +720,6 @@
   </div>
 </div>
 
-<div id="imgView" role="dialog" aria-label="Image preview">
-  <img id="imgViewPic" alt="រូបភាពសម្រាប់រក្សាទុក">
-  <p class="imgview-howto">👆 ចុចសង្កត់លើរូបភាព ២ វិនាទី រួចជ្រើសរើស Save Image ដើម្បីរក្សាទុក</p>
-  <div class="imgview-btns">
-    <button type="button" class="btn btn-gold" id="imgViewShare" hidden>📤 Save / Share រូបភាព</button>
-    <button type="button" class="btn btn-outline imgview-close" id="imgViewClose">✕ បិទ (Close)</button>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script>
@@ -881,23 +864,6 @@
   $('#printSlip').onclick = () => { document.body.classList.add('print-slip'); window.print(); setTimeout(() => document.body.classList.remove('print-slip'), 500); };
 
   /* ---------- Download as picture (PNG) ---------- */
-  const CAN_DOWNLOAD = 'download' in HTMLAnchorElement.prototype;
-  // phones: show the picture too (long-press / Save-Share is easier than finding a downloaded file)
-  const IS_MOBILE = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  let shareFile = null;
-  const showImage = (url, file) => {
-    $('#imgViewPic').src = url;
-    shareFile = file || null;
-    // "Save / Share" only where the phone can share files (it opens the phone menu: Save Image, Messenger, Telegram…)
-    let canShare = false;
-    try { canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch {}
-    $('#imgViewShare').hidden = !canShare;
-    $('#imgView').classList.add('show');
-  };
-  $('#imgViewShare').onclick = async () => {
-    if (!shareFile) return;
-    try { await navigator.share({ files: [shareFile], title: 'MRO' }); } catch (e) { /* closed by the user */ }
-  };
   // Turn every picture (logo, signature, stamp) into Base64 inside the copy before the capture,
   // so the canvas is never "tainted" and toDataURL always works (also inside Facebook / Messenger).
   const dataCache = {};
@@ -931,20 +897,9 @@
         onclone: doc => doc.querySelectorAll('.stamp, .idcard').forEach(n => { n.style.animation = 'none'; })
       });
       const url = canvas.toDataURL('image/png');
-      let pngFile = null;
-      try {
-        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
-        if (blob) pngFile = new File([blob], file, { type: 'image/png' });
-      } catch {}
-      // Normal Chrome / Safari (computer and phone): download the PNG file as usual.
-      // Facebook / Messenger block this, so there we only show the picture.
-      if (!IN_APP && CAN_DOWNLOAD) {
-        const a = document.createElement('a'); a.download = file; a.href = url;
-        document.body.appendChild(a); a.click(); a.remove();
-        toast('✅ បានទាញយក ' + file);
-      }
-      // Facebook / Messenger and all phones: show the picture (long-press to save, or Save / Share)
-      if (IN_APP || IS_MOBILE || !CAN_DOWNLOAD) showImage(url, pngFile);
+      const a = document.createElement('a'); a.download = file; a.href = url;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('✅ បានទាញយក ' + file);
     } catch (err) {
       console.error(err);
       toast('⚠️ មិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស');
@@ -961,8 +916,6 @@
     try { await saveAsPng(copy, 'MRO-Permission-Slip-A4.png', e.currentTarget); }
     finally { page.remove(); }
   };
-  $('#imgViewClose').onclick = () => $('#imgView').classList.remove('show');
-  $('#imgView').addEventListener('click', e => { if (e.target.id === 'imgView') $('#imgView').classList.remove('show'); });
 
   /* ---------- Member card ---------- */
   // key is '1'..'3' for wife, 'g1'..'g3' for girlfriend
