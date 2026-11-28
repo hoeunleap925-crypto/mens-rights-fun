@@ -170,7 +170,7 @@
   .id-top img{width:2.5em;height:2.5em}
   .id-top .a{font-size:.95em;font-weight:700;line-height:1.3}
   .id-top .b{font-size:.6em;font-weight:600;letter-spacing:.04em}
-  .id-body{position:relative;flex:1 1 auto;min-height:0;display:flex;gap:.9em;padding:.8em 1em}
+  .id-body{position:relative;flex:1 1 auto;min-height:0;display:flex;gap:.9em;padding:.8em 1em;overflow:hidden}
   /* With a photo: same gold frame as without a photo; the photo just fills the box */
   .id-photo.has-pic{overflow:hidden}
   .id-photo .photo-img{display:block;width:100%;height:100%;object-fit:cover;border-radius:.2em}
@@ -254,6 +254,9 @@
   /* Image preview (used when the phone browser cannot download, e.g. Facebook app) */
   #imgView{position:fixed;inset:0;z-index:400;background:rgba(10,20,40,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;color:#fff}
   #imgView.show{display:flex}
+  #imgView [hidden]{display:none}
+  #imgView .imgview-tip{font-size:.82rem;opacity:.85;max-width:440px;line-height:1.6}
+  #imgView .imgview-close{color:#fff;border-color:rgba(255,255,255,.6)}
   #imgView img{max-width:100%;max-height:70vh;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 
   /* ================= PHONES (768px and smaller) ================= */
@@ -726,7 +729,9 @@
 <div id="imgView" role="dialog" aria-label="Image preview">
   <img id="imgViewPic" alt="រូបភាពសម្រាប់រក្សាទុក">
   <p>👆 ចុចសង្កត់លើរូបភាពដើម្បី Save ទុកក្នុងទូរស័ព្ទ<br><small>(Long press the image to save)</small></p>
-  <button class="btn btn-gold" id="imgViewClose" style="width:auto">✕ បិទ (Close)</button>
+  <button class="btn btn-gold" id="imgViewShare" style="width:auto" hidden>📤 រក្សាទុក / ចែករំលែក (Save / Share)</button>
+  <p class="imgview-tip">បើ Save មិនបាន៖ ចុច <b>•••</b> នៅជ្រុងខាងលើស្តាំ → <b>Open in browser</b> (Safari / Chrome) ហើយចុចទាញយកម្តងទៀត។<br><small>Can't save? Tap ••• at the top right → Open in browser, then download again.</small></p>
+  <button class="btn btn-outline imgview-close" id="imgViewClose" style="width:auto">✕ បិទ (Close)</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -874,7 +879,20 @@
 
   /* ---------- Download as picture (PNG) ---------- */
   const CAN_DOWNLOAD = 'download' in HTMLAnchorElement.prototype;
-  const showImage = url => { $('#imgViewPic').src = url; $('#imgView').classList.add('show'); };
+  let shareFile = null;
+  const showImage = (url, file) => {
+    $('#imgViewPic').src = url;
+    shareFile = file || null;
+    // Phones that allow it get a real Save/Share button (it opens the phone's "Save Image" menu)
+    let canShare = false;
+    try { canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch {}
+    $('#imgViewShare').hidden = !canShare;
+    $('#imgView').classList.add('show');
+  };
+  $('#imgViewShare').onclick = async () => {
+    if (!shareFile) return;
+    try { await navigator.share({ files: [shareFile], title: 'MRO' }); } catch (e) { /* closed by the user */ }
+  };
   const saveAsPng = async (el, file, btn, fixedScale) => {
     if (!el || !el.offsetWidth) return;
     if (!window.html2canvas) { toast('⚠️ មិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស'); return; }
@@ -891,8 +909,13 @@
       });
       const url = canvas.toDataURL('image/png');
       if (IN_APP || !CAN_DOWNLOAD) {
-        // Facebook / Messenger / Telegram etc. block downloads: show the picture so people can long-press it
-        showImage(url);
+        // Facebook / Messenger / Telegram etc. block downloads: show the picture (long-press, Share, or open in browser)
+        let pngFile = null;
+        try {
+          const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+          if (blob) pngFile = new File([blob], file, { type: 'image/png' });
+        } catch {}
+        showImage(url, pngFile);
       } else {
         const a = document.createElement('a'); a.download = file; a.href = url;
         document.body.appendChild(a); a.click(); a.remove();
@@ -936,11 +959,22 @@
   /* Card text size follows the card width (same look on every screen and every browser).
      Everything on the card is sized in "em", so the whole card scales like a picture. */
   const CARD_FONT = 0.0348;
-  const fitCard = c => { const w = c.offsetWidth; if (w) c.style.fontSize = (w * CARD_FONT) + 'px'; };
+  // Some phones (e.g. iPhone inside Messenger) draw Khmer text taller. If the middle text is too tall
+  // for its space, make only that text a little smaller until it fits, so it never covers the bottom bar.
+  const fitInfo = c => {
+    const info = c.querySelector('.id-info');
+    if (!info) return;
+    info.style.fontSize = '';
+    if (!info.clientHeight) return;            // card not visible yet
+    let k = 1;
+    while (info.scrollHeight > info.clientHeight + 1 && k > 0.6) { k -= 0.04; info.style.fontSize = (0.78 * k) + 'em'; }
+  };
+  const fitCard = c => { const w = c.offsetWidth; if (w) { c.style.fontSize = (w * CARD_FONT) + 'px'; fitInfo(c); } };
   const cardObserver = 'ResizeObserver' in window ? new ResizeObserver(es => es.forEach(e => fitCard(e.target))) : null;
   const watchCard = c => { fitCard(c); if (cardObserver) cardObserver.observe(c); };
   window.addEventListener('resize', () => document.querySelectorAll('.idcard').forEach(fitCard));
   watchCard($('#idcard'));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => document.querySelectorAll('.idcard').forEach(fitCard));
 
   /* QR code on the card (made in the browser, works offline once the page has loaded) */
   const SITE_URL = 'https://mrocambodia.site/';
@@ -1013,6 +1047,7 @@
 
   let cardReady = !MEMBER_API; // with the database on, the card can be downloaded only after it gets its real ID
   const finishCard = () => {
+    fitCard($('#idcard'));
     const c = $('#idcard'); c.animate([{transform:'rotateY(90deg)'},{transform:'rotateY(0)'}], {duration:500, easing:'ease-out'});
     toast('🎉 សូមស្វាគមន៍សមាជិកថ្មី! ' + $('#cId').textContent);
   };
@@ -1068,6 +1103,7 @@
     copy.removeAttribute('id'); copy.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
     box.appendChild(copy); document.body.appendChild(box);
     copy.style.fontSize = (856 * CARD_FONT) + 'px';
+    fitInfo(copy);
     saveAsPng(copy, 'MRO-Member-Card.png', btn, 2).finally(() => box.remove());
   };
 
