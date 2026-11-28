@@ -2,7 +2,8 @@
 <html lang="km">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0F2C59">
 <title>អង្គការសិទ្ធិបុរស - Men's Rights Organization (Just For Fun)</title>
 <meta name="description" content="គេហទំព័រកម្សាន្ត (Parody) — Men's Rights Organization, Just For Fun.">
 <link rel="icon" type="image/png" href="logo-web.png">
@@ -17,8 +18,8 @@
     --radius:16px; --shadow:0 10px 30px rgba(15,44,89,.12);
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{font-family:'Poppins','Kantumruy Pro',sans-serif;background:var(--cream);color:var(--ink);line-height:1.7;overflow-x:hidden}
+  html{scroll-behavior:smooth;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{font-family:'Poppins','Kantumruy Pro',sans-serif;background:var(--cream);color:var(--ink);line-height:1.7;overflow-x:hidden;overflow-x:clip}
   .kh{font-family:'Kantumruy Pro','Poppins',sans-serif}
   .moul{font-family:'Moul','Kantumruy Pro',serif;font-weight:400}
   a{color:inherit;text-decoration:none}
@@ -77,17 +78,6 @@
   @keyframes blink{50%{opacity:.2}}
   @media (max-width:860px){.hero-grid{grid-template-columns:1fr}.hero-emblem{order:-1}.hero-emblem img{width:180px}.stats{grid-template-columns:1fr}}
 
-  /* ---------- Missions ---------- */
-  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
-  .card{background:#fff;border-radius:var(--radius);padding:28px 22px;box-shadow:var(--shadow);border-top:5px solid var(--gold);position:relative;transition:transform .2s}
-  .card:hover{transform:translateY(-6px)}
-  .card .ico{font-size:2.4rem;margin-bottom:10px}
-  .card .no{position:absolute;top:14px;right:16px;font-weight:800;color:rgba(15,44,89,.12);font-size:2.2rem}
-  .card h3{color:var(--navy);font-size:1.15rem;line-height:1.5;margin-bottom:8px}
-  .card p{color:var(--muted);font-size:.95rem}
-  .card .en{display:block;margin-top:10px;font-size:.8rem;color:var(--red);font-weight:600}
-  @media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}}
-  @media (max-width:560px){.cards{grid-template-columns:1fr}}
 
   /* ---------- Rules ---------- */
   #rules{background:#fff}
@@ -113,7 +103,7 @@
 
   /* ---------- Permission slip ---------- */
   #permission{background:linear-gradient(180deg,var(--cream),#f3ecdc)}
-  .slip{background:#fffdf6;border:1px solid #d9c98f;padding:38px 34px;position:relative;box-shadow:var(--shadow);font-family:'Kantumruy Pro','Poppins',sans-serif;
+  .slip{background:#fffdf6;border:1px solid #d9c98f;padding:38px 34px;position:relative;overflow:hidden;overflow-wrap:anywhere;box-shadow:var(--shadow);font-family:'Kantumruy Pro','Poppins',sans-serif;
     background-image:linear-gradient(rgba(212,175,55,.06) 1px,transparent 1px);background-size:100% 32px}
   .slip::before{content:"";position:absolute;inset:8px;border:2px double var(--gold);pointer-events:none}
   .slip-head{text-align:center;margin-bottom:22px}
@@ -135,26 +125,30 @@
 
   /* ---------- ID card ---------- */
   #member{background:#fff}
-  .idcard-wrap{display:flex;justify-content:center}
-  .idcard{width:min(460px,100%);aspect-ratio:1.586/1;border-radius:18px;overflow:hidden;position:relative;color:#fff;
+  /* The card is sized in "em", and its font-size follows the card width,
+     so the whole card shrinks proportionally on small phones (like a picture). */
+  .idcard-wrap{display:flex;justify-content:center;container-type:inline-size}
+  .idcard{width:min(460px,100%);aspect-ratio:1.586/1;border-radius:1.15em;overflow:hidden;position:relative;color:#fff;line-height:1.45;
+    font-size:16px;font-size:min(16px,3.48cqw);
     background:linear-gradient(135deg,var(--navy) 0%,#1d4b8f 55%,var(--navy) 100%);box-shadow:0 20px 40px rgba(15,44,89,.35);font-family:'Kantumruy Pro','Poppins',sans-serif}
   .idcard::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 8px,transparent 8px 16px)}
   .idcard .shine{position:absolute;top:-60%;left:-30%;width:60%;height:220%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transform:rotate(25deg);animation:shine 4s infinite}
   @keyframes shine{to{left:130%}}
-  .id-top{position:relative;display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(90deg,var(--gold),var(--gold-2));color:var(--navy)}
-  .id-top img{width:40px;height:40px}
-  .id-top .a{font-size:.95rem;font-weight:700;line-height:1.2}
-  .id-top .b{font-size:.6rem;font-weight:600;letter-spacing:.6px}
-  .id-body{position:relative;display:flex;gap:14px;padding:14px 16px}
-  .id-photo{width:27%;aspect-ratio:3/4;border-radius:10px;background:linear-gradient(180deg,#e9eef7,#c5d1e6);border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:2.6rem;flex:0 0 auto}
-  .id-info{flex:1;min-width:0;font-size:.78rem}
-  .id-info .k{color:var(--gold-2);font-size:.62rem;text-transform:uppercase;letter-spacing:.6px}
-  .id-info .v{font-weight:700;font-size:.98rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .lvl{display:inline-block;padding:1px 10px;border-radius:999px;font-size:.72rem;font-weight:700;background:var(--red)}
-  .id-foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:6px 16px;background:rgba(0,0,0,.25);font-size:.68rem;color:#dfe6f3}
-  .id-no{font-family:'Poppins',monospace;font-weight:700;color:var(--gold);font-size:.85rem;letter-spacing:1px}
-  .barcode{height:22px;width:110px;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 4px,#fff 4px 5px,transparent 5px 8px,#fff 8px 11px,transparent 11px 12px)}
-  .meter{margin-top:6px;height:6px;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden;width:90%}
+  .id-top{position:relative;display:flex;align-items:center;gap:.6em;padding:.6em 1em;background:linear-gradient(90deg,var(--gold),var(--gold-2));color:var(--navy)}
+  .id-top img{width:2.5em;height:2.5em}
+  .id-top .a{font-size:.95em;font-weight:700;line-height:1.3}
+  .id-top .b{font-size:.6em;font-weight:600;letter-spacing:.04em}
+  .id-body{position:relative;display:flex;gap:.9em;padding:.8em 1em}
+  .id-photo{width:24%;aspect-ratio:3/4;border-radius:.6em;background:linear-gradient(180deg,#e9eef7,#c5d1e6);border:.19em solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:2.4em;flex:0 0 auto}
+  .id-info{flex:1;min-width:0;font-size:.78em}
+  .id-info .k{color:var(--gold-2);font-size:.8em;text-transform:uppercase;letter-spacing:.04em}
+  .id-info .v{font-weight:700;font-size:1.25em;margin-bottom:.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lvl{display:inline-block;padding:.05em .8em;border-radius:999px;font-size:.92em;font-weight:700;background:var(--red);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .id-foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:.4em 1em;background:rgba(0,0,0,.25);font-size:.68em;color:#dfe6f3}
+  .id-foot > div:first-child > div:first-child{font-size:.85em}
+  .id-no{font-family:'Poppins',monospace;font-weight:700;color:var(--gold);font-size:1.25em;letter-spacing:.06em}
+  .barcode{height:2em;width:10em;background:repeating-linear-gradient(90deg,#fff 0 2px,transparent 2px 4px,#fff 4px 5px,transparent 5px 8px,#fff 8px 11px,transparent 11px 12px)}
+  .meter{margin-top:.4em;height:.45em;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden;width:90%}
   .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red))}
 
   /* ---------- Hotline + footer ---------- */
@@ -202,6 +196,90 @@
   .back-home:hover{background:var(--navy);color:#fff}
   .nav ul a.active{background:var(--gold);color:var(--navy)}
 
+  /* Image preview (used when the phone browser cannot download, e.g. Facebook app) */
+  #imgView{position:fixed;inset:0;z-index:400;background:rgba(10,20,40,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;color:#fff}
+  #imgView.show{display:flex}
+  #imgView img{max-width:100%;max-height:70vh;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+
+  /* ================= PHONES (768px and smaller) ================= */
+  @media (max-width:768px){
+    body{line-height:1.8}
+    .container{width:auto;margin-inline:16px}
+    section{padding:44px 0;scroll-margin-top:70px}
+    .section-title{margin-bottom:26px}
+    .section-title h2{font-size:1.35rem;line-height:1.8}
+    .section-title p{font-size:.88rem}
+
+    /* Ribbon + compact header */
+    .ribbon{font-size:.7rem;padding:4px 10px;line-height:1.5}
+    .ribbon .en{display:none}
+    .nav{padding:6px 0;gap:10px}
+    .brand{gap:8px;min-width:0}
+    .brand > div{min-width:0}
+    .emblem{width:40px;height:40px;flex-basis:40px}
+    .brand .t1{font-size:.95rem;line-height:1.6}
+    .brand .t2{font-size:.56rem;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .burger{display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px}
+    .nav ul{padding:6px 16px 14px;max-height:calc(100vh - 70px);overflow-y:auto;box-shadow:0 12px 20px rgba(0,0,0,.3)}
+    .nav ul a{padding:12px 14px;font-size:1rem;min-height:44px;border-bottom:1px solid rgba(255,255,255,.08)}
+
+    /* Hero */
+    .hero{padding:30px 0 40px}
+    .hero-grid{gap:18px}
+    .hero-emblem img{width:150px}
+    .badge{font-size:.72rem;padding:3px 12px;margin-bottom:12px}
+    .hero h1{font-size:1.5rem;line-height:1.8;margin-bottom:10px}
+    .hero p.sub{font-size:.95rem;line-height:1.8}
+    .cta{flex-direction:column;gap:10px;margin-top:20px}
+    .stats{grid-template-columns:1fr;gap:10px;margin-top:28px}
+    .stat{padding:14px}
+    .stat .num{font-size:1.7rem}
+
+    /* Rules */
+    .rules{padding:28px 16px 16px}
+    .rules li{flex-direction:column;gap:6px;padding:12px 0}
+    .rules li::before{align-self:flex-start;margin-top:0}
+
+    /* Forms and buttons: full width, big touch targets */
+    .tool{grid-template-columns:1fr;gap:20px}
+    .panel{padding:20px 16px}
+    input,select{min-height:48px;font-size:16px} /* 16px stops iPhone from zooming in */
+    .btn{width:100%;justify-content:center;min-height:48px;padding:12px 16px}
+    .row-btns{flex-direction:column;gap:10px}
+    .back-home{min-height:44px}
+    .placeholder-box{min-height:180px;padding:20px}
+
+    /* Permission slip */
+    .slip{padding:26px 16px 22px;font-size:.92rem}
+    .slip::before{inset:5px}
+    .slip-head .org{font-size:1rem}
+    .slip h4{font-size:1rem}
+    .slip p{font-size:.9rem;line-height:1.8}
+    .slip .conds{font-size:.86rem;margin-left:18px}
+    .slip-sign{gap:10px;font-size:.78rem;margin-top:20px;padding-bottom:6px}
+    .slip-sign .line{margin-top:34px;overflow-wrap:anywhere}
+    .stamp{width:96px;height:96px;font-size:.5rem;right:25%;margin-right:-48px;bottom:0;padding:10px;border-width:3px}
+    .stamp span{font-size:.8rem}
+
+    /* Hotline + footer (extra bottom space so the panic button covers nothing) */
+    .hotline{padding:36px 0}
+    .hotline .phone{font-size:1.5rem;letter-spacing:1px}
+    .hotline p{font-size:.9rem}
+    footer{padding:30px 0 96px;font-size:.85rem}
+    .foot-grid{flex-direction:column;align-items:flex-start}
+    body.view-permission #permission, body.view-member #member{padding-bottom:96px}
+
+    /* Small panic button in the corner */
+    .panic{width:54px;height:54px;right:12px;bottom:12px;bottom:calc(12px + env(safe-area-inset-bottom));border-width:3px;font-size:.55rem;opacity:.92}
+    .toast{bottom:80px;font-size:.88rem}
+
+    /* Recipe screen */
+    .r-hero{padding:24px 16px 10px}
+    .r-hero h1{font-size:1.4rem;line-height:1.8}
+    .r-head b{font-size:1rem}
+    .r-back{min-height:36px}
+  }
+
   /* Print only the permission slip */
   @media print{
     body.print-slip > *:not(main){display:none!important}
@@ -242,7 +320,7 @@
   </defs>
 </svg>
 
-<div class="ribbon">⚠️ គេហទំព័រកម្សាន្ត (Parody) — មិនមែនជាស្ថាប័នផ្លូវការទេ · Just for fun, not a real organization</div>
+<div class="ribbon">⚠️ គេហទំព័រកម្សាន្ត (Parody) — មិនមែនជាស្ថាប័នផ្លូវការទេ<span class="en"> · Just for fun, not a real organization</span></div>
 
 <header>
   <nav class="container nav">
@@ -253,7 +331,7 @@
         <div class="t2">MEN'S RIGHTS ORGANIZATION · JUST FOR FUN</div>
       </div>
     </a>
-    <button class="burger" id="burger" aria-label="Menu">☰</button>
+    <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu">☰</button>
     <ul id="menu">
       <li><a href="#home">ទំព័រដើម</a></li>
       <li><a href="#rules">ច្បាប់អង្គការ</a></li>
@@ -407,12 +485,12 @@
                   <div class="k">កម្រិតខ្លាចប្រពន្ធ / Fear Level</div>
                   <div><span class="lvl" id="cLevel">កម្រិតស្រាល</span></div>
                   <div class="meter"><i id="cMeter" style="width:33%"></i></div>
-                  <div class="k" style="margin-top:6px">ចេញថ្ងៃ / Issued</div>
-                  <div class="v" style="font-size:.8rem" id="cDate">—</div>
+                  <div class="k" style="margin-top:.4em">ចេញថ្ងៃ / Issued</div>
+                  <div class="v" style="font-size:1em" id="cDate">—</div>
                 </div>
               </div>
               <div class="id-foot">
-                <div><div style="font-size:.58rem">លេខសមាជិក / ID No.</div><div class="id-no" id="cId">MRO-2026-0000</div></div>
+                <div><div>លេខសមាជិក / ID No.</div><div class="id-no" id="cId">MRO-2026-0000</div></div>
                 <div class="barcode"></div>
               </div>
             </div>
@@ -470,6 +548,12 @@
   </div>
 </div>
 
+<div id="imgView" role="dialog" aria-label="Image preview">
+  <img id="imgViewPic" alt="រូបភាពសម្រាប់រក្សាទុក">
+  <p>👆 ចុចសង្កត់លើរូបភាពយូរៗ ដើម្បីរក្សាទុក<br><small>Long-press the picture to save it</small></p>
+  <button class="btn btn-gold" id="imgViewClose" style="width:auto">✕ បិទ (Close)</button>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -485,8 +569,18 @@
   const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); };
 
   /* Mobile menu */
-  $('#burger').onclick = () => $('#menu').classList.toggle('open');
-  document.querySelectorAll('#menu a').forEach(a => a.onclick = () => $('#menu').classList.remove('open'));
+  const setMenu = open => {
+    $('#menu').classList.toggle('open', open);
+    $('#burger').textContent = open ? '✕' : '☰';
+    $('#burger').setAttribute('aria-expanded', open);
+  };
+  $('#burger').onclick = e => { e.stopPropagation(); setMenu(!$('#menu').classList.contains('open')); };
+  document.querySelectorAll('#menu a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('click', e => { if (!e.target.closest('header')) setMenu(false); });
+
+  /* Facebook / Instagram / Messenger in-app browsers cannot download files or print */
+  const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\//i.test(navigator.userAgent);
+  if (IN_APP) $('#printSlip').style.display = 'none';
 
   /* Simple router: tool sections open as their own page */
   const TOOLS = ['permission', 'member'];
@@ -570,13 +664,19 @@
     out.appendChild(slip);
     $('#slipBtns').style.display = 'flex';
     slipText = `អង្គការសិទ្ធិបុរស (Just For Fun)\nលេខ៖ ${ref} · ${khDate(now)}\n\nលិខិតស្នើសុំការអនុញ្ញាត\nគោរពជូន៖ លោកស្រី ${wife}\nកម្មវត្ថុ៖ ${p.title}\n\nទូលបង្គំឈ្មោះ ${name} ${p.body}\nនឹងត្រឡប់មកវិញមុន ${time}។\n\nលក្ខខណ្ឌ៖\n${p.conds.map((c,i)=>`${kh(i+1)}. ${c}`).join('\n')}\n\n[ត្រាអនុម័ត៖ អង្គការសិទ្ធិបុរស - JUST FOR FUN]`;
-    slip.scrollIntoView({behavior:'smooth', block:'center'});
+    slip.scrollIntoView({behavior:'smooth', block: innerWidth <= 768 ? 'start' : 'center'});
     toast('✅ លិខិតត្រូវបានចេញដោយជោគជ័យ!');
   });
 
   $('#copySlip').onclick = async () => {
-    try { await navigator.clipboard.writeText(slipText); toast('📋 បានចម្លងអត្ថបទរួចរាល់!'); }
-    catch { toast('⚠️ មិនអាចចម្លងបានទេ សូមព្យាយាមម្តងទៀត'); }
+    try { await navigator.clipboard.writeText(slipText); toast('📋 បានចម្លងអត្ថបទរួចរាល់!'); return; } catch {}
+    // Fallback for older phone browsers
+    const ta = document.createElement('textarea');
+    ta.value = slipText; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, ta.value.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch {}
+    ta.remove();
+    toast(ok ? '📋 បានចម្លងអត្ថបទរួចរាល់!' : '⚠️ មិនអាចចម្លងបានទេ សូមព្យាយាមម្តងទៀត');
   };
   $('#printSlip').onclick = () => { document.body.classList.add('print-slip'); window.print(); setTimeout(() => document.body.classList.remove('print-slip'), 500); };
 
@@ -585,11 +685,18 @@
     try {
       await document.fonts.ready;
       const canvas = await html2canvas(el, {scale:2, backgroundColor:null, useCORS:true});
-      const a = document.createElement('a'); a.download = file; a.href = canvas.toDataURL('image/png'); a.click();
+      const url = canvas.toDataURL('image/png');
+      if (IN_APP) {
+        // In-app browsers block downloads: show the picture so people can long-press and save it
+        $('#imgViewPic').src = url; $('#imgView').classList.add('show');
+        return;
+      }
+      const a = document.createElement('a'); a.download = file; a.href = url; a.click();
       toast('⬇️ កំពុងទាញយក...');
     } catch { toast('⚠️ មិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស'); }
   };
   $('#dlSlip').onclick = () => saveAsPng($('#slip'), 'likhet-som-chbab.png');
+  $('#imgViewClose').onclick = () => $('#imgView').classList.remove('show');
 
   /* ---------- Member card ---------- */
   const LEVELS = {
