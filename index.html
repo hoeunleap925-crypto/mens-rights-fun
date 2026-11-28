@@ -390,6 +390,10 @@
   .card-export{position:fixed;left:-10000px;top:0;width:856px;z-index:-1}
   .card-export .idcard{width:856px;height:540px;aspect-ratio:auto;box-shadow:none}
 
+  .inapp-bar{background:#fff7d6;color:#5b4300;border-bottom:2px solid var(--gold);padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;font-size:.9rem;line-height:1.6}
+  .inapp-bar[hidden]{display:none}
+  .inapp-bar .btn{padding:8px 16px;min-height:40px;width:auto}
+
   /* Print only the permission slip */
   @media print{
     body.print-slip > *:not(main){display:none!important}
@@ -432,6 +436,10 @@
 
 <div class="ribbon">⚠️ គេហទំព័រកម្សាន្ត (Parody) — មិនមែនជាស្ថាប័នផ្លូវការទេ<span class="en"> · Just for fun, not a real organization</span></div>
 
+<div class="inapp-bar" id="inappBar" hidden>
+  <span>⚠️ Facebook / Messenger មិនអនុញ្ញាតឲ្យទាញយករូបភាពទេ។ សូមបើកក្នុង Chrome ឬ Safari ជាមុនសិន។</span>
+  <button type="button" class="btn btn-gold open-browser">🌐 បើកក្នុង Chrome / Safari</button>
+</div>
 <header>
   <nav class="container nav">
     <a href="#home" class="brand" aria-label="ទំព័រដើម">
@@ -730,6 +738,7 @@
   <img id="imgViewPic" alt="រូបភាពសម្រាប់រក្សាទុក">
   <p>👆 ចុចសង្កត់លើរូបភាពដើម្បី Save ទុកក្នុងទូរស័ព្ទ<br><small>(Long press the image to save)</small></p>
   <button class="btn btn-gold" id="imgViewShare" style="width:auto" hidden>📤 រក្សាទុក / ចែករំលែក (Save / Share)</button>
+  <button type="button" class="btn btn-gold open-browser" style="width:auto" hidden>🌐 បើកក្នុង Chrome / Safari</button>
   <p class="imgview-tip">បើ Save មិនបាន៖ ចុច <b>•••</b> នៅជ្រុងខាងលើស្តាំ → <b>Open in browser</b> (Safari / Chrome) ហើយចុចទាញយកម្តងទៀត។<br><small>Can't save? Tap ••• at the top right → Open in browser, then download again.</small></p>
   <button class="btn btn-outline imgview-close" id="imgViewClose" style="width:auto">✕ បិទ (Close)</button>
 </div>
@@ -762,6 +771,32 @@
   const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|Telegram|MicroMessenger|BytedanceWebview|musical_ly|Zalo/i.test(navigator.userAgent);
   if (IN_APP) $('#printSlip').style.display = 'none';
 
+  /* Open this page in the phone's real browser (downloads work there) */
+  const IS_ANDROID = /Android/i.test(navigator.userAgent);
+  const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const openInBrowserUrl = () => {
+    // the page to open: same page; the current section goes in ?view= because "#" can't be passed to Chrome
+    const view = (location.hash || '').slice(1);
+    const qs = new URLSearchParams(location.search); if (view) qs.set('view', view);
+    const pathAndQuery = location.host + location.pathname + (qs.toString() ? '?' + qs : '');
+    if (IS_ANDROID) return 'intent://' + pathAndQuery + '#Intent;scheme=https;package=com.android.chrome;end';
+    if (IS_IOS) return 'x-safari-https://' + pathAndQuery;
+    return 'https://' + pathAndQuery;
+  };
+  const openInBrowser = () => {
+    const before = Date.now();
+    location.href = openInBrowserUrl();
+    // if the phone did not leave the app, show the manual way
+    setTimeout(() => {
+      if (document.visibilityState === 'visible' && Date.now() - before < 3000)
+        toast('👉 សូមចុច ••• នៅជ្រុងខាងលើស្តាំ → Open in browser (Open in Safari / Chrome)');
+    }, 1500);
+  };
+  if (IN_APP) {
+    $('#inappBar').hidden = false;
+    document.querySelectorAll('.open-browser').forEach(b => { b.hidden = false; b.onclick = openInBrowser; });
+  }
+
   /* ---------- Member database (Google Apps Script Web App) ----------
      Paste your Web App URL between the quotes (see MEMBER-DB-SETUP.md).
      Empty = no database: cards get a random ID like before, and search shows "coming soon". */
@@ -787,7 +822,9 @@
     route(id);
   });
   window.addEventListener('popstate', () => route());
-  route();
+  const startView = new URLSearchParams(location.search).get('view');
+  if (startView && TOOLS.includes(startView)) { try { history.replaceState(null, '', location.pathname + '#' + startView); } catch {} route(startView); }
+  else route();
 
   /* Reveal on scroll */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.15});
