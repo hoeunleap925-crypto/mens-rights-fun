@@ -254,9 +254,6 @@
   /* Image preview (used when the phone browser cannot download, e.g. Facebook app) */
   #imgView{position:fixed;inset:0;z-index:400;background:rgba(10,20,40,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;color:#fff}
   #imgView.show{display:flex}
-  #imgView [hidden]{display:none}
-  #imgView .imgview-tip{font-size:.82rem;opacity:.85;max-width:440px;line-height:1.6}
-  #imgView .imgview-close{color:#fff;border-color:rgba(255,255,255,.6)}
   #imgView img{max-width:100%;max-height:70vh;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 
   /* ================= PHONES (768px and smaller) ================= */
@@ -390,12 +387,6 @@
   .card-export{position:fixed;left:-10000px;top:0;width:856px;z-index:-1}
   .card-export .idcard{width:856px;height:540px;aspect-ratio:auto;box-shadow:none}
 
-  .inapp-bar{background:#fff7d6;color:#5b4300;border-bottom:2px solid var(--gold);padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;font-size:.9rem;line-height:1.6}
-  .inapp-bar[hidden]{display:none}
-  .inapp-bar{position:relative;padding-right:44px}
-  .inapp-bar .btn{padding:8px 16px;min-height:40px;width:auto}
-  .inapp-close{position:absolute;top:6px;right:8px;width:32px;height:32px;border:none;border-radius:50%;background:rgba(0,0,0,.08);color:#5b4300;font-size:1rem;cursor:pointer}
-
   /* Print only the permission slip */
   @media print{
     body.print-slip > *:not(main){display:none!important}
@@ -438,11 +429,6 @@
 
 <div class="ribbon">⚠️ គេហទំព័រកម្សាន្ត (Parody) — មិនមែនជាស្ថាប័នផ្លូវការទេ<span class="en"> · Just for fun, not a real organization</span></div>
 
-<div class="inapp-bar" id="inappBar" hidden>
-  <span>កំពុងបើកក្នុង Facebook — សូមចុចសញ្ញា <b>⋯</b> ខាងលើស្តាំ រួចជ្រើសរើស <b>Open in Browser</b> ដើម្បីងាយស្រួល Download</span>
-  <button type="button" class="btn btn-gold" id="copyLinkBtn">📋 Copy Link</button>
-  <button type="button" class="inapp-close" id="inappClose" aria-label="បិទ (Close)">✕</button>
-</div>
 <header>
   <nav class="container nav">
     <a href="#home" class="brand" aria-label="ទំព័រដើម">
@@ -740,9 +726,7 @@
 <div id="imgView" role="dialog" aria-label="Image preview">
   <img id="imgViewPic" alt="រូបភាពសម្រាប់រក្សាទុក">
   <p>👆 ចុចសង្កត់លើរូបភាពដើម្បី Save ទុកក្នុងទូរស័ព្ទ<br><small>(Long press the image to save)</small></p>
-  <button class="btn btn-gold" id="imgViewShare" style="width:auto" hidden>📤 Share / Save Image</button>
-  <p class="imgview-tip">បើ Save មិនបាន៖ ចុច <b>⋯</b> ខាងលើស្តាំ → <b>Open in Browser</b> ហើយចុចទាញយកម្តងទៀត។<br><small>Can't save? Tap ⋯ at the top right → Open in Browser, then download again.</small></p>
-  <button class="btn btn-outline imgview-close" id="imgViewClose" style="width:auto">✕ បិទ (Close)</button>
+  <button class="btn btn-gold" id="imgViewClose" style="width:auto">✕ បិទ (Close)</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -773,25 +757,6 @@
   const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|Telegram|MicroMessenger|BytedanceWebview|musical_ly|Zalo/i.test(navigator.userAgent);
   if (IN_APP) $('#printSlip').style.display = 'none';
 
-  /* Facebook / Messenger banner: how to open in a real browser, plus Copy Link (can be closed) */
-  const copyText = async text => {
-    try { await navigator.clipboard.writeText(text); return true; } catch {}
-    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
-    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
-    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
-    let ok = false; try { ok = document.execCommand('copy'); } catch {}
-    ta.remove(); return ok;
-  };
-  if (IN_APP) {
-    let closed = false; try { closed = sessionStorage.getItem('mroBarClosed') === '1'; } catch {}
-    $('#inappBar').hidden = closed;
-    $('#inappClose').onclick = () => { $('#inappBar').hidden = true; try { sessionStorage.setItem('mroBarClosed', '1'); } catch {} };
-    $('#copyLinkBtn').onclick = async () => {
-      const ok = await copyText(location.origin + location.pathname + location.hash);
-      toast(ok ? '📋 បានចម្លងតំណ — បិទភ្ជាប់ក្នុង Safari / Chrome' : '⚠️ មិនអាចចម្លងបាន សូមចុច ⋯ → Open in Browser');
-    };
-  }
-
   /* ---------- Member database (Google Apps Script Web App) ----------
      Paste your Web App URL between the quotes (see MEMBER-DB-SETUP.md).
      Empty = no database: cards get a random ID like before, and search shows "coming soon". */
@@ -817,9 +782,7 @@
     route(id);
   });
   window.addEventListener('popstate', () => route());
-  const startView = new URLSearchParams(location.search).get('view');
-  if (startView && TOOLS.includes(startView)) { try { history.replaceState(null, '', location.pathname + '#' + startView); } catch {} route(startView); }
-  else route();
+  route();
 
   /* Reveal on scroll */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.15});
@@ -911,23 +874,7 @@
 
   /* ---------- Download as picture (PNG) ---------- */
   const CAN_DOWNLOAD = 'download' in HTMLAnchorElement.prototype;
-  let shareFile = null, previewUrl = null;
-  const IS_TOUCH = matchMedia('(pointer: coarse)').matches;
-  const showImage = (url, file) => {
-    if (previewUrl && previewUrl !== url) URL.revokeObjectURL(previewUrl);
-    previewUrl = url;
-    $('#imgViewPic').src = url;
-    shareFile = file || null;
-    // Phones that allow it get a real Save/Share button (it opens the phone's "Save Image" menu)
-    let canShare = false;
-    try { canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch {}
-    $('#imgViewShare').hidden = !canShare;
-    $('#imgView').classList.add('show');
-  };
-  $('#imgViewShare').onclick = async () => {
-    if (!shareFile) return;
-    try { await navigator.share({ files: [shareFile], title: 'MRO' }); } catch (e) { /* closed by the user */ }
-  };
+  const showImage = url => { $('#imgViewPic').src = url; $('#imgView').classList.add('show'); };
   const saveAsPng = async (el, file, btn, fixedScale) => {
     if (!el || !el.offsetWidth) return;
     if (!window.html2canvas) { toast('⚠️ មិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស'); return; }
@@ -942,21 +889,15 @@
         ignoreElements: n => n.classList && n.classList.contains('shine'),
         onclone: doc => doc.querySelectorAll('.stamp, .idcard').forEach(n => { n.style.animation = 'none'; })
       });
-      // A Blob URL works much better on phones than a long data: URL
-      const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
-      if (!blob) throw new Error('no image');
-      const url = URL.createObjectURL(blob);
-      const pngFile = new File([blob], file, { type: 'image/png' });
-      // 1) try the normal download
-      //    (not inside Facebook/Messenger on iPhone: there it would leave the page and lose the card)
-      const IOS_IN_APP = IN_APP && /iPhone|iPad|iPod/i.test(navigator.userAgent);
-      if (CAN_DOWNLOAD && !IOS_IN_APP) {
+      const url = canvas.toDataURL('image/png');
+      if (IN_APP || !CAN_DOWNLOAD) {
+        // Facebook / Messenger / Telegram etc. block downloads: show the picture so people can long-press it
+        showImage(url);
+      } else {
         const a = document.createElement('a'); a.download = file; a.href = url;
         document.body.appendChild(a); a.click(); a.remove();
+        toast('✅ បានទាញយក ' + file);
       }
-      // 2) on phones and inside Facebook/Messenger, also show the picture: long-press or Share / Save Image
-      if (IN_APP || IS_TOUCH || !CAN_DOWNLOAD) showImage(url, pngFile);
-      else { toast('✅ បានទាញយក ' + file); setTimeout(() => URL.revokeObjectURL(url), 60000); }
     } catch (err) {
       console.error(err);
       toast('⚠️ មិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស');
@@ -995,7 +936,7 @@
   /* Card text size follows the card width (same look on every screen and every browser).
      Everything on the card is sized in "em", so the whole card scales like a picture. */
   const CARD_FONT = 0.0348;
-  // Some phones (e.g. iPhone inside Messenger) draw Khmer text taller. If the middle text is too tall
+  // Some phones (e.g. iPhone) draw Khmer text taller. If the middle text is too tall
   // for its space, make only that text a little smaller until it fits, so it never covers the bottom bar.
   const fitInfo = c => {
     const info = c.querySelector('.id-info');
