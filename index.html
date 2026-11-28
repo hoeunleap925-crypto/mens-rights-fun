@@ -109,8 +109,8 @@
 
   /* ---------- Permission slip ---------- */
   #permission{background:linear-gradient(180deg,var(--cream),#f3ecdc)}
-  .slip{background:#fffdf6;border:1px solid #d9c98f;padding:38px 34px;position:relative;overflow:hidden;overflow-wrap:anywhere;box-shadow:var(--shadow);font-family:'Kantumruy Pro','Poppins',sans-serif;
-    background-image:linear-gradient(rgba(212,175,55,.06) 1px,transparent 1px);background-size:100% 32px}
+  .slip{background:#fff;border:1px solid #d9c98f;padding:38px 34px;position:relative;overflow:hidden;overflow-wrap:anywhere;box-shadow:var(--shadow);font-family:'Kantumruy Pro','Poppins',sans-serif;
+    background-image:none}
   .slip::before{content:"";position:absolute;inset:8px;border:2px double var(--gold);pointer-events:none}
   .slip-head{text-align:center;margin-bottom:22px}
   .slip-head .org{color:var(--navy);font-size:1.2rem}
@@ -121,13 +121,34 @@
   .slip p{margin-bottom:10px;font-size:.98rem}
   .slip b.fill{color:var(--navy);border-bottom:1px dotted var(--navy);padding:0 4px}
   .slip .conds{margin:8px 0 10px 22px;font-size:.92rem}
-  .slip-sign{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px;text-align:center;font-size:.88rem;position:relative}
-  .slip-sign .line{margin-top:44px;border-top:1px solid var(--ink);padding-top:4px}
-  .stamp{position:absolute;right:6%;bottom:12px;width:150px;height:150px;border:4px double var(--red);border-radius:50%;color:var(--red);display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-16deg);font-size:.72rem;font-weight:700;line-height:1.35;opacity:.85;padding:14px;
+  .slip-place{text-align:center;margin-top:18px;font-size:.9rem}
+  .slip-sign{display:grid;grid-template-columns:170px 170px;gap:36px;justify-content:center;width:fit-content;margin:24px auto 18px;text-align:center;font-size:.8rem;position:relative}
+  .slip-sign .line{margin-top:36px;border-top:1px solid var(--ink);padding-top:4px}
+  .slip-foot{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start;margin-top:26px}
+  .slip-foot .slip-sign{margin:0;grid-template-columns:130px 130px;gap:100px}
+  .slip-foot .slip-place{text-align:right;margin:0;padding-top:58px;font-size:.88rem;white-space:nowrap}
+  .sig-space{display:flex;justify-content:flex-end;padding-top:4px}
+  .sig-block{display:flex;flex-direction:column;align-items:center;margin-right:24px}
+  .sig-img{height:56px;width:auto;display:block}
+  .sig-name{font-weight:700;font-size:.9rem;margin-top:30px}
+  .sig-block{position:relative}
+  .stamp-img{position:absolute;left:calc(50% + 20px);top:28px;width:112px;height:112px;transform:translate(-50%,-50%) rotate(-8deg);opacity:.62;mix-blend-mode:multiply;pointer-events:none}
+  .sig-space{padding-top:32px}
+  /* the letter itself decides: narrow letter = date under the signatures */
+  .slip{container-type:inline-size}
+  @container (max-width:600px){
+    .slip-foot{grid-template-columns:1fr;gap:0}
+    .slip-foot .slip-place{padding-top:22px;white-space:normal}
+    .sig-img{height:48px}
+    .stamp-img{top:24px;width:96px;height:96px;left:calc(50% + 16px)}
+    .sig-space{padding-top:26px}
+    .sig-name{margin-top:26px}
+  }
+  .stamp{position:absolute;right:30px;bottom:-18px;width:112px;height:112px;border:4px double var(--red);border-radius:50%;color:var(--red);display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-16deg);font-size:.56rem;font-weight:700;line-height:1.3;opacity:.85;padding:8px;
     background:radial-gradient(circle,transparent 58%,rgba(178,34,34,.06) 60%);mix-blend-mode:multiply;animation:stampIn .5s cubic-bezier(.2,1.6,.4,1)}
-  .stamp span{display:block;font-size:1.25rem;letter-spacing:1px}
+  .stamp span{display:block;font-size:.95rem;letter-spacing:0;line-height:1.35}
   @keyframes stampIn{from{transform:rotate(-16deg) scale(2.4);opacity:0}}
-  @media (max-width:560px){.slip{padding:30px 18px}.stamp{width:112px;height:112px;font-size:.58rem;right:2%}.stamp span{font-size:.95rem}}
+  @media (max-width:560px){.slip{padding:30px 18px}.stamp{width:100px;height:100px;font-size:.5rem}.stamp span{font-size:.85rem}}
 
   /* ---------- ID card ---------- */
   #member{background:#fff}
@@ -158,6 +179,7 @@
   .id-row{display:flex;gap:1.8em}
   .id-row .v{font-size:1.05em;margin-bottom:.1em}
   .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:520px){.purpose-row{grid-template-columns:1fr;gap:0}}
   .lvl{display:inline-block;padding:.05em .8em;border-radius:999px;font-size:.92em;font-weight:700;background:var(--red);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .id-foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;padding:.4em 1em;background:rgba(0,0,0,.25);font-size:.68em;color:#dfe6f3}
   .id-foot > div:first-child > div:first-child{font-size:.85em}
@@ -274,9 +296,13 @@
     .slip h4{font-size:1rem}
     .slip p{font-size:.9rem;line-height:1.8}
     .slip .conds{font-size:.86rem;margin-left:18px}
-    .slip-sign{gap:10px;font-size:.78rem;margin-top:20px;padding-bottom:6px}
-    .slip-sign .line{margin-top:34px;overflow-wrap:anywhere}
-    .stamp{width:96px;height:96px;font-size:.5rem;right:25%;margin-right:-48px;bottom:0;padding:10px;border-width:3px}
+    .slip-place{font-size:.8rem}
+    .slip-sign{grid-template-columns:125px 125px;gap:20px;font-size:.72rem;margin:20px auto 16px}
+    .slip-sign .line{margin-top:30px;overflow-wrap:anywhere}
+    .slip-foot{margin-top:18px}
+    .slip-foot .slip-sign{grid-template-columns:112px 112px;gap:60px}
+    .slip-foot .slip-place{font-size:.78rem}
+    .stamp{width:90px;height:90px;font-size:.48rem;right:18px;bottom:-14px;padding:8px;border-width:3px}
     .stamp span{font-size:.8rem}
 
     /* Hotline + footer (extra bottom space so the panic button covers nothing) */
@@ -297,6 +323,50 @@
     .r-head b{font-size:1rem}
     .r-back{min-height:36px}
   }
+
+  /* A4 page used only when downloading the letter (794 x 1123 px = A4 at 96 dpi).
+     Sizes are in px so the page looks the same from a phone or a computer. */
+  .a4-page{position:fixed;left:-10000px;top:0;width:794px;height:1123px;z-index:-1}
+  .a4-page .slip{width:794px;height:1123px;padding:72px 84px 60px;box-shadow:none;border:none;font-size:15px}
+  .a4-page .slip::before{inset:18px;border-width:4px}
+  .a4-page .slip-head{margin-bottom:26px}
+  .a4-page .slip-head img{width:104px!important;height:104px!important}
+  .a4-page .slip-head .org{font-size:24px}
+  .a4-page .slip-head .orgen{font-size:12px}
+  .a4-page .slip-ref{font-size:13px;margin-bottom:16px}
+  .a4-page .slip h4{font-size:21px;margin:10px 0 24px}
+  .a4-page .slip p{font-size:15.5px;line-height:2;margin-bottom:12px}
+  .a4-page .slip .conds{font-size:15px;line-height:1.9;margin:6px 0 14px 28px}
+  .a4-page .slip-place{font-size:15px;margin-top:34px}
+  .a4-page .slip-sign{grid-template-columns:210px 210px;gap:70px;font-size:14px;margin:26px auto 0;padding:0}
+  .a4-page .slip-sign .line{margin-top:70px}
+  .a4-page .slip-foot{grid-template-columns:auto 1fr;gap:22px;margin-top:16px}
+  .a4-page .slip-foot .slip-sign{grid-template-columns:118px 118px;gap:72px;margin:0}
+  .a4-page .slip-foot .slip-place{padding-top:92px;font-size:13.5px;margin:0;white-space:nowrap}
+  .a4-page .sig-img{height:80px}
+  .a4-page .sig-name{font-size:15px}
+  .a4-page .stamp-img{top:40px;width:156px;height:156px;left:calc(50% + 28px)}
+  .a4-page .sig-space{padding-top:40px}
+  .a4-page .sig-name{margin-top:40px}
+  .a4-page .stamp{width:140px;height:140px;font-size:10px;right:35px;bottom:-30px;padding:10px;border-width:4px}
+  .a4-page .stamp span{font-size:17px}
+
+  /* Letter bottom: one row with the two signatures pushed to the left and right edges,
+     then the date line and the President's signature under it on the right. */
+  .slip-foot{grid-template-columns:1fr;gap:0}
+  .slip-foot .slip-sign{display:flex;justify-content:space-between;width:100%}
+  .slip-foot .slip-sign > div{width:150px}
+  .slip-foot .slip-place{padding-top:22px;white-space:normal}
+  @media (max-width:768px){ .slip-foot .slip-sign > div{width:118px} }
+  .a4-page .slip-foot{grid-template-columns:1fr;gap:0;margin-top:22px}
+  .a4-page .slip-foot .slip-sign{display:flex;width:100%}
+  .a4-page .slip-foot .slip-sign > div{width:180px}
+  .a4-page .slip-sign .line{margin-top:52px}
+  .a4-page .slip-foot .slip-place{padding-top:18px}
+  .a4-page .slip p{line-height:1.85;margin-bottom:10px}
+  .a4-page .slip{padding-top:54px}
+  .a4-page .slip-head{margin-bottom:12px}
+  .a4-page .slip h4{margin:6px 0 16px}
 
   /* Print only the permission slip */
   @media print{
@@ -433,13 +503,22 @@
           <input id="sName" required maxlength="40" placeholder="ឧ. សុខ ដារ៉ា">
           <label for="sWife">ឈ្មោះភរិយា/សង្សារ (Wife / Girlfriend)</label>
           <input id="sWife" required maxlength="40" placeholder="ឧ. ចាន់ សុភា">
-          <label for="sPurpose">គោលបំណង (Purpose)</label>
-          <select id="sPurpose">
-            <option value="coffee">សុំទៅផឹកកាហ្វេ</option>
-            <option value="money">សុំដំឡើងលុយហោប៉ៅ</option>
-            <option value="football">សុំមើលបាល់យប់ជ្រៅ</option>
-            <option value="dishes">សុំរួចផុតពីការលាងចាន ១ ថ្ងៃ</option>
-          </select>
+          <div class="form-row purpose-row">
+            <div>
+              <label for="sPurpose">គោលបំណង (Purpose)</label>
+              <select id="sPurpose">
+                <option value="coffee">សុំទៅផឹកកាហ្វេ</option>
+                <option value="money">សុំដំឡើងលុយហោប៉ៅ</option>
+                <option value="football">សុំមើលបាល់យប់ជ្រៅ</option>
+                <option value="dishes">សុំរួចផុតពីការលាងចាន ១ ថ្ងៃ</option>
+              </select>
+            </div>
+            <div>
+              <label for="sCustom">ឬសរសេរខ្លួនឯង (Or write)</label>
+              <input id="sCustom" maxlength="120" placeholder="ឧ. សុំទៅលេងបាល់ជាមួយមិត្តភក្តិ">
+            </div>
+          </div>
+          <p class="hint" style="margin-top:6px">* បើអ្នកសរសេរក្នុងប្រអប់ទីពីរ លិខិតនឹងប្រើពាក្យរបស់អ្នក។</p>
           <label for="sTime">ម៉ោងត្រឡប់មកវិញ (Return Time)</label>
           <input id="sTime" type="time" value="21:00" required>
           <div class="row-btns">
@@ -685,9 +764,19 @@
   const fmtTime = v => { if (!v) return ''; let [h, m] = v.split(':').map(Number); const ap = h < 12 ? 'ព្រឹក' : (h < 18 ? 'រសៀល' : 'យប់'); return `ម៉ោង ${kh(String(h).padStart(2,'0'))}:${kh(String(m).padStart(2,'0'))} ${ap}`; };
   let slipText = '';
 
+  /* Purpose: one of the ready choices, or text the person writes */
+  const esc = t => t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const getPurpose = () => {
+    const t = $('#sCustom').value.trim().replace(/[។.]+$/, '');
+    if (!t) return PURPOSES[$('#sPurpose').value];
+    const body = 'សូមអនុញ្ញាតឲ្យទូលបង្គំ' + t.replace(/^សុំ/, '') + '។';
+    return { title: esc(t), body: esc(body), rawTitle: t, rawBody: body,
+             conds: ['ផ្ញើសារប្រាប់ដំណឹងរាល់ ៣០ នាទី', 'មិនចាយលុយលើសពីការកំណត់', 'ត្រឡប់មកវិញទាន់ម៉ោងដែលបានសន្យា'] };
+  };
+
   $('#slipForm').addEventListener('submit', e => {
     e.preventDefault();
-    const name = $('#sName').value.trim(), wife = $('#sWife').value.trim(), p = PURPOSES[$('#sPurpose').value], time = fmtTime($('#sTime').value);
+    const name = $('#sName').value.trim(), wife = $('#sWife').value.trim(), p = getPurpose(), time = fmtTime($('#sTime').value);
     const ref = 'MRO/' + kh(now.getFullYear()) + '/' + kh(Math.floor(1000 + Math.random() * 9000));
     const out = $('#slipOut');
     out.className = ''; out.innerHTML = '';
@@ -696,7 +785,7 @@
       <div class="slip-head">
         <img src="logo-web.png?v=3" alt="" style="width:80px;height:80px">
         <div class="org moul">អង្គការសិទ្ធិបុរស</div>
-        <div class="orgen">MEN'S RIGHTS ORGANIZATION · JUST FOR FUN</div>
+        <div class="orgen">MEN'S RIGHTS ORGANIZATION</div>
         <div class="orn">❖❖❖</div>
       </div>
       <div class="slip-ref"><span>លេខ៖ ${ref}</span><span>${khDate(now)}</span></div>
@@ -708,16 +797,18 @@
       <p><b>លក្ខខណ្ឌភ្ជាប់៖</b></p>
       <ol class="conds">${p.conds.map(c => `<li>${c}</li>`).join('')}</ol>
       <p>អាស្រ័យហេតុនេះ សូមលោកស្រីមេត្តាពិនិត្យ និងអនុម័តដោយក្តីអនុគ្រោះ។</p>
-      <div class="slip-sign">
-        <div>ហត្ថលេខាអ្នកស្នើសុំ<div class="line" data-f="name"></div></div>
-        <div>ហត្ថលេខាអ្នកអនុម័ត<div class="line" data-f="wife"></div></div>
-        <div class="stamp"><div>អនុម័តដោយ<span class="moul">អង្គការ<br>សិទ្ធិបុរស</span>★ JUST FOR FUN ★</div></div>
+      <div class="slip-foot">
+        <div class="slip-sign">
+          <div>ហត្ថលេខាអ្នកស្នើសុំ<div class="line" data-f="name"></div></div>
+          <div>ហត្ថលេខាអ្នកអនុម័ត<div class="line" data-f="wife"></div></div>
+        </div>
+        <div class="slip-place">ធ្វើនៅ mrocambodia.site ថ្ងៃទី${kh(now.getDate())} ខែ${KH_MONTHS[now.getMonth()]} ឆ្នាំ${kh(now.getFullYear())}<div class="sig-space"><div class="sig-block"><img class="sig-img" src="signature-web.png?v=1" alt=""><img class="stamp-img" src="stamp-web.png?v=1" alt=""><div class="sig-name">ប្រធាន</div></div></div></div>
       </div>`;
     slip.querySelectorAll('[data-f="name"]').forEach(el => el.textContent = name);
     slip.querySelectorAll('[data-f="wife"]').forEach(el => el.textContent = wife);
     out.appendChild(slip);
     $('#slipBtns').style.display = 'flex';
-    slipText = `អង្គការសិទ្ធិបុរស (Just For Fun)\nលេខ៖ ${ref} · ${khDate(now)}\n\nលិខិតស្នើសុំការអនុញ្ញាត\nគោរពជូន៖ លោកស្រី ${wife}\nកម្មវត្ថុ៖ ${p.title}\n\nទូលបង្គំឈ្មោះ ${name} ${p.body}\nនឹងត្រឡប់មកវិញមុន ${time}។\n\nលក្ខខណ្ឌ៖\n${p.conds.map((c,i)=>`${kh(i+1)}. ${c}`).join('\n')}\n\n[ត្រាអនុម័ត៖ អង្គការសិទ្ធិបុរស - JUST FOR FUN]`;
+    slipText = `អង្គការសិទ្ធិបុរស (Just For Fun)\nលេខ៖ ${ref} · ${khDate(now)}\n\nលិខិតស្នើសុំការអនុញ្ញាត\nគោរពជូន៖ លោកស្រី ${wife}\nកម្មវត្ថុ៖ ${p.rawTitle || p.title}\n\nទូលបង្គំឈ្មោះ ${name} ${p.rawBody || p.body}\nនឹងត្រឡប់មកវិញមុន ${time}។\n\nលក្ខខណ្ឌ៖\n${p.conds.map((c,i)=>`${kh(i+1)}. ${c}`).join('\n')}\n\nធ្វើនៅ mrocambodia.site ថ្ងៃទី${kh(now.getDate())} ខែ${KH_MONTHS[now.getMonth()]} ឆ្នាំ${kh(now.getFullYear())}`;
     slip.scrollIntoView({behavior:'smooth', block: innerWidth <= 768 ? 'start' : 'center'});
     toast('✅ លិខិតត្រូវបានចេញដោយជោគជ័យ!');
   });
@@ -767,7 +858,15 @@
       btn.disabled = false; btn.innerHTML = label;
     }
   };
-  $('#dlSlip').onclick = e => saveAsPng($('#slip'), 'MRO-Permission-Slip.png', e.currentTarget);
+  // The letter is downloaded as a full A4 page: copy it into a hidden A4-sized box, take the picture, remove the box
+  $('#dlSlip').onclick = async e => {
+    const slip = $('#slip'); if (!slip) return;
+    const page = document.createElement('div'); page.className = 'a4-page';
+    const copy = slip.cloneNode(true); copy.removeAttribute('id');
+    page.appendChild(copy); document.body.appendChild(page);
+    try { await saveAsPng(copy, 'MRO-Permission-Slip-A4.png', e.currentTarget); }
+    finally { page.remove(); }
+  };
   $('#imgViewClose').onclick = () => $('#imgView').classList.remove('show');
   $('#imgView').addEventListener('click', e => { if (e.target.id === 'imgView') $('#imgView').classList.remove('show'); });
 
