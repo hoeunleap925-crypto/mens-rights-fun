@@ -234,10 +234,19 @@
   .reveal.in{opacity:1;transform:none}
 
   /* Tool pages: hidden on the home page, opened only from the menu */
-  #permission, #member{display:none}
+  #permission, #member, #search{display:none}
   body.view-permission main > section:not(#permission),
-  body.view-member main > section:not(#member){display:none}
-  body.view-permission #permission, body.view-member #member{display:block;min-height:calc(100vh - 120px)}
+  body.view-member main > section:not(#member),
+  body.view-search main > section:not(#search){display:none}
+  body.view-permission #permission, body.view-member #member, body.view-search #search{display:block;min-height:calc(100vh - 120px)}
+  /* Search member page */
+  #search{background:linear-gradient(180deg,var(--cream),#f3ecdc)}
+  .search-panel{max-width:640px;margin:0 auto}
+  .search-row{display:flex;gap:10px}
+  .search-row input{flex:1;min-width:0}
+  .search-results{display:grid;gap:28px;margin-top:30px;justify-items:center}
+  .result-item{width:min(460px,100%)}
+  .result-ok{text-align:center;margin-top:10px;font-weight:700;color:#2e7d32}
   .back-home{display:inline-flex;align-items:center;gap:6px;color:var(--navy);font-weight:600;margin-bottom:20px;padding:6px 14px;border:2px solid var(--navy);border-radius:999px;font-size:.9rem;transition:.2s}
   .back-home:hover{background:var(--navy);color:#fff}
   .nav ul a.active{background:var(--gold);color:var(--navy)}
@@ -317,7 +326,8 @@
     .hotline p{font-size:.9rem}
     footer{padding:30px 0 96px;font-size:.85rem}
     .foot-grid{flex-direction:column;align-items:flex-start}
-    body.view-permission #permission, body.view-member #member{padding-bottom:96px}
+    body.view-permission #permission, body.view-member #member, body.view-search #search{padding-bottom:96px}
+    .search-row{flex-direction:column}
 
     /* Small panic button in the corner */
     .panic{width:54px;height:54px;right:12px;bottom:12px;bottom:calc(12px + env(safe-area-inset-bottom));border-width:3px;font-size:.55rem;opacity:.92}
@@ -599,9 +609,11 @@
           </div>
           <p class="hint" style="margin-top:6px">🔒 រូបថតនៅតែក្នុងទូរស័ព្ទ/កុំព្យូទ័ររបស់អ្នក មិនត្រូវបានផ្ញើទៅណាទេ។</p>
           <div class="row-btns">
-            <button type="submit" class="btn btn-gold">✨ បង្កើតកាត</button>
+            <button type="submit" class="btn btn-gold">បង្កើតកាត</button>
           </div>
-          <p class="hint">* កាតនេះមិនអាចប្រើបញ្ចុះតម្លៃកាហ្វេបានទេ 😅</p>
+          <div class="row-btns" style="margin-top:10px">
+            <a href="#search" class="btn btn-outline">ស្វែងរកសមាជិក</a>
+          </div>
         </form>
 
         <div>
@@ -640,6 +652,27 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- SEARCH / VERIFY MEMBER -->
+  <section id="search">
+    <div class="container">
+      <a href="#home" class="back-home">← ត្រឡប់ទៅទំព័រដើម</a>
+      <div class="section-title reveal">
+        <h2 class="moul">ស្វែងរកសមាជិក</h2>
+        <p>Search / Verify Member ID</p>
+        <div class="bar"></div>
+      </div>
+      <form class="panel search-panel" id="searchForm" autocomplete="off">
+        <label for="sQuery">លេខសមាជិក ឬ ឈ្មោះ (Member ID or Name)</label>
+        <div class="search-row">
+          <input id="sQuery" maxlength="60" placeholder="ឧ. MRO-0001 ឬ សុខ ដារ៉ា" required>
+          <button type="submit" class="btn btn-navy" id="searchBtn">🔍 ស្វែងរក</button>
+        </div>
+        <p class="hint" id="searchMsg"></p>
+      </form>
+      <div class="search-results" id="searchResults"></div>
     </div>
   </section>
 
@@ -721,11 +754,16 @@
   const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|Telegram|MicroMessenger|BytedanceWebview|musical_ly|Zalo/i.test(navigator.userAgent);
   if (IN_APP) $('#printSlip').style.display = 'none';
 
+  /* ---------- Member database (Google Apps Script Web App) ----------
+     Paste your Web App URL between the quotes (see MEMBER-DB-SETUP.md).
+     Empty = no database: cards get a random ID like before, and search shows "coming soon". */
+  const MEMBER_API = 'https://script.google.com/macros/s/AKfycbwteplIliUz_NenZmM8dLZAlfdyy_vqRm2u_CZqulgD4-ljAQpkx2LFMi5CafYxpG6xug/exec';
+
   /* Simple router: tool sections open as their own page */
-  const TOOLS = ['permission', 'member'];
+  const TOOLS = ['permission', 'member', 'search'];
   const route = (id = location.hash.slice(1) || 'home') => {
     const isTool = TOOLS.includes(id);
-    document.body.classList.remove('view-permission', 'view-member');
+    document.body.classList.remove('view-permission', 'view-member', 'view-search');
     if (isTool) document.body.classList.add('view-' + id);
     document.querySelectorAll('#menu a').forEach(a => a.classList.toggle('active', isTool && a.getAttribute('href') === '#' + id));
     if (isTool) { document.querySelectorAll('#' + id + ' .reveal').forEach(el => el.classList.add('in')); window.scrollTo(0, 0); return; }
@@ -894,15 +932,21 @@
 
   /* QR code on the card (made in the browser, works offline once the page has loaded) */
   const SITE_URL = 'https://mrocambodia.site/';
-  const makeQr = text => {
-    if (!window.qrcode) { $('.id-qr').style.display = 'none'; return; }
+  const qrDataUrl = text => {
+    if (!window.qrcode) return '';
     try {
       qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']; // so Khmer text scans correctly
       const q = qrcode(0, 'M');
       q.addData(text, 'Byte'); q.make();
-      $('#cQr').src = q.createDataURL(8, 0);
-    } catch (err) { console.error(err); $('.id-qr').style.display = 'none'; }
+      return q.createDataURL(8, 0);
+    } catch (err) { console.error(err); return ''; }
   };
+  const makeQr = text => {
+    const url = qrDataUrl(text);
+    if (url) $('#cQr').src = url; else $('.id-qr').style.display = 'none';
+  };
+  // With the database on, the card QR opens the website and checks this member's ID
+  const verifyUrl = id => SITE_URL + '?verify=' + encodeURIComponent(id);
   makeQr(SITE_URL); // before a card is made, the QR opens the website
 
   /* Member photo: read on this device only (never sent anywhere), made smaller, shown on the card */
@@ -955,7 +999,13 @@
   });
   $('#mPhotoClear').onclick = () => { photoURL = null; $('#mPhoto').value = ''; applyPhoto(); };
 
-  $('#cardForm').addEventListener('submit', e => {
+  let cardReady = !MEMBER_API; // with the database on, the card can be downloaded only after it gets its real ID
+  const finishCard = () => {
+    const c = $('#idcard'); c.animate([{transform:'rotateY(90deg)'},{transform:'rotateY(0)'}], {duration:500, easing:'ease-out'});
+    toast('🎉 សូមស្វាគមន៍សមាជិកថ្មី! ' + $('#cId').textContent);
+  };
+
+  $('#cardForm').addEventListener('submit', async e => {
     e.preventDefault();
     const L = LEVELS[levelKey()];
     $('#cLevelLabel').textContent = L.gf ? 'កម្រិតខ្លាចសង្សារ / Fear Level' : 'កម្រិតខ្លាចប្រពន្ធ / Fear Level';
@@ -964,15 +1014,104 @@
     $('#cAge').textContent = kh($('#mAge').value) + ' ឆ្នាំ';
     $('#cLevel').textContent = L.t; $('#cLevel').style.background = L.bg;
     $('#cMeter').style.width = L.w; if (!photoURL) $('#cPhoto').textContent = L.face;
-    $('#cId').textContent = genId();
-    makeQr(SITE_URL); // only the link: scanning opens the website directly
-    const c = $('#idcard'); c.animate([{transform:'rotateY(90deg)'},{transform:'rotateY(0)'}], {duration:500, easing:'ease-out'});
-    toast('🎉 សូមស្វាគមន៍សមាជិកថ្មី! ' + $('#cId').textContent);
+    if (!MEMBER_API) { // no database yet: random ID like before
+      $('#cId').textContent = genId();
+      makeQr(SITE_URL); // only the link: scanning opens the website directly
+      finishCard();
+      return;
+    }
+    // database on: save the member and get the next ID in order (MRO-0001, MRO-0002, ...)
+    const btn = $('#cardForm button[type="submit"]'), label = btn.innerHTML;
+    btn.disabled = true; btn.innerHTML = '⏳ កំពុងចុះឈ្មោះ...';
+    cardReady = false; $('#dlCard').disabled = true;
+    $('#cId').textContent = 'MRO-····';
+    try {
+      const res = await fetch(MEMBER_API, { // plain text body = "simple" request, no CORS pre-check
+        method: 'POST',
+        body: JSON.stringify({
+          name: $('#mName').value.trim(), sex: $('#mSex').value, age: $('#mAge').value,
+          who: $('#mWho').value, levelKey: levelKey(), levelText: L.t, issued: khDate(now)
+        })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'error');
+      $('#cId').textContent = data.memberId;
+      makeQr(verifyUrl(data.memberId));
+      cardReady = true;
+      finishCard();
+    } catch (err) {
+      console.error(err);
+      $('#cId').textContent = 'MRO-????';
+      toast('⚠️ មិនអាចចុះឈ្មោះបានទេ សូមព្យាយាមម្តងទៀត');
+    } finally {
+      btn.disabled = false; btn.innerHTML = label; $('#dlCard').disabled = false;
+    }
   });
   $('#dlCard').onclick = e => {
     if (!$('#mName').value.trim()) { toast('✍️ សូមបំពេញឈ្មោះ ហើយចុច "បង្កើតកាត" ជាមុនសិន'); $('#mName').focus(); return; }
+    if (!cardReady) { toast('⏳ សូមចុច "បង្កើតកាត" ហើយរង់ចាំលេខសមាជិកជាមុនសិន'); return; }
     saveAsPng($('#idcard'), 'MRO-Member-Card.png', e.currentTarget);
   };
+
+  /* ---------- Search / verify member ---------- */
+  // Show a found member with the same card design (no photo: photos are not stored)
+  const renderMember = m => {
+    const item = document.createElement('div'); item.className = 'result-item';
+    const wrap = document.createElement('div'); wrap.className = 'idcard-wrap';
+    const card = $('#idcard').cloneNode(true);
+    card.removeAttribute('id');
+    card.querySelectorAll('[id]').forEach(n => { n.dataset.k = n.id; n.removeAttribute('id'); });
+    const q = k => card.querySelector('[data-k="' + k + '"]');
+    const L = LEVELS[m.levelKey] || LEVELS[1];
+    q('cLevelLabel').textContent = L.gf ? 'កម្រិតខ្លាចសង្សារ / Fear Level' : 'កម្រិតខ្លាចប្រពន្ធ / Fear Level';
+    q('cName').textContent = m.name;
+    q('cSex').textContent = m.sex || '—';
+    q('cAge').textContent = m.age ? kh(m.age) + ' ឆ្នាំ' : '—';
+    q('cLevel').textContent = m.levelText || L.t; q('cLevel').style.background = L.bg;
+    q('cMeter').style.width = L.w;
+    const ph = q('cPhoto'); ph.classList.remove('has-pic'); ph.textContent = L.face;
+    q('cDate').textContent = m.issued || '—';
+    q('cId').textContent = m.memberId;
+    const qr = qrDataUrl(verifyUrl(m.memberId)); if (qr) q('cQr').src = qr;
+    wrap.appendChild(card);
+    const ok = document.createElement('p'); ok.className = 'result-ok';
+    ok.textContent = '✅ សមាជិកពិតប្រាកដ · Verified member ' + m.memberId;
+    item.append(wrap, ok);
+    return item;
+  };
+  const searchMembers = async query => {
+    const msg = $('#searchMsg'), out = $('#searchResults'), btn = $('#searchBtn');
+    out.innerHTML = '';
+    if (!MEMBER_API) { msg.textContent = '⚠️ មុខងារស្វែងរកមិនទាន់បើកនៅឡើយទេ (Coming soon)'; return; }
+    query = String(query || '').trim();
+    if (!query) return;
+    btn.disabled = true; msg.textContent = '⏳ កំពុងស្វែងរក...';
+    try {
+      const res = await fetch(MEMBER_API + '?query=' + encodeURIComponent(query));
+      const data = await res.json();
+      if (!data.ok) {
+        msg.textContent = data.error === 'query_too_short' ? '✍️ សូមវាយយ៉ាងហោចណាស់ ២ តួអក្សរ' : '⚠️ មានបញ្ហា សូមព្យាយាមម្តងទៀត';
+        return;
+      }
+      if (!data.results.length) { msg.textContent = '❌ រកមិនឃើញសមាជិកនេះទេ (No member found)'; return; }
+      msg.textContent = '✅ រកឃើញ ' + kh(data.results.length) + ' នាក់' + (data.more ? ' (បង្ហាញតែ ១០ នាក់ដំបូង)' : '');
+      data.results.forEach(m => out.appendChild(renderMember(m)));
+    } catch (err) {
+      console.error(err);
+      msg.textContent = '⚠️ មិនអាចភ្ជាប់ទៅមូលដ្ឋានទិន្នន័យបានទេ សូមព្យាយាមម្តងទៀត';
+    } finally {
+      btn.disabled = false;
+    }
+  };
+  $('#searchForm').addEventListener('submit', e => { e.preventDefault(); searchMembers($('#sQuery').value); });
+  // Opening the site from a card QR (…/?verify=MRO-0001) goes straight to the check
+  const verifyId = new URLSearchParams(location.search).get('verify');
+  if (verifyId) {
+    try { history.replaceState(null, '', location.pathname + '#search'); } catch {}
+    route('search');
+    $('#sQuery').value = verifyId;
+    searchMembers(verifyId);
+  }
 
   /* ---------- Panic button ---------- */
   const recipe = $('#recipe');
