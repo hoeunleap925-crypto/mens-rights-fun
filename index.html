@@ -892,12 +892,12 @@
   $('#cDate').textContent = khDate(now);
 
   /* QR code on the card (made in the browser, works offline once the page has loaded) */
-  const SITE_URL = 'https://hoeunleap925-crypto.github.io/mens-rights-fun/';
+  const SITE_URL = 'https://mrocambodia.site/';
   const makeQr = text => {
     if (!window.qrcode) { $('.id-qr').style.display = 'none'; return; }
     try {
       qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']; // so Khmer text scans correctly
-      const q = qrcode(0, 'L');
+      const q = qrcode(0, 'M');
       q.addData(text, 'Byte'); q.make();
       $('#cQr').src = q.createDataURL(8, 0);
     } catch (err) { console.error(err); $('.id-qr').style.display = 'none'; }
@@ -960,11 +960,7 @@
     $('#cLevel').textContent = L.t; $('#cLevel').style.background = L.bg;
     $('#cMeter').style.width = L.w; if (!photoURL) $('#cPhoto').textContent = L.face;
     $('#cId').textContent = genId();
-    makeQr([
-      'ID: ' + $('#cId').textContent,
-      'ឈ្មោះ: ' + $('#cName').textContent,
-      SITE_URL
-    ].join('\n'));
+    makeQr(SITE_URL); // only the link: scanning opens the website directly
     const c = $('#idcard'); c.animate([{transform:'rotateY(90deg)'},{transform:'rotateY(0)'}], {duration:500, easing:'ease-out'});
     toast('🎉 សូមស្វាគមន៍សមាជិកថ្មី! ' + $('#cId').textContent);
   });
