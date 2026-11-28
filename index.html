@@ -392,7 +392,9 @@
 
   .inapp-bar{background:#fff7d6;color:#5b4300;border-bottom:2px solid var(--gold);padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;font-size:.9rem;line-height:1.6}
   .inapp-bar[hidden]{display:none}
+  .inapp-bar{position:relative;padding-right:44px}
   .inapp-bar .btn{padding:8px 16px;min-height:40px;width:auto}
+  .inapp-close{position:absolute;top:6px;right:8px;width:32px;height:32px;border:none;border-radius:50%;background:rgba(0,0,0,.08);color:#5b4300;font-size:1rem;cursor:pointer}
 
   /* Print only the permission slip */
   @media print{
@@ -437,8 +439,9 @@
 <div class="ribbon">⚠️ គេហទំព័រកម្សាន្ត (Parody) — មិនមែនជាស្ថាប័នផ្លូវការទេ<span class="en"> · Just for fun, not a real organization</span></div>
 
 <div class="inapp-bar" id="inappBar" hidden>
-  <span>⚠️ Facebook / Messenger មិនអនុញ្ញាតឲ្យទាញយករូបភាពទេ។ សូមបើកក្នុង Chrome ឬ Safari ជាមុនសិន។</span>
-  <button type="button" class="btn btn-gold open-browser">🌐 បើកក្នុង Chrome / Safari</button>
+  <span>កំពុងបើកក្នុង Facebook — សូមចុចសញ្ញា <b>⋯</b> ខាងលើស្តាំ រួចជ្រើសរើស <b>Open in Browser</b> ដើម្បីងាយស្រួល Download</span>
+  <button type="button" class="btn btn-gold" id="copyLinkBtn">📋 Copy Link</button>
+  <button type="button" class="inapp-close" id="inappClose" aria-label="បិទ (Close)">✕</button>
 </div>
 <header>
   <nav class="container nav">
@@ -737,9 +740,8 @@
 <div id="imgView" role="dialog" aria-label="Image preview">
   <img id="imgViewPic" alt="រូបភាពសម្រាប់រក្សាទុក">
   <p>👆 ចុចសង្កត់លើរូបភាពដើម្បី Save ទុកក្នុងទូរស័ព្ទ<br><small>(Long press the image to save)</small></p>
-  <button class="btn btn-gold" id="imgViewShare" style="width:auto" hidden>📤 រក្សាទុក / ចែករំលែក (Save / Share)</button>
-  <button type="button" class="btn btn-gold open-browser" style="width:auto" hidden>🌐 បើកក្នុង Chrome / Safari</button>
-  <p class="imgview-tip">បើ Save មិនបាន៖ ចុច <b>•••</b> នៅជ្រុងខាងលើស្តាំ → <b>Open in browser</b> (Safari / Chrome) ហើយចុចទាញយកម្តងទៀត។<br><small>Can't save? Tap ••• at the top right → Open in browser, then download again.</small></p>
+  <button class="btn btn-gold" id="imgViewShare" style="width:auto" hidden>📤 Share / Save Image</button>
+  <p class="imgview-tip">បើ Save មិនបាន៖ ចុច <b>⋯</b> ខាងលើស្តាំ → <b>Open in Browser</b> ហើយចុចទាញយកម្តងទៀត។<br><small>Can't save? Tap ⋯ at the top right → Open in Browser, then download again.</small></p>
   <button class="btn btn-outline imgview-close" id="imgViewClose" style="width:auto">✕ បិទ (Close)</button>
 </div>
 
@@ -771,30 +773,23 @@
   const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|Telegram|MicroMessenger|BytedanceWebview|musical_ly|Zalo/i.test(navigator.userAgent);
   if (IN_APP) $('#printSlip').style.display = 'none';
 
-  /* Open this page in the phone's real browser (downloads work there) */
-  const IS_ANDROID = /Android/i.test(navigator.userAgent);
-  const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-  const openInBrowserUrl = () => {
-    // the page to open: same page; the current section goes in ?view= because "#" can't be passed to Chrome
-    const view = (location.hash || '').slice(1);
-    const qs = new URLSearchParams(location.search); if (view) qs.set('view', view);
-    const pathAndQuery = location.host + location.pathname + (qs.toString() ? '?' + qs : '');
-    if (IS_ANDROID) return 'intent://' + pathAndQuery + '#Intent;scheme=https;package=com.android.chrome;end';
-    if (IS_IOS) return 'x-safari-https://' + pathAndQuery;
-    return 'https://' + pathAndQuery;
-  };
-  const openInBrowser = () => {
-    const before = Date.now();
-    location.href = openInBrowserUrl();
-    // if the phone did not leave the app, show the manual way
-    setTimeout(() => {
-      if (document.visibilityState === 'visible' && Date.now() - before < 3000)
-        toast('👉 សូមចុច ••• នៅជ្រុងខាងលើស្តាំ → Open in browser (Open in Safari / Chrome)');
-    }, 1500);
+  /* Facebook / Messenger banner: how to open in a real browser, plus Copy Link (can be closed) */
+  const copyText = async text => {
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch {}
+    ta.remove(); return ok;
   };
   if (IN_APP) {
-    $('#inappBar').hidden = false;
-    document.querySelectorAll('.open-browser').forEach(b => { b.hidden = false; b.onclick = openInBrowser; });
+    let closed = false; try { closed = sessionStorage.getItem('mroBarClosed') === '1'; } catch {}
+    $('#inappBar').hidden = closed;
+    $('#inappClose').onclick = () => { $('#inappBar').hidden = true; try { sessionStorage.setItem('mroBarClosed', '1'); } catch {} };
+    $('#copyLinkBtn').onclick = async () => {
+      const ok = await copyText(location.origin + location.pathname + location.hash);
+      toast(ok ? '📋 បានចម្លងតំណ — បិទភ្ជាប់ក្នុង Safari / Chrome' : '⚠️ មិនអាចចម្លងបាន សូមចុច ⋯ → Open in Browser');
+    };
   }
 
   /* ---------- Member database (Google Apps Script Web App) ----------
@@ -916,8 +911,11 @@
 
   /* ---------- Download as picture (PNG) ---------- */
   const CAN_DOWNLOAD = 'download' in HTMLAnchorElement.prototype;
-  let shareFile = null;
+  let shareFile = null, previewUrl = null;
+  const IS_TOUCH = matchMedia('(pointer: coarse)').matches;
   const showImage = (url, file) => {
+    if (previewUrl && previewUrl !== url) URL.revokeObjectURL(previewUrl);
+    previewUrl = url;
     $('#imgViewPic').src = url;
     shareFile = file || null;
     // Phones that allow it get a real Save/Share button (it opens the phone's "Save Image" menu)
@@ -944,20 +942,21 @@
         ignoreElements: n => n.classList && n.classList.contains('shine'),
         onclone: doc => doc.querySelectorAll('.stamp, .idcard').forEach(n => { n.style.animation = 'none'; })
       });
-      const url = canvas.toDataURL('image/png');
-      if (IN_APP || !CAN_DOWNLOAD) {
-        // Facebook / Messenger / Telegram etc. block downloads: show the picture (long-press, Share, or open in browser)
-        let pngFile = null;
-        try {
-          const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
-          if (blob) pngFile = new File([blob], file, { type: 'image/png' });
-        } catch {}
-        showImage(url, pngFile);
-      } else {
+      // A Blob URL works much better on phones than a long data: URL
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      if (!blob) throw new Error('no image');
+      const url = URL.createObjectURL(blob);
+      const pngFile = new File([blob], file, { type: 'image/png' });
+      // 1) try the normal download
+      //    (not inside Facebook/Messenger on iPhone: there it would leave the page and lose the card)
+      const IOS_IN_APP = IN_APP && /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (CAN_DOWNLOAD && !IOS_IN_APP) {
         const a = document.createElement('a'); a.download = file; a.href = url;
         document.body.appendChild(a); a.click(); a.remove();
-        toast('✅ បានទាញយក ' + file);
       }
+      // 2) on phones and inside Facebook/Messenger, also show the picture: long-press or Share / Save Image
+      if (IN_APP || IS_TOUCH || !CAN_DOWNLOAD) showImage(url, pngFile);
+      else { toast('✅ បានទាញយក ' + file); setTimeout(() => URL.revokeObjectURL(url), 60000); }
     } catch (err) {
       console.error(err);
       toast('⚠️ មិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស');
