@@ -228,7 +228,7 @@
   .r-card .tag{display:inline-block;background:#fde68a;color:#92400e;font-size:.75rem;padding:2px 10px;border-radius:999px;margin-bottom:8px}
   .r-back{background:none;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:8px;padding:4px 10px;font:inherit;font-size:.75rem;cursor:pointer;opacity:.75}
 
-  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:12px;border:2px solid var(--gold);z-index:10000;transition:transform .3s;max-width:calc(100% - 32px);text-align:center}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:12px;border:2px solid var(--gold);z-index:300;transition:transform .3s;max-width:calc(100% - 32px);text-align:center}
   .toast.show{transform:translateX(-50%) translateY(0)}
   .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s, transform .6s}
   .reveal.in{opacity:1;transform:none}
@@ -394,16 +394,6 @@
     body.print-slip .slip{box-shadow:none}
     .panic{display:none!important}
   }
-
-  /* Save window for the card and the letter */
-  #save-modal{position:fixed;inset:0;z-index:9999;background:rgba(10,20,40,.94);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px}
-  #save-modal.show{display:block}
-  #save-modal [hidden]{display:none}
-  .save-box{max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;text-align:center;color:var(--navy);box-shadow:0 20px 50px rgba(0,0,0,.45)}
-  .save-box h3{margin:0;font-size:1.1rem;line-height:1.6}
-  .save-howto{background:#FFF4CC;color:#5b4300;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:.95rem;line-height:1.7;margin:0}
-  .save-btns{display:flex;flex-direction:column;gap:10px}
-  .save-btns .btn{width:100%}
 </style>
 </head>
 <body>
@@ -731,19 +721,6 @@
 </div>
 
 
-<div id="save-modal" role="dialog" aria-modal="true" aria-label="Save image">
-  <div class="save-box">
-    <h3>✅ រូបភាពរួចរាល់! សូម Save ទុកក្នុងទូរស័ព្ទ</h3>
-    <img id="preview-img" alt="រូបភាពសម្រាប់រក្សាទុក" style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;-webkit-touch-callout:default !important;user-select:auto !important;-webkit-user-select:auto !important;pointer-events:auto !important">
-    <p class="save-howto">👆 វិធី Save៖ ចុចសង្កត់លើរូបភាពខាងលើ ២ វិនាទី រួចជ្រើសរើស Save Image / Download Image</p>
-    <div class="save-btns">
-      <button type="button" class="btn btn-download" id="saveDirect">📥 Save រូបភាព (Direct Download)</button>
-      <button type="button" class="btn btn-gold" id="saveShare" hidden>📤 Save / Share ទៅ Gallery</button>
-      <button type="button" class="btn btn-outline" id="saveClose">✕ បិទ (Close)</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script>
@@ -888,89 +865,62 @@
   $('#printSlip').onclick = () => { document.body.classList.add('print-slip'); window.print(); setTimeout(() => document.body.classList.remove('print-slip'), 500); };
 
   /* ---------- Download as picture (PNG) ---------- */
-  // Turn every picture (logo, signature, stamp, QR) into Base64 inside the copy before the capture,
-  // so the canvas is never "tainted" and toDataURL always works.
-  const dataCache = {};
-  const toDataUrl = src => dataCache[src] || (dataCache[src] = fetch(src, { cache: 'force-cache' })
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-    .then(bl => new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = bad; fr.readAsDataURL(bl); }))
-    .catch(e => { delete dataCache[src]; throw e; }));
-  const inlineImages = async el => {
-    await Promise.all([...el.querySelectorAll('img')].map(async img => {
-      const src = img.getAttribute('src');
-      if (!src || src.startsWith('data:') || src.startsWith('blob:')) return;
-      try {
-        img.src = await toDataUrl(img.src);
-        if (!img.complete) await new Promise(r => { img.onload = img.onerror = r; });
-      } catch (e) { console.warn('image not inlined', src, e); }
-    }));
+  const startDownload = (url, file) => {
+    const a = document.createElement('a'); a.download = file; a.href = url;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('✅ បានទាញយក ' + file);
   };
-
-  // Save window: picture to long-press, Direct Download, Save / Share, Close
-  let saveData = null;   // { url, file, pngFile }
-  const openSaveModal = (url, file, pngFile) => {
-    saveData = { url, file, pngFile };
-    $('#preview-img').src = url;
-    let canShare = false;
-    try { canShare = !!(pngFile && navigator.canShare && navigator.canShare({ files: [pngFile] })); } catch {}
-    $('#saveShare').hidden = !canShare;
-    $('#save-modal').classList.add('show');
-    $('#save-modal').scrollTop = 0;
-  };
-  const closeSaveModal = () => $('#save-modal').classList.remove('show');
-  $('#saveClose').onclick = closeSaveModal;
-  $('#save-modal').addEventListener('click', e => { if (e.target.id === 'save-modal') closeSaveModal(); });
-  $('#saveDirect').onclick = () => {
-    if (!saveData) return;
-    try {
-      const a = document.createElement('a'); a.download = saveData.file; a.href = saveData.url;
-      document.body.appendChild(a); a.click(); a.remove();
-      toast('📥 កំពុងទាញយក ' + saveData.file + ' — បើមិនឃើញ សូមចុចសង្កត់លើរូបភាព');
-    } catch (e) { toast('⚠️ Download មិនដំណើរការទេ — សូមចុចសង្កត់លើរូបភាព'); }
-  };
-  $('#saveShare').onclick = async () => {
-    if (!saveData || !saveData.pngFile) return;
-    try { await navigator.share({ files: [saveData.pngFile], title: 'MRO Cambodia' }); }
-    catch (e) { if (e && e.name !== 'AbortError') toast('⚠️ Share មិនដំណើរការទេ — សូមចុចសង្កត់លើរូបភាព'); }
-  };
-
+  // A new letter / card makes any waiting picture out of date
+  const clearReady = btn => { if (btn && btn._ready) { btn._ready = null; btn.innerHTML = btn._label; } };
+  $('#slipForm').addEventListener('submit', () => clearReady($('#dlSlip')));
+  $('#cardForm').addEventListener('submit', () => clearReady($('#dlCard')));
   const saveAsPng = async (el, file, btn, fixedScale) => {
     if (!el || !el.offsetWidth) return;
-    if (!window.html2canvas) { toast('⚠️ មិនអាចបង្កើតរូបភាពបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស'); return; }
+    if (!window.html2canvas) { toast('⚠️ មិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស'); return; }
     const label = btn.innerHTML;
-    btn.disabled = true; btn.innerHTML = '⏳ កំពុងរៀបចំរូបភាព...';
+    btn.disabled = true; btn.innerHTML = '⏳ កំពុងបង្កើតរូបភាព...';
+    const started = performance.now();
+    let readyLabel = label;
     try {
       await document.fonts.ready;
-      await inlineImages(el);
       const canvas = await html2canvas(el, {
-        scale: fixedScale || 2, useCORS: true, allowTaint: false, backgroundColor: null,
+        // at least 2x, and at least ~2000px wide so text, photo and QR stay sharp even from a phone
+        scale: fixedScale || Math.max(2, Math.ceil(2000 / el.offsetWidth)), useCORS: true, allowTaint: true, backgroundColor: null,
         // leave out moving effects so the picture is clean
         ignoreElements: n => n.classList && n.classList.contains('shine'),
         onclone: doc => doc.querySelectorAll('.stamp, .idcard').forEach(n => { n.style.animation = 'none'; })
       });
       const url = canvas.toDataURL('image/png');
-      let pngFile = null;
-      try {
-        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
-        if (blob) pngFile = new File([blob], file, { type: 'image/png' });
-      } catch {}
-      openSaveModal(url, file, pngFile);
+      // Phones only allow a download a few seconds after a tap. If making the picture took
+      // longer, keep it ready and ask for one more tap (a fresh tap is always allowed).
+      if (performance.now() - started < 3000) startDownload(url, file);
+      else { btn._ready = { url, file }; readyLabel = label; }
     } catch (err) {
       console.error(err);
-      toast('⚠️ មិនអាចបង្កើតរូបភាពបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស');
+      toast('⚠️ មិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស');
     } finally {
-      btn.disabled = false; btn.innerHTML = label;
+      btn.disabled = false;
+      btn.innerHTML = btn._ready ? '📥 រួចរាល់! ចុចម្តងទៀតដើម្បីទាញយក' : label;
+      if (btn._ready) btn._label = readyLabel;
     }
+  };
+  // Second tap: download the picture that is already made
+  const takeReady = btn => {
+    if (!btn._ready) return false;
+    startDownload(btn._ready.url, btn._ready.file);
+    btn._ready = null; btn.innerHTML = btn._label;
+    return true;
   };
   // The letter is downloaded as a full A4 page: copy it into a hidden A4-sized box, take the picture, remove the box
   $('#dlSlip').onclick = async e => {
     const btn = e.currentTarget;
+    if (takeReady(btn)) return;
     const slip = $('#slip'); if (!slip) return;
     const page = document.createElement('div'); page.className = 'a4-page';
     const copy = slip.cloneNode(true); copy.removeAttribute('id');
     page.appendChild(copy); document.body.appendChild(page);
     // A4 at 2x = 1588×2246 px: sharp, and faster / lighter for phones
-    try { await saveAsPng(copy, 'MRO-Permission.png', btn, 2); }
+    try { await saveAsPng(copy, 'MRO-Permission-Slip-A4.png', btn, 2); }
     finally { page.remove(); }
   };
 
@@ -1132,13 +1082,14 @@
     if (!$('#mName').value.trim()) { toast('✍️ សូមបំពេញឈ្មោះ ហើយចុច "បង្កើតកាត" ជាមុនសិន'); $('#mName').focus(); return; }
     if (!cardReady) { toast('⏳ សូមចុច "បង្កើតកាត" ហើយរង់ចាំលេខសមាជិកជាមុនសិន'); return; }
     const btn = e.currentTarget;
+    if (takeReady(btn)) return;
     const box = document.createElement('div'); box.className = 'card-export';
     const copy = $('#idcard').cloneNode(true);
     copy.removeAttribute('id'); copy.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
     box.appendChild(copy); document.body.appendChild(box);
     copy.style.fontSize = (856 * CARD_FONT) + 'px';
     fitInfo(copy);
-    saveAsPng(copy, 'MRO-Card.png', btn, 2).finally(() => box.remove());
+    saveAsPng(copy, 'MRO-Member-Card.png', btn, 2).finally(() => box.remove());
   };
 
   /* ---------- Search / verify member ---------- */
