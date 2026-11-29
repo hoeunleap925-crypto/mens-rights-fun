@@ -720,7 +720,6 @@
   </div>
 </div>
 
-
 <div class="toast" id="toast"></div>
 
 <script>
@@ -865,21 +864,12 @@
   $('#printSlip').onclick = () => { document.body.classList.add('print-slip'); window.print(); setTimeout(() => document.body.classList.remove('print-slip'), 500); };
 
   /* ---------- Download as picture (PNG) ---------- */
-  const startDownload = (url, file) => {
-    const a = document.createElement('a'); a.download = file; a.href = url;
-    document.body.appendChild(a); a.click(); a.remove();
-    toast('✅ បានទាញយក ' + file);
-  };
-  // A new letter / card makes any waiting picture out of date
-  const clearReady = btn => { if (btn && btn._ready) { btn._ready = null; btn.innerHTML = btn._label; } };
-  $('#slipForm').addEventListener('submit', () => clearReady($('#dlSlip')));
-  $('#cardForm').addEventListener('submit', () => clearReady($('#dlCard')));
   // Turn every picture (logo, signature, stamp) into Base64 inside the copy before the capture,
-  // so the canvas is never "tainted" and toDataURL always works.
+  // so the canvas is never "tainted" and toDataURL always works (also inside Facebook / Messenger).
   const dataCache = {};
   const toDataUrl = src => dataCache[src] || (dataCache[src] = fetch(src, { cache: 'force-cache' })
     .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-    .then(bl => new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = bad; fr.readAsDataURL(bl); }))
+    .then(b => new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = bad; fr.readAsDataURL(b); }))
     .catch(e => { delete dataCache[src]; throw e; }));
   const inlineImages = async el => {
     await Promise.all([...el.querySelectorAll('img')].map(async img => {
@@ -896,8 +886,6 @@
     if (!window.html2canvas) { alert('Error: html2canvas did not load. សូមពិនិត្យអ៊ីនធឺណិត ហើយបើកទំព័រម្តងទៀត'); return; }
     const label = btn.innerHTML;
     btn.disabled = true; btn.innerHTML = loadingText || '⏳ កំពុងបង្កើតរូបភាព...';
-    const started = performance.now();
-    let readyLabel = label;
     try {
       await document.fonts.ready;
       await inlineImages(el);
@@ -908,36 +896,30 @@
         ignoreElements: n => n.classList && n.classList.contains('shine'),
         onclone: doc => doc.querySelectorAll('.stamp, .idcard').forEach(n => { n.style.animation = 'none'; })
       });
-      const url = canvas.toDataURL('image/png');
-      // Phones only allow a download a few seconds after a tap. If making the picture took
-      // longer, keep it ready and ask for one more tap (a fresh tap is always allowed).
-      if (performance.now() - started < 3000) startDownload(url, file);
-      else { btn._ready = { url, file }; readyLabel = label; }
+      // A Blob link is lighter for phones than a very long data: link; fall back to data: if needed
+      let url, isBlob = false;
+      const blob = await new Promise(r => { try { canvas.toBlob(r, 'image/png'); } catch { r(null); } });
+      if (blob) { url = URL.createObjectURL(blob); isBlob = true; } else url = canvas.toDataURL('image/png');
+      const a = document.createElement('a'); a.download = file; a.href = url;
+      document.body.appendChild(a); a.click(); a.remove();
+      if (isBlob) setTimeout(() => URL.revokeObjectURL(url), 60000);
+      toast('✅ បានទាញយក ' + file);
     } catch (err) {
       console.error(err);
       alert('Error: ' + (err && err.message ? err.message : err) + '\nមិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស');
     } finally {
-      btn.disabled = false;
-      btn.innerHTML = btn._ready ? '📥 រួចរាល់! ចុចម្តងទៀតដើម្បីទាញយក' : label;
-      if (btn._ready) btn._label = readyLabel;
+      btn.disabled = false; btn.innerHTML = label;
     }
-  };
-  // Second tap: download the picture that is already made
-  const takeReady = btn => {
-    if (!btn._ready) return false;
-    startDownload(btn._ready.url, btn._ready.file);
-    btn._ready = null; btn.innerHTML = btn._label;
-    return true;
   };
   // The letter is downloaded as a full A4 page: copy it into a hidden A4-sized box, take the picture, remove the box
   $('#dlSlip').onclick = async e => {
     const btn = e.currentTarget;
-    if (takeReady(btn)) return;
-    const slip = $('#slip'); if (!slip) return;
+    const slip = $('#slip');
+    if (!slip) { alert('Error: សូមចុច "ចេញលិខិតផ្លូវការ" ជាមុនសិន (make the letter first)'); return; }
     const page = document.createElement('div'); page.className = 'a4-page';
     const copy = slip.cloneNode(true); copy.removeAttribute('id');
     page.appendChild(copy); document.body.appendChild(page);
-    // A4 at 2x = 1588×2246 px: sharp, and faster / lighter for phones
+    // fixed A4 size 794×1123 at 2× = 1588×2246 px: sharp, and small enough for phone memory
     try { await saveAsPng(copy, 'MRO-Permission-Slip-A4.png', btn, 2, '⏳ កំពុងបង្កើតលិខិត...'); }
     finally { page.remove(); }
   };
@@ -1100,7 +1082,6 @@
     if (!$('#mName').value.trim()) { toast('✍️ សូមបំពេញឈ្មោះ ហើយចុច "បង្កើតកាត" ជាមុនសិន'); $('#mName').focus(); return; }
     if (!cardReady) { toast('⏳ សូមចុច "បង្កើតកាត" ហើយរង់ចាំលេខសមាជិកជាមុនសិន'); return; }
     const btn = e.currentTarget;
-    if (takeReady(btn)) return;
     const box = document.createElement('div'); box.className = 'card-export';
     const copy = $('#idcard').cloneNode(true);
     copy.removeAttribute('id'); copy.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
