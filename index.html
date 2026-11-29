@@ -230,6 +230,10 @@
 
   .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:12px;border:2px solid var(--gold);z-index:300;transition:transform .3s;max-width:calc(100% - 32px);text-align:center}
   .toast.show{transform:translateX(-50%) translateY(0)}
+  .card-save{margin:18px auto 0;max-width:420px;background:#fff;border:2px solid var(--gold);border-radius:16px;padding:14px;box-shadow:0 8px 22px rgba(15,44,89,.15)}
+  .card-save-side{display:flex;flex-direction:column;gap:10px;text-align:center}
+  .card-save-tip{margin:0;font-size:.92rem;line-height:1.6;color:var(--navy)}
+  .card-save .btn{width:100%;padding:12px 10px;font-size:.98rem}
   #jumpView{position:fixed;inset:0;z-index:250;background:rgba(10,20,40,.9);display:none;align-items:center;justify-content:center;padding:16px}
   #jumpView.show{display:flex}
   .jump-box{width:100%;max-width:420px;background:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:center}
@@ -652,8 +656,14 @@
               </div>
             </div>
           </div>
-          <div class="row-btns" style="justify-content:center">
-            <button class="btn btn-download" id="dlCard">ទាញយកកាត (Download Card)</button>
+          <!-- Hidden: this button does the actual download work -->
+          <button class="btn btn-download" id="dlCard" style="display:none">ទាញយកកាត (Download Card)</button>
+          <!-- Shows under the card after "បង្កើតកាត": QR of the download link + Download (go to browser) -->
+          <div class="card-save" id="cardSave" style="display:none">
+            <div class="card-save-side">
+              <p class="card-save-tip">📥 ចុចប៊ូតុងខាងក្រោម ដើម្បីទាញយកកាតក្នុង Browser</p>
+              <button type="button" class="btn btn-download" id="saveBtn">📥 Download (Go to Browser)</button>
+            </div>
           </div>
         </div>
       </div>
@@ -1050,7 +1060,16 @@
     fitCard($('#idcard'));
     const c = $('#idcard'); c.animate([{transform:'rotateY(90deg)'},{transform:'rotateY(0)'}], {duration:500, easing:'ease-out'});
     toast('🎉 សូមស្វាគមន៍សមាជិកថ្មី! ' + $('#cId').textContent);
+    showCardSave();
+    // normal browsers: download by itself (inside Facebook / Messenger / TikTok people tap the button to go to the browser)
+    if (!SOCIAL_APP) setTimeout(() => $('#dlCard').click(), 600);
   };
+  // Box under the card: QR that opens the download link + a Download (go to browser) button
+  const showCardSave = () => {
+    $('#saveBtn').textContent = SOCIAL_APP ? '📥 Download (Go to Browser)' : '📥 Download';
+    $('#cardSave').style.display = '';
+  };
+  $('#saveBtn').onclick = () => $('#dlCard').click();   // in Facebook / Messenger / TikTok this jumps to the browser
 
   $('#cardForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1220,19 +1239,18 @@
   const setSelect = (sel, v) => { if (v != null && [...$(sel).options].some(o => o.value === v)) $(sel).value = v; };
   const autoDownload = btnSel => {
     const go = () => {
-      $(btnSel).scrollIntoView({ behavior: 'smooth', block: 'center' });
-      toast('📥 កំពុងទាញយក… បើមិនចេញ សូមចុចប៊ូតុង Download ម្តងទៀត');
+      const target = $(btnSel).offsetParent ? $(btnSel) : $('#idcard');
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast('📥 កំពុងទាញយក…');
       $(btnSel).click();
     };
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(go, 800));
   };
-  if (autoKind === 'card' && /^MRO-\d{1,6}$/.test(auto.get('id') || '')) {
-    try { history.replaceState(null, '', location.pathname + '#member'); } catch {}
-    route('member');
-    $('#mName').value = (auto.get('n') || '').slice(0, 60);
-    setSelect('#mSex', auto.get('sx')); setSelect('#mWho', auto.get('w')); setSelect('#mLevel', auto.get('l'));
-    const age = parseInt(auto.get('a'), 10); if (age > 0 && age < 130) $('#mAge').value = age;
-    // show the card with the SAME member ID (no new registration)
+  // Fill the card from saved data and download it (the SAME member ID, no new registration)
+  const showSavedCard = c => {
+    $('#mName').value = (c.name || '').slice(0, 60);
+    setSelect('#mSex', c.sex); setSelect('#mWho', c.who); setSelect('#mLevel', c.level);
+    const age = parseInt(c.age, 10); if (age > 0 && age < 130) $('#mAge').value = age;
     const L = LEVELS[levelKey()] || LEVELS[1];
     $('#cLevelLabel').textContent = L.gf ? 'កម្រិតខ្លាចសង្សារ / Fear Level' : 'កម្រិតខ្លាចប្រពន្ធ / Fear Level';
     $('#cName').textContent = $('#mName').value.trim();
@@ -1240,12 +1258,31 @@
     $('#cAge').textContent = kh($('#mAge').value) + ' ឆ្នាំ';
     $('#cLevel').textContent = L.t; $('#cLevel').style.background = L.bg;
     $('#cMeter').style.width = L.w; $('#cPhoto').textContent = L.face;
-    $('#cId').textContent = auto.get('id');
-    if (auto.get('d')) $('#cDate').textContent = auto.get('d').slice(0, 60);
-    makeQr(MEMBER_API ? verifyUrl(auto.get('id')) : SITE_URL);
+    $('#cId').textContent = c.id;
+    if (c.date) $('#cDate').textContent = String(c.date).slice(0, 60);
+    makeQr(MEMBER_API ? verifyUrl(c.id) : SITE_URL);
     cardReady = true;
     fitCard($('#idcard'));
+    showCardSave();
     autoDownload('#dlCard');
+  };
+  if (autoKind === 'card' && /^MRO-\d{1,6}$/.test(auto.get('id') || '')) {
+    const id = auto.get('id');
+    try { history.replaceState(null, '', location.pathname + '#member'); } catch {}
+    route('member');
+    if (auto.get('n')) {
+      // everything is in the link (jump from Facebook / Messenger / TikTok)
+      showSavedCard({ id, name: auto.get('n'), sex: auto.get('sx'), age: auto.get('a'), who: auto.get('w'), level: auto.get('l'), date: auto.get('d') });
+    } else if (MEMBER_API) {
+      // short link from the QR: only the ID, so load the member from the database
+      toast('⏳ កំពុងរកកាត ' + id + '...');
+      fetch(MEMBER_API + '?query=' + encodeURIComponent(id)).then(r => r.json()).then(data => {
+        const m = data.ok && (data.results || []).find(x => x.memberId === id);
+        if (!m) { toast('❌ រកមិនឃើញកាត ' + id); return; }
+        showSavedCard({ id, name: m.name, sex: m.sex, age: m.age, who: m.who,
+                        level: String(m.levelKey || '1').replace('g', ''), date: m.issued });
+      }).catch(err => { console.error(err); toast('⚠️ មិនអាចភ្ជាប់ទៅមូលដ្ឋានទិន្នន័យបានទេ'); });
+    }
   } else if (autoKind === 'slip') {
     try { history.replaceState(null, '', location.pathname + '#permission'); } catch {}
     route('permission');
