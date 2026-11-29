@@ -72,6 +72,7 @@
   .btn:hover{transform:translateY(-2px)}
   .btn-gold{background:var(--gold);color:var(--navy);box-shadow:0 6px 18px rgba(212,175,55,.35)}
   .btn-red{background:var(--red);color:#fff;box-shadow:0 6px 18px rgba(178,34,34,.35)}
+  .btn-white{background:#fff;color:var(--navy);box-shadow:0 6px 18px rgba(255,255,255,.18)}
   .btn-outline{background:transparent;color:var(--navy);border:2px solid var(--navy)}
   .btn-navy{background:var(--navy);color:#fff}
   .btn-download{background:var(--navy);color:var(--gold-2);border:2px solid var(--gold);box-shadow:0 6px 18px rgba(15,44,89,.3);font-size:1.05rem;padding:14px 26px}
@@ -102,6 +103,10 @@
   label{display:block;font-weight:600;color:var(--navy);font-size:.92rem;margin:14px 0 6px}
   input,select{width:100%;font:inherit;padding:11px 14px;border:2px solid #d9dfea;border-radius:10px;background:#fbfcfe;transition:border .2s}
   input:focus,select:focus{outline:none;border-color:var(--gold)}
+  textarea{width:100%;font:inherit;padding:11px 14px;border:2px solid #d9dfea;border-radius:10px;background:#fbfcfe;resize:vertical;min-height:96px}
+  textarea:focus{outline:none;border-color:var(--gold)}
+  label.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:1.6;cursor:pointer}
+  label.check input{width:20px;height:20px;flex:none;margin-top:4px;accent-color:var(--navy)}
   .row-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
   .hint{font-size:.82rem;color:var(--muted);margin-top:10px}
   .placeholder-box{border:3px dashed #cfd6e4;border-radius:var(--radius);min-height:360px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);padding:30px;background:#fff}
@@ -249,11 +254,12 @@
   .reveal.in{opacity:1;transform:none}
 
   /* Tool pages: hidden on the home page, opened only from the menu */
-  #permission, #member, #search{display:none}
+  #permission, #member, #search, #complaint{display:none}
   body.view-permission main > section:not(#permission),
   body.view-member main > section:not(#member),
-  body.view-search main > section:not(#search){display:none}
-  body.view-permission #permission, body.view-member #member, body.view-search #search{display:block;min-height:calc(100vh - 120px)}
+  body.view-search main > section:not(#search),
+  body.view-complaint main > section:not(#complaint){display:none}
+  body.view-permission #permission, body.view-member #member, body.view-search #search, body.view-complaint #complaint{display:block;min-height:calc(100vh - 120px)}
   /* Search member page */
   #search{background:linear-gradient(180deg,var(--cream),#f3ecdc)}
   .search-panel{max-width:640px;margin:0 auto}
@@ -335,7 +341,7 @@
     .hotline p{font-size:.9rem}
     footer{padding:30px 0 96px;font-size:.85rem}
     .foot-grid{flex-direction:column;align-items:flex-start}
-    body.view-permission #permission, body.view-member #member, body.view-search #search{padding-bottom:96px}
+    body.view-permission #permission, body.view-member #member, body.view-search #search, body.view-complaint #complaint{padding-bottom:96px}
     .search-row{flex-direction:column}
 
     /* Small panic button in the corner */
@@ -352,6 +358,61 @@
   /* A4 page used only when downloading the letter (794 x 1123 px = A4 at 96 dpi).
      Sizes are in px so the page looks the same from a phone or a computer. */
   .a4-page{position:fixed;left:-10000px;top:0;width:794px;height:1123px;z-index:-1}
+  /* Complaint receipt */
+  .rcpt{background:#fffdf6;border:1px solid #d9c98f;padding:28px 26px 22px;position:relative;overflow:hidden;overflow-wrap:anywhere;box-shadow:var(--shadow);font-family:'Kantumruy Pro','Poppins',sans-serif;color:#1c2333}
+  .rcpt::before{content:"";position:absolute;inset:10px;border:2px solid #d4af37;pointer-events:none}
+  .rc-head{display:flex;align-items:center;gap:12px;justify-content:center;text-align:left}
+  .rc-head img{width:64px;height:64px;border-radius:50%}
+  .rc-head .org{font-family:'Moul',serif;color:var(--navy);font-size:1.15rem;line-height:1.6}
+  .rc-head .orgen{font-size:.68rem;font-weight:700;letter-spacing:.06em;color:#7a6a2a}
+  .rcpt h4{font-family:'Moul',serif;font-weight:400;text-align:center;color:var(--red);font-size:1.1rem;margin:14px 0 6px;line-height:1.7}
+  .rc-case{text-align:center;font-size:.9rem;margin-bottom:12px}
+  .rc-case b{font-family:'Poppins',monospace;color:var(--navy);letter-spacing:.04em}
+  .rc-tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+  .rc-tbl th,.rc-tbl td{border:1px solid #e3d9b5;padding:8px 10px;text-align:left;vertical-align:top;line-height:1.6}
+  .rc-tbl th{width:34%;background:#f7f0d8;color:var(--navy);font-weight:700}
+  .rc-lvl{display:inline-block;padding:1px 10px;border-radius:999px;color:#fff;font-weight:700;font-size:.85em}
+  .rc-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px}
+  .rc-qr{text-align:center;font-size:.7rem;color:#555}
+  .rc-qr img{display:block;width:84px;height:84px;image-rendering:pixelated;margin:0 auto 4px}
+  .rc-stamp{flex:1;max-width:240px;margin:0 4px;border:4px double var(--red);border-radius:12px;color:var(--red);text-align:center;padding:8px 10px;
+    font-family:'Moul','Kantumruy Pro',serif;font-size:1rem;line-height:1.7;transform:rotate(-8deg);opacity:.88;background:rgba(214,40,40,.03)}
+  .rc-stamp small{display:block;font-family:'Poppins',sans-serif;font-weight:700;font-size:.62rem;letter-spacing:.14em}
+  .rc-note{text-align:center;font-size:.72rem;color:#8a8a8a;margin-top:12px}
+  /* President: signature with the real stamp on it (a little to the right, like on the letter) and "ប្រធាន" under */
+  .rc-sign{position:relative;flex:none;width:130px;padding-top:26px;text-align:center}
+  .rc-sig{position:relative;z-index:1;display:block;height:46px;max-width:100%;margin:0 auto;object-fit:contain}
+  .rc-seal{position:absolute;width:84px;height:84px;left:50%;top:0;transform:translateX(-25%);opacity:.62}
+  .rc-name{position:relative;z-index:1;font-weight:700;color:var(--navy);margin-top:6px;font-size:.92rem}
+  /* small phones: red stamp on its own row, QR and signature side by side under it */
+  @media (max-width:520px){
+    .rc-foot{flex-wrap:wrap}
+    .rc-stamp{order:-1;flex:1 1 100%;max-width:none;margin:4px 10px 12px;font-size:.92rem}
+    .rc-qr img{width:70px;height:70px}
+  }
+  .send-box{margin-top:14px;padding:14px;border:2px dashed var(--gold);border-radius:12px;background:#fffbea;text-align:center}
+  .send-box p{margin:0 0 10px;color:var(--navy);font-weight:600;line-height:1.6}
+  .send-box .btn{width:auto}
+  .rcpt-page{position:fixed;left:-10000px;top:0;width:794px;z-index:-1}
+  .rcpt-page .rcpt{padding:46px 48px 38px;box-shadow:none;font-size:18px}
+  .rcpt-page .rcpt::before{inset:16px;border-width:3px}
+  .rcpt-page .rc-head img{width:96px;height:96px}
+  .rcpt-page .rc-head .org{font-size:30px}
+  .rcpt-page .rc-head .orgen{font-size:13px}
+  .rcpt-page .rcpt h4{font-size:26px;margin:22px 0 8px}
+  .rcpt-page .rc-case{font-size:17px;margin-bottom:18px}
+  .rcpt-page .rc-tbl{font-size:17px}
+  .rcpt-page .rc-tbl th,.rcpt-page .rc-tbl td{padding:12px 14px}
+  .rcpt-page .rc-qr{font-size:13px}
+  .rcpt-page .rc-qr img{width:130px;height:130px}
+  .rcpt-page .rc-stamp{font-size:22px;max-width:380px;padding:12px 14px;border-width:6px}
+  .rcpt-page .rc-stamp small{font-size:13px}
+  .rcpt-page .rc-note{font-size:13px;margin-top:18px}
+  .rcpt-page .rc-sign{width:200px;padding-top:40px}
+  .rcpt-page .rc-sig{height:72px}
+  .rcpt-page .rc-seal{width:130px;height:130px}
+  .rcpt-page .rc-name{font-size:18px;margin-top:8px}
+  .rcpt-page .rc-stamp{max-width:330px}
   .a4-page .slip{width:794px;height:1123px;padding:72px 84px 60px;box-shadow:none;border:none;font-size:15px}
   .a4-page .slip::before{inset:18px;border-width:4px}
   .a4-page .slip-head{margin-bottom:26px}
@@ -466,6 +527,7 @@
       <li><a href="#rules">ច្បាប់អង្គការ</a></li>
       <li><a href="#permission">ស្នើសុំលិខិតអនុញ្ញាត</a></li>
       <li><a href="#member">ចុះឈ្មោះសមាជិក</a></li>
+      <li><a href="#complaint">ការិយាល័យបណ្តឹង</a></li>
     </ul>
   </nav>
 </header>
@@ -482,6 +544,7 @@
           <div class="cta">
             <a href="#member" class="btn btn-gold">🪪 ចុះឈ្មោះជាសមាជិក</a>
             <a href="#permission" class="btn btn-red">📝 បង្កើតលិខិតសុំច្បាប់ប្រពន្ធ / សង្សារ</a>
+            <a href="#complaint" class="btn btn-white">⚖️ ការិយាល័យទទួលពាក្យបណ្តឹង</a>
           </div>
         </div>
         <div class="hero-emblem"><img src="logo-web.png?v=3" alt="ឡូហ្គោ អង្គការសិទ្ធិបុរស"></div>
@@ -689,6 +752,58 @@
     </div>
   </section>
 
+  <!-- COMPLAINT OFFICE -->
+  <section id="complaint">
+    <div class="container">
+      <a href="#home" class="back-home">← ត្រឡប់ទៅទំព័រដើម</a>
+      <div class="section-title reveal">
+        <h2 class="moul">ការិយាល័យទទួលពាក្យបណ្តឹង</h2>
+        <p>⚖️ Complaint Office</p>
+        <div class="bar"></div>
+      </div>
+      <div class="tool">
+        <form class="panel" id="cpForm" autocomplete="off">
+          <h3>⚖️ ទម្រង់ដាក់ពាក្យបណ្តឹងផ្លូវការ</h3>
+          <label for="cpName">ដើមបណ្តឹង / រហស្សនាម (Plaintiff / Alias)</label>
+          <input id="cpName" required maxlength="40" placeholder="ឧ. បុរសរងគ្រោះ #01">
+          <label for="cpCat">ប្តឹងពីបញ្ហា (Complaint Category)</label>
+          <select id="cpCat">
+            <option value="blame">ត្រូវប្រពន្ធ/សង្សារស្តីបន្ទោសដោយអយុត្តិធម៌</option>
+            <option value="money">ត្រូវដកហូតលុយប្រចាំថ្ងៃ / កាត់ប្រាក់ខែ</option>
+            <option value="friends">ត្រូវហាមឃាត់មិនឱ្យជួបជុំមិត្តភក្តិ / ផឹកស៊ី</option>
+            <option value="chores">ត្រូវបង្ខំឱ្យលាងចាន បោកខោអាវ ហួសកម្លាំង</option>
+            <option value="other">បញ្ហាផ្សេងៗទៀត...</option>
+          </select>
+          <label for="cpLevel">កម្រិតភាពធ្ងន់ធ្ងរ (Urgency Level)</label>
+          <select id="cpLevel">
+            <option value="normal">ធម្មតា</option>
+            <option value="serious">ធ្ងន់ធ្ងរ</option>
+            <option value="sos">អាសន្នបំផុត (SOS)</option>
+          </select>
+          <label for="cpStory">រៀបរាប់ដំណើររឿង (Incident Details)</label>
+          <textarea id="cpStory" required maxlength="300" rows="4" placeholder="ឧ. ថ្ងៃនេះខ្ញុំគ្រាន់តែមើលបាល់ ៥ នាទី ក៏ត្រូវកាត់លុយហោប៉ៅ ៣ ថ្ងៃ..."></textarea>
+          <label class="check"><input type="checkbox" id="cpPublic"> អនុញ្ញាតឱ្យផេកអង្គការបង្ហោះសំណុំរឿងនេះជាសាធារណៈ (លាក់ឈ្មោះពិត)</label>
+          <div class="row-btns">
+            <button type="submit" class="btn btn-navy">⚖️ ដាក់ពាក្យបណ្តឹង</button>
+          </div>
+          <p class="hint">* ពាក្យបណ្តឹងត្រូវបានកត់ត្រាទុកនៅការិយាល័យអង្គការ ដើម្បីចេញលេខសំណុំរឿងតាមលំដាប់។ សម្រាប់កម្សាន្តតែប៉ុណ្ណោះ។</p>
+        </form>
+
+        <div>
+          <div id="cpOut" class="placeholder-box">📜 បង្កាន់ដៃទទួលពាក្យបណ្តឹងនឹងបង្ហាញនៅទីនេះ<br>Your complaint receipt will appear here</div>
+          <div class="row-btns" id="cpBtns" style="display:none">
+            <button class="btn btn-download" id="dlRcpt">📜 ចេញបង្កាន់ដៃទទួលពាក្យបណ្តឹង (Download Receipt)</button>
+            <button class="btn btn-outline" id="sendCase">📨 បញ្ជូនសំណុំរឿងទៅផេក MRO ផ្ទាល់</button>
+          </div>
+          <div class="send-box" id="sendBox" style="display:none">
+            <p>✅ បានចម្លងសំណុំរឿងរួចហើយ! សូមបិទភ្ជាប់ (Paste) ក្នុងសារទៅ Admin៖</p>
+            <a class="btn btn-gold" href="https://t.me/Hoeun1" target="_blank" rel="noopener">✈️ ផ្ញើតាម Telegram (@Hoeun1)</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- HOTLINE -->
   <section class="hotline">
     <div class="container">
@@ -793,12 +908,14 @@
      Paste your Web App URL between the quotes (see MEMBER-DB-SETUP.md).
      Empty = no database: cards get a random ID like before, and search shows "coming soon". */
   const MEMBER_API = 'https://script.google.com/macros/s/AKfycbwteplIliUz_NenZmM8dLZAlfdyy_vqRm2u_CZqulgD4-ljAQpkx2LFMi5CafYxpG6xug/exec';
+  // Complaint Office: a separate Google Sheet ("Complaints" tab), case numbers in order CASE-0001, CASE-0002, ...
+  const COMPLAINT_API = 'https://script.google.com/macros/s/AKfycbySV3rhLaraGIhYidi37uK0-kVAkWaGT_tnnYMsSX8ZbnjXlJk9qnBcmR1vX3tqhzea/exec';
 
   /* Simple router: tool sections open as their own page */
-  const TOOLS = ['permission', 'member', 'search'];
+  const TOOLS = ['permission', 'member', 'search', 'complaint'];
   const route = (id = location.hash.slice(1) || 'home') => {
     const isTool = TOOLS.includes(id);
-    document.body.classList.remove('view-permission', 'view-member', 'view-search');
+    document.body.classList.remove('view-permission', 'view-member', 'view-search', 'view-complaint');
     if (isTool) document.body.classList.add('view-' + id);
     document.querySelectorAll('#menu a').forEach(a => a.classList.toggle('active', isTool && a.getAttribute('href') === '#' + id));
     if (isTool) { document.querySelectorAll('#' + id + ' .reveal').forEach(el => el.classList.add('in')); window.scrollTo(0, 0); return; }
@@ -1199,6 +1316,114 @@
       .finally(() => box.remove());
   };
 
+  /* ---------- Complaint Office ---------- */
+  const CP_CATS = {
+    blame:   'ត្រូវប្រពន្ធ/សង្សារស្តីបន្ទោសដោយអយុត្តិធម៌',
+    money:   'ត្រូវដកហូតលុយប្រចាំថ្ងៃ / កាត់ប្រាក់ខែ',
+    friends: 'ត្រូវហាមឃាត់មិនឱ្យជួបជុំមិត្តភក្តិ / ផឹកស៊ី',
+    chores:  'ត្រូវបង្ខំឱ្យលាងចាន បោកខោអាវ ហួសកម្លាំង',
+    other:   'បញ្ហាផ្សេងៗទៀត'
+  };
+  const CP_LEVELS = {
+    normal:  { t: 'ធម្មតា', bg: '#2e7d32' },
+    serious: { t: 'ធ្ងន់ធ្ងរ', bg: '#c77700' },
+    sos:     { t: 'អាសន្នបំផុត (SOS)', bg: '#B22222' }
+  };
+  let cpCase = '', cpText = '', cpNextCase = null;
+  // Case number like CASE-0427 (4 digits; made on the phone, there is no database for complaints)
+  const newCaseNo = () => 'CASE-' + String(1 + Math.floor(Math.random() * 9999)).padStart(4, '0');
+
+  // With the database on, the next case number in order comes from the "Complaints" sheet (CASE-0001, CASE-0002, ...)
+  const getCaseNo = async (name, cat, L, story, pub) => {
+    if (!COMPLAINT_API) return newCaseNo();
+    const res = await fetch(COMPLAINT_API, { method: 'POST', body: JSON.stringify({
+      type: 'complaint', name, category: cat, urgency: L.t, story, public: pub, issued: khDate(now) }) });
+    const data = await res.json();
+    if (!data.ok || !/^CASE-\d+$/.test(data.caseNo || '')) throw new Error(data.error || 'no case number');
+    return data.caseNo;
+  };
+  let cpBusy = false;
+  $('#cpForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = $('#cpName').value.trim(), story = $('#cpStory').value.trim();
+    const cat = CP_CATS[$('#cpCat').value] || CP_CATS.other;
+    const L = CP_LEVELS[$('#cpLevel').value] || CP_LEVELS.normal;
+    const pub = $('#cpPublic').checked;
+    if (cpBusy) return;
+    if (cpNextCase) { cpCase = cpNextCase; cpNextCase = null; }     // came from Messenger: keep the same case number
+    else {
+      const btn = $('#cpForm button[type="submit"]'), label = btn.innerHTML;
+      cpBusy = true; btn.disabled = true; btn.innerHTML = '⏳ កំពុងចុះលេខសំណុំរឿង...';
+      try { cpCase = await getCaseNo(name, cat, L, story, pub); }
+      catch (err) { console.error(err); toast('⚠️ មិនអាចដាក់ពាក្យបណ្តឹងបានទេ សូមព្យាយាមម្តងទៀត'); return; }
+      finally { cpBusy = false; btn.disabled = false; btn.innerHTML = label; }
+    }
+    const r = document.createElement('div'); r.className = 'rcpt'; r.id = 'rcpt';
+    r.innerHTML = `
+      <div class="rc-head">
+        <img src="logo-web.png?v=3" alt="">
+        <div><div class="org">អង្គការសិទ្ធិបុរស</div><div class="orgen">MEN'S RIGHTS ORGANIZATION · COMPLAINT OFFICE</div></div>
+      </div>
+      <h4>បង្កាន់ដៃទទួលពាក្យបណ្តឹងផ្លូវការ</h4>
+      <div class="rc-case">លេខសំណុំរឿង៖ <b></b> · ${khDate(now)}</div>
+      <table class="rc-tbl">
+        <tr><th>ដើមបណ្តឹង</th><td data-f="name"></td></tr>
+        <tr><th>ប្តឹងពីបញ្ហា</th><td data-f="cat"></td></tr>
+        <tr><th>កម្រិតភាពធ្ងន់ធ្ងរ</th><td><span class="rc-lvl" style="background:${L.bg}">${L.t}</span></td></tr>
+        <tr><th>ដំណើររឿងសង្ខេប</th><td data-f="story"></td></tr>
+        <tr><th>បង្ហោះជាសាធារណៈ</th><td>${pub ? 'បាទ/ចាស (លាក់ឈ្មោះពិត)' : 'ទេ'}</td></tr>
+      </table>
+      <div class="rc-foot">
+        <div class="rc-qr"><img alt=""><span>mrocambodia.site</span></div>
+        <div class="rc-stamp">បានទទួលពាក្យបណ្តឹង<br>• កំពុងចាត់ការ •<small>RECEIVED · IN PROGRESS</small></div>
+        <div class="rc-sign">
+          <img class="rc-sig" src="signature-web.png?v=1" alt="">
+          <img class="rc-seal" src="stamp-web.png?v=1" alt="">
+          <div class="rc-name">ប្រធាន</div>
+        </div>
+      </div>
+      <p class="rc-note">* បង្កាន់ដៃនេះសម្រាប់កម្សាន្តតែប៉ុណ្ណោះ · For fun only · គ្មានតម្លៃផ្លូវច្បាប់</p>`;
+    r.querySelector('.rc-case b').textContent = cpCase;
+    r.querySelector('[data-f="name"]').textContent = name;
+    r.querySelector('[data-f="cat"]').textContent = cat;
+    r.querySelector('[data-f="story"]').textContent = story;
+    const qr = qrDataUrl(SITE_URL); if (qr) r.querySelector('.rc-qr img').src = qr; else r.querySelector('.rc-qr').style.display = 'none';
+    const out = $('#cpOut'); out.className = ''; out.replaceChildren(r);
+    $('#cpBtns').style.display = 'flex'; $('#sendBox').style.display = 'none';
+    cpText = `⚖️ សំណុំរឿងថ្មី · ការិយាល័យទទួលពាក្យបណ្តឹង MRO\nលេខសំណុំរឿង៖ ${cpCase}\nកាលបរិច្ឆេទ៖ ${khDate(now)}\n\nដើមបណ្តឹង៖ ${name}\nប្តឹងពីបញ្ហា៖ ${cat}\nកម្រិតភាពធ្ងន់ធ្ងរ៖ ${L.t}\n\nដំណើររឿង៖\n${story}\n\nអនុញ្ញាតឱ្យបង្ហោះជាសាធារណៈ (លាក់ឈ្មោះពិត)៖ ${pub ? 'បាទ/ចាស' : 'ទេ'}\n\nmrocambodia.site`;
+    r.scrollIntoView({ behavior: 'smooth', block: innerWidth <= 768 ? 'start' : 'center' });
+    toast('⚖️ បានទទួលពាក្យបណ្តឹង ' + cpCase);
+  });
+
+  // Receipt picture: fixed 794px page, same Download screen as the card and letter
+  $('#dlRcpt').onclick = async e => {
+    const btn = e.currentTarget;
+    const rc = $('#rcpt');
+    if (!rc) { alert('Error: សូមចុច "ដាក់ពាក្យបណ្តឹង" ជាមុនសិន'); return; }
+    if (SOCIAL_APP) { jumpToBrowser('complaint'); return; }   // Facebook / Messenger / TikTok block downloads
+    const page = document.createElement('div'); page.className = 'rcpt-page';
+    const copy = rc.cloneNode(true); copy.removeAttribute('id');
+    page.appendChild(copy); document.body.appendChild(page);
+    try { await saveAsPng(copy, 'MRO-Complaint.png', btn, 2, '⏳ កំពុងចេញបង្កាន់ដៃ...', true); }
+    finally { page.remove(); }
+  };
+
+  // Send to the page: copy the case text, then show the Telegram button
+  $('#sendCase').onclick = async () => {
+    if (!cpText) return;
+    let ok = false;
+    try { await navigator.clipboard.writeText(cpText); ok = true; } catch {}
+    if (!ok) try {
+      const ta = document.createElement('textarea'); ta.value = cpText; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, cpText.length); ok = document.execCommand('copy'); ta.remove();
+    } catch {}
+    if (ok) toast('📋 បានចម្លងសំណុំរឿង ' + cpCase + ' រួចរាល់!');
+    else prompt('ចម្លងអត្ថបទនេះ (Copy this text):', cpText);
+    $('#sendBox').style.display = '';
+    $('#sendBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
   /* ---------- Search / verify member ---------- */
   // Show a found member with the same card design (no photo: photos are not stored)
   const renderMember = m => {
@@ -1273,6 +1498,9 @@
       p.set('n', $('#mName').value.trim()); p.set('sx', $('#mSex').value); p.set('a', $('#mAge').value);
       p.set('w', $('#mWho').value); p.set('l', $('#mLevel').value);
       p.set('id', $('#cId').textContent.trim()); p.set('d', $('#cDate').textContent.trim());
+    } else if (kind === 'complaint') {
+      p.set('n', $('#cpName').value.trim()); p.set('cat', $('#cpCat').value); p.set('lv', $('#cpLevel').value);
+      p.set('st', $('#cpStory').value.trim().slice(0, 300)); p.set('pb', $('#cpPublic').checked ? '1' : '0'); p.set('cs', cpCase);
     } else {
       p.set('n', $('#sName').value.trim()); p.set('wf', $('#sWife').value.trim());
       p.set('p', $('#sPurpose').value); p.set('c', $('#sCustom').value.trim()); p.set('t', $('#sTime').value);
@@ -1350,6 +1578,15 @@
     $('#sCustom').value = (auto.get('c') || '').slice(0, 120);
     if (/^\d{2}:\d{2}$/.test(auto.get('t') || '')) $('#sTime').value = auto.get('t');
     if ($('#sName').value && $('#sWife').value) { $('#slipForm').requestSubmit(); autoDownload('#dlSlip'); }
+  } else if (autoKind === 'complaint') {
+    try { history.replaceState(null, '', location.pathname + '#complaint'); } catch {}
+    route('complaint');
+    $('#cpName').value = (auto.get('n') || '').slice(0, 40);
+    setSelect('#cpCat', auto.get('cat')); setSelect('#cpLevel', auto.get('lv'));
+    $('#cpStory').value = (auto.get('st') || '').slice(0, 300);
+    $('#cpPublic').checked = auto.get('pb') === '1';
+    if (/^CASE-\d{4}$/.test(auto.get('cs') || '')) cpNextCase = auto.get('cs');   // keep the same case number
+    if ($('#cpName').value && $('#cpStory').value) { $('#cpForm').requestSubmit(); autoDownload('#dlRcpt'); }
   }
 
   /* ---------- Panic button ---------- */
