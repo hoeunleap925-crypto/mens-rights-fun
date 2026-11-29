@@ -233,13 +233,21 @@
   #dlScreen{position:fixed;inset:0;z-index:260;background:var(--navy);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:56px 16px 24px}
   #dlScreen.show{display:block}
   .dl-screen-box{max-width:560px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:22px}
-  #dlScreenImg{width:100%;height:auto;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
-  #dlScreenBtn{width:100%;max-width:360px;font-size:1.15rem;padding:16px;text-decoration:none;text-align:center;background:var(--gold);color:var(--navy);border-color:var(--gold)}
+  /* flip card: front and back on top of each other, turning like a real card */
+  .flip{width:100%;perspective:1400px}
+  .flip.can-flip{cursor:pointer}
+  .flip-inner{position:relative;transition:transform .7s ease;transform-style:preserve-3d}
+  .flip.flipped .flip-inner{transform:rotateY(180deg)}
+  .flip-face{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.45);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .flip-back{position:absolute;inset:0;height:100%;transform:rotateY(180deg)}
+  /* small flip button on the right, just above the card */
+  .flip-top{width:100%;display:flex;justify-content:flex-end;margin-bottom:-12px}
+  #dlFlipBtn{padding:7px 14px;border-radius:999px;border:1.5px solid var(--gold);background:rgba(255,255,255,.08);color:var(--gold-2);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+  #dlScreenBtn{width:100%;max-width:360px;font-size:1.15rem;padding:16px;text-decoration:none;text-align:center;justify-content:center;background:var(--gold);color:var(--navy);border-color:var(--gold)}
   #dlScreenClose{position:absolute;top:12px;right:14px;width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-size:1.1rem;cursor:pointer}
   .card-save{margin:18px auto 0;max-width:420px;background:#fff;border:2px solid var(--gold);border-radius:16px;padding:14px;box-shadow:0 8px 22px rgba(15,44,89,.15)}
   .card-save-side{display:flex;flex-direction:column;gap:10px;text-align:center}
-  .card-save-tip{margin:0;font-size:.92rem;line-height:1.6;color:var(--navy)}
-  .card-save .btn{width:100%;padding:12px 10px;font-size:.98rem}
+  .card-save .btn{width:100%;padding:12px 10px;font-size:.98rem;justify-content:center;text-align:center}
   .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s, transform .6s}
   .reveal.in{opacity:1;transform:none}
 
@@ -393,6 +401,21 @@
 
   .card-export{position:fixed;left:-10000px;top:0;width:856px;z-index:-1}
   .card-export .idcard{width:856px;height:540px;aspect-ratio:auto;box-shadow:none}
+  .card-export .idcard-back{margin-top:20px}
+  /* Back of the member card */
+  .idcard-back .bk-stripe{position:relative;flex:none;height:2.2em;margin-top:.9em;background:linear-gradient(90deg,#0b0f17,#2a3444 50%,#0b0f17)}
+  .bk-body{position:relative;flex:1 1 auto;min-height:0;display:flex;gap:1em;padding:.7em 1em .5em}
+  .bk-rules{flex:1;min-width:0;font-size:.72em;line-height:1.7;align-self:center}
+  .bk-title{color:var(--gold-2);font-weight:700;letter-spacing:.04em;font-size:1.05em;margin-bottom:.25em}
+  .bk-rules ol{margin:0;padding-left:1.4em}
+  .bk-rules li{margin-bottom:.1em}
+  .bk-found{margin-top:.55em;color:#ffd9d9;font-weight:600}
+  .bk-sign{flex:0 0 29%;align-self:center;min-height:6.2em;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:rgba(255,255,255,.94);border-radius:.6em;border:.12em solid var(--gold);padding:.3em .3em .25em;overflow:hidden}
+  .bk-sig{position:relative;z-index:1;height:2.8em;max-width:90%;object-fit:contain}
+  /* the stamp sits on the signature, a little to the right (like on the letter) */
+  .bk-stamp{position:absolute;width:4.4em;height:4.4em;left:50%;bottom:.9em;transform:translateX(-30%);opacity:.62}
+  .bk-name{position:relative;z-index:1;color:var(--navy);font-size:.62em;font-weight:700}
+  .bk-web{font-family:'Poppins',sans-serif;color:var(--gold-2);font-weight:600}
 
   /* Print only the permission slip */
   @media print{
@@ -662,8 +685,7 @@
           <!-- Shows under the card after "បង្កើតកាត": QR of the download link + Download (go to browser) -->
           <div class="card-save" id="cardSave" style="display:none">
             <div class="card-save-side">
-              <p class="card-save-tip">📥 ចុចប៊ូតុងខាងក្រោម ដើម្បីទាញយកកាតក្នុង Browser</p>
-              <button type="button" class="btn btn-download" id="saveBtn">📥 Download (Go to Browser)</button>
+              <button type="button" class="btn btn-download" id="saveBtn">ពិនិត្យកាត និង Download</button>
             </div>
           </div>
         </div>
@@ -740,8 +762,15 @@
 <div id="dlScreen" role="dialog" aria-label="Download">
   <button type="button" id="dlScreenClose" aria-label="បិទ (Close)">✕</button>
   <div class="dl-screen-box">
-    <img id="dlScreenImg" alt="រូបភាពសម្រាប់ទាញយក">
-    <a id="dlScreenBtn" class="btn btn-download" href="#" download="MRO-Card.png">📥 Download</a>
+    <!-- one card that flips: front, tap to see the back (the back only exists for the member card) -->
+    <div class="flip-top"><button type="button" id="dlFlipBtn" style="display:none">🔄 បង្វែរមើលខាងក្រោយ</button></div>
+    <div class="flip" id="dlFlip">
+      <div class="flip-inner">
+        <img id="dlScreenImg" class="flip-face" alt="រូបភាពសម្រាប់ទាញយក">
+        <img id="dlBackImg" class="flip-face flip-back" alt="កាតខាងក្រោយ">
+      </div>
+    </div>
+    <a id="dlScreenBtn" class="btn btn-download" href="#" download="MRO-Card.png">Download</a>
   </div>
 </div>
 
@@ -907,16 +936,75 @@
     }));
   };
   // Download screen: only the picture and a Download button (a real download link, so the tap saves it)
-  let dlScreenUrl = null;
+  let dlScreenUrl = null, dlBackUrl = null, dlFrontFile = 'MRO-Card.png', dlFlipped = false;
+  const freeUrl = u => { if (u && u.startsWith('blob:')) URL.revokeObjectURL(u); };
+  // The Download button always saves the side that is showing
+  const showDlSide = back => {
+    dlFlipped = !!(back && dlBackUrl);
+    $('#dlFlip').classList.toggle('flipped', dlFlipped);
+    const a = $('#dlScreenBtn');
+    if (dlFlipped) { a.href = dlBackUrl; a.download = dlFrontFile.replace('.png', '-Back.png'); }
+    else { a.href = dlScreenUrl; a.download = dlFrontFile; }
+    a.textContent = dlBackUrl ? (dlFlipped ? 'Download ខាងក្រោយ' : 'Download ខាងមុខ') : 'Download';
+    $('#dlFlipBtn').textContent = dlFlipped ? '🔄 បង្វែរមើលខាងមុខ' : '🔄 បង្វែរមើលខាងក្រោយ';
+  };
   const openDlScreen = (url, file) => {
-    if (dlScreenUrl && dlScreenUrl.startsWith('blob:')) URL.revokeObjectURL(dlScreenUrl);
-    dlScreenUrl = url;
+    freeUrl(dlScreenUrl); dlScreenUrl = url; dlFrontFile = file;
     $('#dlScreenImg').src = url;
-    $('#dlScreenBtn').href = url; $('#dlScreenBtn').download = file;
+    setDlBack(null);                      // the back is added later, only for the member card
     $('#dlScreen').classList.add('show'); $('#dlScreen').scrollTop = 0;
   };
+  const setDlBack = url => {
+    freeUrl(dlBackUrl); dlBackUrl = url;
+    if (url) $('#dlBackImg').src = url; else $('#dlBackImg').removeAttribute('src');
+    $('#dlBackImg').style.display = url ? '' : 'none';
+    $('#dlFlipBtn').style.display = url ? '' : 'none';
+    $('#dlFlip').classList.toggle('can-flip', !!url);
+    showDlSide(false);
+  };
+  $('#dlFlipBtn').onclick = () => showDlSide(!dlFlipped);
+  $('#dlFlip').onclick = () => { if (dlBackUrl) showDlSide(!dlFlipped); };   // tap the card to flip it
   $('#dlScreenClose').onclick = () => $('#dlScreen').classList.remove('show');
-  $('#dlScreenBtn').addEventListener('click', () => setTimeout(() => toast('✅ បានទាញយក ' + $('#dlScreenBtn').download), 300));
+  $('#dlScreenBtn').addEventListener('click', e => setTimeout(() => toast('✅ បានទាញយក ' + e.currentTarget.download), 300));
+  // Take a picture of one element (used for the card back)
+  const makePng = async el => {
+    await document.fonts.ready;
+    await inlineImages(el);
+    const canvas = await html2canvas(el, { scale: 2, useCORS: true, allowTaint: false, backgroundColor: null });
+    const blob = await new Promise(r => { try { canvas.toBlob(r, 'image/png'); } catch { r(null); } });
+    return blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+  };
+  // Back of the member card: rules, "if found" note, President's signature + stamp, website and member ID
+  const buildCardBack = () => {
+    const gf = $('#mWho').value === 'g';
+    const back = document.createElement('div');
+    back.className = 'idcard idcard-back';
+    back.innerHTML = `
+      <div class="bk-stripe"></div>
+      <div class="bk-body">
+        <div class="bk-rules">
+          <div class="bk-title">ច្បាប់សមាជិក · MEMBER RULES</div>
+          <ol>
+            <li>លុបប្រវត្តិ Chat ក្រុមអង្គការ មុនចូលដល់ផ្ទះ</li>
+            <li>"ញ៉ាំអីក៏បាន" មិនមែន "អីក៏បាន" ពិតប្រាកដទេ</li>
+            <li>ចម្លើយតែមួយគត់៖ "ស្អាតជាងមុនទៀត!"</li>
+          </ol>
+          <div class="bk-found">បើរើសបានកាតនេះ សូមប្រគល់ជូន${gf ? 'សង្សារ' : 'ប្រពន្ធ'}ម្ចាស់កាត</div>
+        </div>
+        <div class="bk-sign">
+          <img class="bk-stamp" src="stamp-web.png?v=1" alt="">
+          <img class="bk-sig" src="signature-web.png?v=1" alt="">
+          <div class="bk-name">ប្រធាន</div>
+        </div>
+      </div>
+      <div class="id-foot">
+        <div class="bk-web">mrocambodia.vercel.app</div>
+        <div class="id-note">កាតនេះសម្រាប់កម្សាន្តតែប៉ុណ្ណោះ<br><span>FOR FUN ONLY · NOT AN OFFICIAL ID</span></div>
+        <div class="id-no"></div>
+      </div>`;
+    back.querySelector('.id-no').textContent = $('#cId').textContent;
+    return back;
+  };
   const saveAsPng = async (el, file, btn, fixedScale, loadingText, preview) => {
     if (!el || !el.offsetWidth) { alert('Error: nothing to capture (រកមិនឃើញរូបភាព)'); return; }
     if (!window.html2canvas) { alert('Error: html2canvas did not load. សូមពិនិត្យអ៊ីនធឺណិត ហើយបើកទំព័រម្តងទៀត'); return; }
@@ -1076,7 +1164,6 @@
   };
   // Box under the card: QR that opens the download link + a Download (go to browser) button
   const showCardSave = () => {
-    $('#saveBtn').textContent = SOCIAL_APP ? '📥 Download (Go to Browser)' : '📥 Download';
     $('#cardSave').style.display = '';
   };
   $('#saveBtn').onclick = () => $('#dlCard').click();   // in Facebook / Messenger / TikTok this jumps to the browser
@@ -1134,7 +1221,15 @@
     box.appendChild(copy); document.body.appendChild(box);
     copy.style.fontSize = (856 * CARD_FONT) + 'px';
     fitInfo(copy);
-    saveAsPng(copy, 'MRO-Card.png', btn, 2, null, true).finally(() => box.remove());
+    const back = buildCardBack();
+    box.appendChild(back);
+    back.style.fontSize = (856 * CARD_FONT) + 'px';
+    saveAsPng(copy, 'MRO-Card.png', btn, 2, null, true)
+      .then(async () => {
+        if (!$('#dlScreen').classList.contains('show')) return;   // the front did not open (error)
+        try { setDlBack(await makePng(back)); } catch (err) { console.error(err); }
+      })
+      .finally(() => box.remove());
   };
 
   /* ---------- Search / verify member ---------- */
