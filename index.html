@@ -173,6 +173,9 @@
   .photo-thumb{width:48px;height:48px;border-radius:10px;border:3px solid var(--gold);box-shadow:0 0 0 2px var(--navy);background:#eef2f8 center/cover no-repeat;flex:0 0 48px}
   .photo-thumb[hidden], .photo-pick [hidden]{display:none}
   .id-photo{width:24%;aspect-ratio:2/3;align-self:flex-start; /* 4x6 photo (2:3) */ border-radius:.6em;background:linear-gradient(180deg,#e9eef7,#c5d1e6);border:.19em solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:2.4em;flex:0 0 auto}
+  /* No photo yet: a person silhouette (a real <img>, so the downloaded picture draws it correctly) */
+  .id-photo .sil{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+  .id-photo:not(.has-pic){align-items:flex-end;overflow:hidden}
   .id-info{flex:1;min-width:0;font-size:.78em}
   .id-info .k{color:var(--gold-2);font-size:.8em;text-transform:uppercase;letter-spacing:.04em}
   .id-info .v{font-weight:700;font-size:1.25em;margin-bottom:.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -406,7 +409,7 @@
   /* the stamp sits on the signature, a little to the right (like on the letter) */
   .bk-stamp{position:absolute;width:4.4em;height:4.4em;left:50%;bottom:.9em;transform:translateX(-30%);opacity:.62}
   .bk-name{position:relative;z-index:1;color:var(--navy);font-size:.62em;font-weight:700}
-  .bk-web{font-family:'Poppins',sans-serif;color:var(--gold-2);font-weight:600}
+  .bk-web{font-family:'Poppins',sans-serif;color:var(--gold-2);font-weight:600;align-self:center;margin-bottom:.15em}
 
   /* Print only the permission slip */
   @media print{
@@ -632,7 +635,7 @@
                 <div><div class="a">អង្គការសិទ្ធិបុរស</div><div class="b">MEN'S RIGHTS ORGANIZATION · MEMBER CARD</div></div>
               </div>
               <div class="id-body">
-                <div class="id-photo" id="cPhoto">🧔</div>
+                <div class="id-photo" id="cPhoto"><img class="sil" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300'%3E%3Ccircle cx='100' cy='118' r='46' fill='%238a9bb8'/%3E%3Cpath d='M18 300C18 222 58 186 100 186S182 222 182 300Z' fill='%238a9bb8'/%3E%3C/svg%3E" alt=""></div>
                 <div class="id-info">
                   <div class="k">ឈ្មោះ / Name</div>
                   <div class="v" id="cName">ឈ្មោះរបស់អ្នក</div>
@@ -753,6 +756,18 @@
 <script>
 (() => {
   const $ = s => document.querySelector(s);
+  // Person silhouette for the empty photo box on the member card
+  // drawn once as a PNG (the picture tool can draw PNG images, but not SVG ones)
+  const SIL = (() => {
+    const c = document.createElement('canvas'); c.width = 400; c.height = 600;
+    const g = c.getContext('2d'); g.fillStyle = '#8a9bb8';
+    g.beginPath(); g.arc(200, 236, 92, 0, Math.PI * 2); g.fill();                       // head
+    g.beginPath(); g.moveTo(36, 600); g.bezierCurveTo(36, 444, 116, 372, 200, 372);
+    g.bezierCurveTo(284, 372, 364, 444, 364, 600); g.closePath(); g.fill();            // shoulders
+    return c.toDataURL('image/png');
+  })();
+  const setSil = el => { el.innerHTML = '<img class="sil" alt="">'; el.firstChild.src = SIL; };
+  if (!$('#cPhoto').classList.contains('has-pic')) setSil($('#cPhoto'));
   const KH_DIGITS = '០១២៣៤៥៦៧៨៩';
   const kh = n => String(n).replace(/\d/g, d => KH_DIGITS[d]);
   const KH_MONTHS = ['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'];
@@ -963,7 +978,7 @@
         </div>
       </div>
       <div class="id-foot">
-        <div class="bk-web">mrocambodia.vercel.app</div>
+        <div class="bk-web">mrocambodia.site</div>
         <div class="id-note">កាតនេះសម្រាប់កម្សាន្តតែប៉ុណ្ណោះ<br><span>FOR FUN ONLY · NOT AN OFFICIAL ID</span></div>
         <div class="id-no"></div>
       </div>`;
@@ -1080,7 +1095,7 @@
       p.classList.add('has-pic'); p.textContent = ''; p.appendChild(im);
     } else {
       t.style.backgroundImage = '';
-      p.classList.remove('has-pic'); p.textContent = LEVELS[levelKey()].face;
+      p.classList.remove('has-pic'); setSil(p);
     }
     t.hidden = $('#mPhotoClear').hidden = !photoURL;
   };
@@ -1141,7 +1156,7 @@
     $('#cSex').textContent = $('#mSex').value;
     $('#cAge').textContent = kh($('#mAge').value) + ' ឆ្នាំ';
     $('#cLevel').textContent = L.t; $('#cLevel').style.background = L.bg;
-    $('#cMeter').style.width = L.w; if (!photoURL) $('#cPhoto').textContent = L.face;
+    $('#cMeter').style.width = L.w; if (!photoURL) setSil($('#cPhoto'));
     if (!MEMBER_API) { // no database yet: random ID like before
       $('#cId').textContent = genId();
       makeQr(SITE_URL); // only the link: scanning opens the website directly
@@ -1213,7 +1228,7 @@
     q('cAge').textContent = m.age ? kh(m.age) + ' ឆ្នាំ' : '—';
     q('cLevel').textContent = m.levelText || L.t; q('cLevel').style.background = L.bg;
     q('cMeter').style.width = L.w;
-    const ph = q('cPhoto'); ph.classList.remove('has-pic'); ph.textContent = L.face;
+    const ph = q('cPhoto'); ph.classList.remove('has-pic'); setSil(ph);
     q('cDate').textContent = m.issued || '—';
     q('cId').textContent = m.memberId;
     const qr = qrDataUrl(verifyUrl(m.memberId)); if (qr) q('cQr').src = qr;
@@ -1313,7 +1328,7 @@
     $('#cSex').textContent = $('#mSex').value;
     $('#cAge').textContent = kh($('#mAge').value) + ' ឆ្នាំ';
     $('#cLevel').textContent = L.t; $('#cLevel').style.background = L.bg;
-    $('#cMeter').style.width = L.w; $('#cPhoto').textContent = L.face;
+    $('#cMeter').style.width = L.w; setSil($('#cPhoto'));
     $('#cId').textContent = c.id;
     if (c.date) $('#cDate').textContent = String(c.date).slice(0, 60);
     makeQr(MEMBER_API ? verifyUrl(c.id) : SITE_URL);
