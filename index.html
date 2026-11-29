@@ -230,6 +230,11 @@
 
   .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:12px;border:2px solid var(--gold);z-index:300;transition:transform .3s;max-width:calc(100% - 32px);text-align:center}
   .toast.show{transform:translateX(-50%) translateY(0)}
+  #jumpView{position:fixed;inset:0;z-index:250;background:rgba(10,20,40,.9);display:none;align-items:center;justify-content:center;padding:16px}
+  #jumpView.show{display:flex}
+  .jump-box{width:100%;max-width:420px;background:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:center}
+  .jump-howto{background:#FFF4CC;color:#5b4300;border:1px solid var(--gold);border-radius:12px;padding:12px;font-size:.98rem;line-height:1.7;margin:0}
+  .jump-box .btn{width:100%}
   .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s, transform .6s}
   .reveal.in{opacity:1;transform:none}
 
@@ -720,6 +725,16 @@
   </div>
 </div>
 
+<!-- Facebook / Messenger / TikTok: help to open the page in Chrome / Safari (downloads are blocked in those apps) -->
+<div id="jumpView" role="dialog" aria-label="Open in browser">
+  <div class="jump-box">
+    <p class="jump-howto">📱 សូមចុចសញ្ញា (•••) ខាងក្រោម/លើស្តាំ រួចជ្រើសរើស Open in Safari / Open in Browser ដើម្បី Download កាតភ្លាមៗ</p>
+    <button type="button" class="btn btn-download" id="jumpOpen">🌐 បើកក្នុង Chrome</button>
+    <button type="button" class="btn btn-gold" id="jumpCopy">📋 Copy Link</button>
+    <button type="button" class="btn btn-outline" id="jumpClose">✕ បិទ</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -916,11 +931,12 @@
     const btn = e.currentTarget;
     const slip = $('#slip');
     if (!slip) { alert('Error: សូមចុច "ចេញលិខិតផ្លូវការ" ជាមុនសិន (make the letter first)'); return; }
+    if (SOCIAL_APP) { jumpToBrowser('slip'); return; }   // Facebook / Messenger / TikTok block downloads
     const page = document.createElement('div'); page.className = 'a4-page';
     const copy = slip.cloneNode(true); copy.removeAttribute('id');
     page.appendChild(copy); document.body.appendChild(page);
     // fixed A4 size 794×1123 at 2× = 1588×2246 px: sharp, and small enough for phone memory
-    try { await saveAsPng(copy, 'MRO-Permission-Slip-A4.png', btn, 2, '⏳ កំពុងបង្កើតលិខិត...'); }
+    try { await saveAsPng(copy, 'MRO-Permission.png', btn, 2, '⏳ កំពុងបង្កើតលិខិត...'); }
     finally { page.remove(); }
   };
 
@@ -1081,6 +1097,7 @@
   $('#dlCard').onclick = e => {
     if (!$('#mName').value.trim()) { toast('✍️ សូមបំពេញឈ្មោះ ហើយចុច "បង្កើតកាត" ជាមុនសិន'); $('#mName').focus(); return; }
     if (!cardReady) { toast('⏳ សូមចុច "បង្កើតកាត" ហើយរង់ចាំលេខសមាជិកជាមុនសិន'); return; }
+    if (SOCIAL_APP) { jumpToBrowser('card'); return; }   // Facebook / Messenger / TikTok block downloads
     const btn = e.currentTarget;
     const box = document.createElement('div'); box.className = 'card-export';
     const copy = $('#idcard').cloneNode(true);
@@ -1088,7 +1105,7 @@
     box.appendChild(copy); document.body.appendChild(box);
     copy.style.fontSize = (856 * CARD_FONT) + 'px';
     fitInfo(copy);
-    saveAsPng(copy, 'MRO-Member-Card.png', btn, 2).finally(() => box.remove());
+    saveAsPng(copy, 'MRO-Card.png', btn, 2).finally(() => box.remove());
   };
 
   /* ---------- Search / verify member ---------- */
@@ -1150,6 +1167,94 @@
     route('search');
     $('#sQuery').value = verifyId;
     searchMembers(verifyId);
+  }
+
+  /* ---------- Facebook / Messenger / TikTok: jump to Chrome / Safari to download ----------
+     These apps block all downloads. So the Download button puts the filled-in form into the link,
+     opens the same page in the real browser, and the page there makes and downloads the picture. */
+  const SOCIAL_APP = /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|TikTok|Bytedance|musical_ly/i.test(navigator.userAgent);
+  const IS_ANDROID = /Android/i.test(navigator.userAgent);
+  const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  let jumpLink = '';
+  const jumpParams = kind => {
+    const p = new URLSearchParams({ autodownload: kind });
+    if (kind === 'card') {
+      p.set('n', $('#mName').value.trim()); p.set('sx', $('#mSex').value); p.set('a', $('#mAge').value);
+      p.set('w', $('#mWho').value); p.set('l', $('#mLevel').value);
+      p.set('id', $('#cId').textContent.trim()); p.set('d', $('#cDate').textContent.trim());
+    } else {
+      p.set('n', $('#sName').value.trim()); p.set('wf', $('#sWife').value.trim());
+      p.set('p', $('#sPurpose').value); p.set('c', $('#sCustom').value.trim()); p.set('t', $('#sTime').value);
+    }
+    return p.toString();
+  };
+  const openExternal = () => {
+    const rest = location.host + location.pathname + '?' + jumpLink.split('?')[1];
+    if (IS_ANDROID) location.href = 'intent://' + rest + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(jumpLink) + ';end';
+    else if (IS_IOS) location.href = 'x-safari-https://' + rest;
+  };
+  const jumpToBrowser = kind => {
+    jumpLink = location.origin + location.pathname + '?' + jumpParams(kind);
+    $('#jumpOpen').textContent = IS_IOS ? '🌐 បើកក្នុង Safari' : '🌐 បើកក្នុង Chrome';
+    if (IS_IOS) $('#jumpView').classList.add('show');          // iPhone: show the help at once
+    else setTimeout(() => { if (document.visibilityState === 'visible') $('#jumpView').classList.add('show'); }, 1500);
+    openExternal();
+  };
+  $('#jumpOpen').onclick = openExternal;
+  $('#jumpCopy').onclick = async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(jumpLink); ok = true; } catch {}
+    if (!ok) try {
+      const ta = document.createElement('textarea'); ta.value = jumpLink; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, jumpLink.length); ok = document.execCommand('copy'); ta.remove();
+    } catch {}
+    if (ok) toast('📋 បានចម្លងតំណ — សូមបិទភ្ជាប់ក្នុង Chrome / Safari');
+    else prompt('ចម្លងតំណនេះ (Copy this link):', jumpLink);
+  };
+  $('#jumpClose').onclick = () => $('#jumpView').classList.remove('show');
+
+  /* Arrived in Chrome / Safari with ?autodownload=card|slip: fill the form back in and download */
+  const auto = new URLSearchParams(location.search);
+  const autoKind = auto.get('autodownload');
+  const setSelect = (sel, v) => { if (v != null && [...$(sel).options].some(o => o.value === v)) $(sel).value = v; };
+  const autoDownload = btnSel => {
+    const go = () => {
+      $(btnSel).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast('📥 កំពុងទាញយក… បើមិនចេញ សូមចុចប៊ូតុង Download ម្តងទៀត');
+      $(btnSel).click();
+    };
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(go, 800));
+  };
+  if (autoKind === 'card' && /^MRO-\d{1,6}$/.test(auto.get('id') || '')) {
+    try { history.replaceState(null, '', location.pathname + '#member'); } catch {}
+    route('member');
+    $('#mName').value = (auto.get('n') || '').slice(0, 60);
+    setSelect('#mSex', auto.get('sx')); setSelect('#mWho', auto.get('w')); setSelect('#mLevel', auto.get('l'));
+    const age = parseInt(auto.get('a'), 10); if (age > 0 && age < 130) $('#mAge').value = age;
+    // show the card with the SAME member ID (no new registration)
+    const L = LEVELS[levelKey()] || LEVELS[1];
+    $('#cLevelLabel').textContent = L.gf ? 'កម្រិតខ្លាចសង្សារ / Fear Level' : 'កម្រិតខ្លាចប្រពន្ធ / Fear Level';
+    $('#cName').textContent = $('#mName').value.trim();
+    $('#cSex').textContent = $('#mSex').value;
+    $('#cAge').textContent = kh($('#mAge').value) + ' ឆ្នាំ';
+    $('#cLevel').textContent = L.t; $('#cLevel').style.background = L.bg;
+    $('#cMeter').style.width = L.w; $('#cPhoto').textContent = L.face;
+    $('#cId').textContent = auto.get('id');
+    if (auto.get('d')) $('#cDate').textContent = auto.get('d').slice(0, 60);
+    makeQr(MEMBER_API ? verifyUrl(auto.get('id')) : SITE_URL);
+    cardReady = true;
+    fitCard($('#idcard'));
+    autoDownload('#dlCard');
+  } else if (autoKind === 'slip') {
+    try { history.replaceState(null, '', location.pathname + '#permission'); } catch {}
+    route('permission');
+    $('#sName').value = (auto.get('n') || '').slice(0, 60);
+    $('#sWife').value = (auto.get('wf') || '').slice(0, 60);
+    setSelect('#sPurpose', auto.get('p'));
+    $('#sCustom').value = (auto.get('c') || '').slice(0, 120);
+    if (/^\d{2}:\d{2}$/.test(auto.get('t') || '')) $('#sTime').value = auto.get('t');
+    if ($('#sName').value && $('#sWife').value) { $('#slipForm').requestSubmit(); autoDownload('#dlSlip'); }
   }
 
   /* ---------- Panic button ---------- */
