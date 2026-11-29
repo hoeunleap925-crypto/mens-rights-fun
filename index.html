@@ -384,12 +384,6 @@
   .rc-sig{position:relative;z-index:1;display:block;height:46px;max-width:100%;margin:0 auto;object-fit:contain}
   .rc-seal{position:absolute;width:84px;height:84px;left:50%;top:0;transform:translateX(-25%);opacity:.62}
   .rc-name{position:relative;z-index:1;font-weight:700;color:var(--navy);margin-top:6px;font-size:.92rem}
-  /* small phones: red stamp on its own row, QR and signature side by side under it */
-  @media (max-width:520px){
-    .rc-foot{flex-wrap:wrap}
-    .rc-stamp{order:-1;flex:1 1 100%;max-width:none;margin:4px 10px 12px;font-size:.92rem}
-    .rc-qr img{width:70px;height:70px}
-  }
   .send-box{margin-top:14px;padding:14px;border:2px dashed var(--gold);border-radius:12px;background:#fffbea;text-align:center}
   .send-box p{margin:0 0 10px;color:var(--navy);font-weight:600;line-height:1.6}
   .send-box .btn{width:auto}
@@ -1342,6 +1336,15 @@
     if (!data.ok || !/^CASE-\d+$/.test(data.caseNo || '')) throw new Error(data.error || 'no case number');
     return data.caseNo;
   };
+  // Same receipt layout on every screen: on narrow screens, draw it 640px wide and shrink it to fit (like a picture)
+  const RCPT_W = 640;
+  const fitRcpt = () => {
+    const r = $('#rcpt'); if (!r) return;
+    r.style.zoom = ''; r.style.width = '';
+    const w = $('#cpOut').clientWidth;
+    if (w && w < RCPT_W) { r.style.width = RCPT_W + 'px'; r.style.zoom = w / RCPT_W; }
+  };
+  window.addEventListener('resize', fitRcpt);
   let cpBusy = false;
   $('#cpForm').addEventListener('submit', async e => {
     e.preventDefault();
@@ -1389,6 +1392,7 @@
     r.querySelector('[data-f="story"]').textContent = story;
     const qr = qrDataUrl(SITE_URL); if (qr) r.querySelector('.rc-qr img').src = qr; else r.querySelector('.rc-qr').style.display = 'none';
     const out = $('#cpOut'); out.className = ''; out.replaceChildren(r);
+    fitRcpt();
     $('#cpBtns').style.display = 'flex'; $('#sendBox').style.display = 'none';
     cpText = `⚖️ សំណុំរឿងថ្មី · ការិយាល័យទទួលពាក្យបណ្តឹង MRO\nលេខសំណុំរឿង៖ ${cpCase}\nកាលបរិច្ឆេទ៖ ${khDate(now)}\n\nដើមបណ្តឹង៖ ${name}\nប្តឹងពីបញ្ហា៖ ${cat}\nកម្រិតភាពធ្ងន់ធ្ងរ៖ ${L.t}\n\nដំណើររឿង៖\n${story}\n\nអនុញ្ញាតឱ្យបង្ហោះជាសាធារណៈ (លាក់ឈ្មោះពិត)៖ ${pub ? 'បាទ/ចាស' : 'ទេ'}\n\nmrocambodia.site`;
     r.scrollIntoView({ behavior: 'smooth', block: innerWidth <= 768 ? 'start' : 'center' });
@@ -1403,6 +1407,7 @@
     if (SOCIAL_APP) { jumpToBrowser('complaint'); return; }   // Facebook / Messenger / TikTok block downloads
     const page = document.createElement('div'); page.className = 'rcpt-page';
     const copy = rc.cloneNode(true); copy.removeAttribute('id');
+    copy.style.zoom = ''; copy.style.width = '';            // the download is always the full-size page
     page.appendChild(copy); document.body.appendChild(page);
     try { await saveAsPng(copy, 'MRO-Complaint.png', btn, 2, '⏳ កំពុងចេញបង្កាន់ដៃ...', true); }
     finally { page.remove(); }
