@@ -60,8 +60,8 @@ Then upload the website. / បន្ទាប់មកផ្ទុកគេហ�
   ប៊ូតុងបង្ហាញ **⏳ កំពុងចុះឈ្មោះ...** បន្ទាប់មកលេខពិត (ឧ. `MRO-0001`) បង្ហាញលើកាត។ អាចទាញយកបានតែក្រោយពេលនោះ។
 - Each click on **✨ បង្កើតកាត** registers **one new member** (a new number).
   រាល់ការចុច **✨ បង្កើតកាត** ម្តង គឺចុះឈ្មោះ**សមាជិកថ្មីម្នាក់** (លេខថ្មី)។
-- **QR on the card** opens `mrocambodia.site/?verify=MRO-0001` → the website shows that member's card ✅.
-  **QR លើកាត** បើក `mrocambodia.site/?verify=MRO-0001` → គេហទំព័របង្ហាញកាតរបស់សមាជិកនោះ ✅។
+- **QR on the card** opens `mrocambodia.vercel.app/?verify=MRO-0001` → the website shows that member's card ✅.
+  **QR លើកាត** បើក `mrocambodia.vercel.app/?verify=MRO-0001` → គេហទំព័របង្ហាញកាតរបស់សមាជិកនោះ ✅។
 - **Search / ស្វែងរក:** type an ID (`MRO-0001`, `mro1`, or `1`) or at least 2 letters of a name. Up to 10 results.
   វាយលេខ ID (`MRO-0001`, `mro1` ឬ `1`) ឬយ៉ាងហោចណាស់ ២ តួអក្សរនៃឈ្មោះ។ បង្ហាញរហូតដល់ ១០ នាក់។
 - IDs are **never reused**, even if you delete rows. / លេខ**មិនដែលប្រើឡើងវិញ**ទេ ទោះបីលុបជួរក៏ដោយ។

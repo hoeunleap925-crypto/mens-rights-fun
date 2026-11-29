@@ -857,13 +857,13 @@
           <div>ហត្ថលេខាអ្នកស្នើសុំ<div class="line" data-f="name"></div></div>
           <div>ហត្ថលេខាអ្នកអនុម័ត<div class="line" data-f="wife"></div></div>
         </div>
-        <div class="slip-place">ធ្វើនៅ mrocambodia.site ថ្ងៃទី${kh(now.getDate())} ខែ${KH_MONTHS[now.getMonth()]} ឆ្នាំ${kh(now.getFullYear())}<div class="sig-space"><div class="sig-block"><img class="sig-img" src="signature-web.png?v=1" alt=""><img class="stamp-img" src="stamp-web.png?v=1" alt=""><div class="sig-name">ប្រធាន</div></div></div></div>
+        <div class="slip-place">ធ្វើនៅ mrocambodia.vercel.app ថ្ងៃទី${kh(now.getDate())} ខែ${KH_MONTHS[now.getMonth()]} ឆ្នាំ${kh(now.getFullYear())}<div class="sig-space"><div class="sig-block"><img class="sig-img" src="signature-web.png?v=1" alt=""><img class="stamp-img" src="stamp-web.png?v=1" alt=""><div class="sig-name">ប្រធាន</div></div></div></div>
       </div>`;
     slip.querySelectorAll('[data-f="name"]').forEach(el => el.textContent = name);
     slip.querySelectorAll('[data-f="wife"]').forEach(el => el.textContent = wife);
     out.appendChild(slip);
     $('#slipBtns').style.display = 'flex';
-    slipText = `អង្គការសិទ្ធិបុរស (Just For Fun)\nលេខ៖ ${ref} · ${khDate(now)}\n\nលិខិតស្នើសុំការអនុញ្ញាត\nគោរពជូន៖ លោកស្រី ${wife}\nកម្មវត្ថុ៖ ${p.rawTitle || p.title}\n\nទូលបង្គំឈ្មោះ ${name} ${p.rawBody || p.body}\nនឹងត្រឡប់មកវិញមុន ${time}។\n\nលក្ខខណ្ឌ៖\n${p.conds.map((c,i)=>`${kh(i+1)}. ${c}`).join('\n')}\n\nធ្វើនៅ mrocambodia.site ថ្ងៃទី${kh(now.getDate())} ខែ${KH_MONTHS[now.getMonth()]} ឆ្នាំ${kh(now.getFullYear())}`;
+    slipText = `អង្គការសិទ្ធិបុរស (Just For Fun)\nលេខ៖ ${ref} · ${khDate(now)}\n\nលិខិតស្នើសុំការអនុញ្ញាត\nគោរពជូន៖ លោកស្រី ${wife}\nកម្មវត្ថុ៖ ${p.rawTitle || p.title}\n\nទូលបង្គំឈ្មោះ ${name} ${p.rawBody || p.body}\nនឹងត្រឡប់មកវិញមុន ${time}។\n\nលក្ខខណ្ឌ៖\n${p.conds.map((c,i)=>`${kh(i+1)}. ${c}`).join('\n')}\n\nធ្វើនៅ mrocambodia.vercel.app ថ្ងៃទី${kh(now.getDate())} ខែ${KH_MONTHS[now.getMonth()]} ឆ្នាំ${kh(now.getFullYear())}`;
     slip.scrollIntoView({behavior:'smooth', block: innerWidth <= 768 ? 'start' : 'center'});
     toast('✅ លិខិតត្រូវបានចេញដោយជោគជ័យ!');
   });
@@ -983,7 +983,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => document.querySelectorAll('.idcard').forEach(fitCard));
 
   /* QR code on the card (made in the browser, works offline once the page has loaded) */
-  const SITE_URL = 'https://mrocambodia.site/';
+  const SITE_URL = 'https://mrocambodia.vercel.app/';
   const qrDataUrl = text => {
     if (!window.qrcode) return '';
     try {
