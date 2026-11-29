@@ -732,7 +732,6 @@
   <img id="imgViewPic" alt="រូបភាពសម្រាប់រក្សាទុក">
   <p class="imgview-howto">👆 ចុចសង្កត់លើរូបភាព ២ វិនាទី រួចជ្រើសរើស Save Image ដើម្បីរក្សាទុក</p>
   <div class="imgview-btns">
-    <button type="button" class="btn btn-gold" id="imgViewShare" hidden>📤 Save / Share រូបភាព</button>
     <button type="button" class="btn btn-outline imgview-close" id="imgViewClose">✕ បិទ (Close)</button>
   </div>
 </div>
@@ -884,19 +883,9 @@
   const CAN_DOWNLOAD = 'download' in HTMLAnchorElement.prototype;
   // phones: show the picture too (long-press / Save-Share is easier than finding a downloaded file)
   const IS_MOBILE = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  let shareFile = null;
-  const showImage = (url, file) => {
+  const showImage = url => {
     $('#imgViewPic').src = url;
-    shareFile = file || null;
-    // "Save / Share" only where the phone can share files (it opens the phone menu: Save Image, Messenger, Telegram…)
-    let canShare = false;
-    try { canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch {}
-    $('#imgViewShare').hidden = !canShare;
     $('#imgView').classList.add('show');
-  };
-  $('#imgViewShare').onclick = async () => {
-    if (!shareFile) return;
-    try { await navigator.share({ files: [shareFile], title: 'MRO' }); } catch (e) { /* closed by the user */ }
   };
   const saveAsPng = async (el, file, btn, fixedScale) => {
     if (!el || !el.offsetWidth) return;
@@ -913,11 +902,6 @@
         onclone: doc => doc.querySelectorAll('.stamp, .idcard').forEach(n => { n.style.animation = 'none'; })
       });
       const url = canvas.toDataURL('image/png');
-      let pngFile = null;
-      try {
-        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
-        if (blob) pngFile = new File([blob], file, { type: 'image/png' });
-      } catch {}
       // Normal Chrome / Safari (computer and phone): download the PNG file as usual.
       // Facebook / Messenger block this, so there we only show the picture.
       if (!IN_APP && CAN_DOWNLOAD) {
@@ -925,8 +909,8 @@
         document.body.appendChild(a); a.click(); a.remove();
         toast('✅ បានទាញយក ' + file);
       }
-      // Facebook / Messenger and all phones: show the picture (long-press to save, or Save / Share)
-      if (IN_APP || IS_MOBILE || !CAN_DOWNLOAD) showImage(url, pngFile);
+      // Facebook / Messenger and all phones: show the picture (long-press to save)
+      if (IN_APP || IS_MOBILE || !CAN_DOWNLOAD) showImage(url);
     } catch (err) {
       console.error(err);
       toast('⚠️ មិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស');
