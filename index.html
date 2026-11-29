@@ -235,6 +235,7 @@
   .fb-box{max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;text-align:center}
   .fb-howto{background:#FFF4CC;color:#5b4300;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:.95rem;line-height:1.7;margin:0}
   .fb-box .btn{width:100%}
+  .fb-note{font-size:.85rem;line-height:1.6;color:#555;margin:0}
   .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s, transform .6s}
   .reveal.in{opacity:1;transform:none}
 
@@ -731,6 +732,8 @@
   <div class="fb-box">
     <img id="fbPic" alt="រូបភាពសម្រាប់រក្សាទុក" style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;-webkit-touch-callout:default !important;user-select:auto !important;-webkit-user-select:auto !important;pointer-events:auto !important">
     <p class="fb-howto">👆 ចុចសង្កត់លើរូបភាព ២ វិនាទី រួចជ្រើសរើស Save Image ដើម្បីរក្សាទុកក្នុងទូរស័ព្ទ</p>
+    <button type="button" class="btn btn-download" id="fbOpenBrowser">🌐 បើកក្នុង Chrome / Safari ដើម្បីទាញយក</button>
+    <p class="fb-note">Messenger មិនអនុញ្ញាតឲ្យ Save ទេ — ចុចប៊ូតុងខាងលើ ឬចុច <b>⋯</b> ខាងលើស្តាំ → <b>Open in browser</b>។ អាចថតអេក្រង់ (Screenshot) ក៏បាន។</p>
     <button type="button" class="btn btn-outline" id="fbClose">✕ បិទ</button>
   </div>
 </div>
@@ -765,6 +768,22 @@
   // Only Facebook / Messenger (and Instagram, same Facebook browser) get the picture window
   const FB_APP = /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram/i.test(navigator.userAgent);
   $('#fbClose').onclick = () => $('#fbView').classList.remove('show');
+  // Open this same page in the phone's real browser, where downloads work:
+  // Android → Chrome (intent:// link), iPhone (iOS 17+) → Safari (x-safari-https:// link)
+  $('#fbOpenBrowser').onclick = () => {
+    const ua = navigator.userAgent;
+    const here = location.host + location.pathname + location.search + location.hash;
+    let link = null;
+    if (/Android/i.test(ua)) {
+      link = 'intent://' + here + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+             encodeURIComponent('https://' + here) + ';end';
+    } else if (/iPhone|iPad|iPod/i.test(ua)) {
+      link = 'x-safari-https://' + here;
+    }
+    // If the phone doesn't move to the browser, show the manual way
+    setTimeout(() => { if (document.visibilityState === 'visible') toast('👉 ចុច ⋯ ខាងលើស្តាំ → Open in browser'); }, 1500);
+    if (link) location.href = link;
+  };
 
   /* ---------- Member database (Google Apps Script Web App) ----------
      Paste your Web App URL between the quotes (see MEMBER-DB-SETUP.md).
