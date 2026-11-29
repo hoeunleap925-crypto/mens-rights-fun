@@ -1067,7 +1067,7 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => document.querySelectorAll('.idcard').forEach(fitCard));
 
   /* QR code on the card (made in the browser, works offline once the page has loaded) */
-  const SITE_URL = 'https://mrocambodia.vercel.app/';
+  const SITE_URL = 'https://mrocambodia.site/';
   const qrDataUrl = text => {
     if (!window.qrcode) return '';
     try {
