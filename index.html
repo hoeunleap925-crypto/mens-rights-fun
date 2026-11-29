@@ -394,6 +394,21 @@
     body.print-slip .slip{box-shadow:none}
     .panic{display:none!important}
   }
+
+  /* In-app browsers (Facebook, Messenger, Instagram) */
+  .inapp-bar{position:sticky;top:0;z-index:300;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;
+    padding:10px 14px;background:#FFF4CC;color:#5b4300;border-bottom:2px solid var(--gold);font-size:.92rem;line-height:1.6;text-align:center}
+  .inapp-bar[hidden]{display:none}
+  .inapp-bar .btn,.imgview-note .btn{width:auto;padding:8px 16px;min-height:40px}
+  #imgView{position:fixed;inset:0;z-index:400;background:rgba(10,20,40,.94);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px}
+  #imgView.show{display:block}
+  #imgView [hidden]{display:none}
+  .imgview-box{max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:#fff}
+  .imgview-howto{font-size:1rem;line-height:1.7;margin:0}
+  .imgview-note{background:#FFF4CC;color:#5b4300;border-radius:12px;padding:10px 12px;font-size:.88rem;line-height:1.6;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .imgview-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .imgview-btns .btn{width:auto}
+  .imgview-close{color:#fff;border-color:rgba(255,255,255,.7)}
 </style>
 </head>
 <body>
@@ -423,6 +438,11 @@
     </symbol>
   </defs>
 </svg>
+
+<div class="inapp-bar" id="inappBar" hidden>
+  <span>⚠️ កំពុងបើកក្នុង Facebook / Messenger — បើចុច Save អត់បាន សូមចុចសញ្ញា <b>⋯</b> ខាងលើស្តាំ រួចរើស <b>Open in Browser</b></span>
+  <button type="button" class="btn btn-gold copy-link">📋 Copy Link</button>
+</div>
 
 <div class="ribbon">⚠️ គេហទំព័រកម្សាន្ត (Parody) — មិនមែនជាស្ថាប័នផ្លូវការទេ<span class="en"> · Just for fun, not a real organization</span></div>
 
@@ -720,6 +740,21 @@
   </div>
 </div>
 
+<div id="imgView" role="dialog" aria-label="Image preview">
+  <div class="imgview-box">
+    <img id="imgViewPic" alt="រូបភាពសម្រាប់រក្សាទុក" style="width:100%;height:auto;border-radius:12px;-webkit-touch-callout:default !important;user-select:auto !important;-webkit-user-select:auto !important;pointer-events:auto !important">
+    <p class="imgview-howto">👆 ចុចសង្កត់លើរូបភាព ២ វិនាទី រួចជ្រើសរើស Save Image ដើម្បីរក្សាទុក</p>
+    <div class="imgview-btns">
+      <button type="button" class="btn btn-gold" id="imgViewShare" hidden>📤 Save / Share រូបភាព</button>
+      <button type="button" class="btn btn-outline imgview-close" id="imgViewClose">✕ បិទ (Close)</button>
+    </div>
+    <div class="imgview-note">
+      <span>⚠️ កំពុងបើកក្នុង Facebook / Messenger — បើចុច Save អត់បាន សូមចុចសញ្ញា <b>⋯</b> ខាងលើស្តាំ រួចរើស <b>Open in Browser</b></span>
+      <button type="button" class="btn btn-gold copy-link">📋 Copy Link</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -745,8 +780,25 @@
   document.addEventListener('click', e => { if (!e.target.closest('header')) setMenu(false); });
 
   /* Facebook / Instagram / Messenger in-app browsers cannot download files or print */
-  const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|Telegram|MicroMessenger|BytedanceWebview|musical_ly|Zalo/i.test(navigator.userAgent);
+  const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|Telegram|MicroMessenger|Zalo/i.test(navigator.userAgent);
   if (IN_APP) $('#printSlip').style.display = 'none';
+  // Copy Link: works even where the clipboard API is blocked (old trick with a hidden text box)
+  const copyText = async text => {
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
+    try {
+      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch { return false; }
+  };
+  document.querySelectorAll('.copy-link').forEach(b => b.onclick = async () => {
+    const link = location.origin + '/';
+    const ok = await copyText(link);
+    if (ok) toast('📋 បានចម្លងតំណ — សូមបិទភ្ជាប់ក្នុង Chrome / Safari');
+    else prompt('ចម្លងតំណនេះ (Copy this link):', link);
+  });
+  if (IN_APP) $('#inappBar').hidden = false;
 
   /* ---------- Member database (Google Apps Script Web App) ----------
      Paste your Web App URL between the quotes (see MEMBER-DB-SETUP.md).
@@ -881,6 +933,23 @@
       } catch (e) { console.warn('image not inlined', src, e); }
     }));
   };
+  // Preview popup (only inside Facebook / Messenger / Instagram, where downloads are blocked)
+  let shareFile = null;
+  const showImage = (url, file) => {
+    $('#imgViewPic').src = url;
+    shareFile = file || null;
+    let canShare = false;
+    try { canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch {}
+    $('#imgViewShare').hidden = !canShare;
+    $('#imgView').classList.add('show');
+    $('#imgView').scrollTop = 0;
+  };
+  $('#imgViewShare').onclick = async () => {
+    if (!shareFile) return;
+    try { await navigator.share({ files: [shareFile], title: 'MRO' }); }
+    catch (e) { if (e && e.name !== 'AbortError') toast('⚠️ Share មិនដំណើរការទេ — សូមចុចសង្កត់លើរូបភាព'); }
+  };
+  $('#imgViewClose').onclick = () => $('#imgView').classList.remove('show');
   const saveAsPng = async (el, file, btn, fixedScale, loadingText) => {
     if (!el || !el.offsetWidth) { alert('Error: nothing to capture (រកមិនឃើញរូបភាព)'); return; }
     if (!window.html2canvas) { alert('Error: html2canvas did not load. សូមពិនិត្យអ៊ីនធឺណិត ហើយបើកទំព័រម្តងទៀត'); return; }
@@ -896,14 +965,25 @@
         ignoreElements: n => n.classList && n.classList.contains('shine'),
         onclone: doc => doc.querySelectorAll('.stamp, .idcard').forEach(n => { n.style.animation = 'none'; })
       });
-      // A Blob link is lighter for phones than a very long data: link; fall back to data: if needed
-      let url, isBlob = false;
       const blob = await new Promise(r => { try { canvas.toBlob(r, 'image/png'); } catch { r(null); } });
+      if (IN_APP) {
+        // Facebook / Messenger block downloads and blob: links: show a plain data: picture to long-press
+        let pngFile = null;
+        try { if (blob) pngFile = new File([blob], file, { type: 'image/png' }); } catch {}
+        showImage(canvas.toDataURL('image/png'), pngFile);
+        return;
+      }
+      // Normal browsers: download the file (a Blob link is lighter for phones than a long data: link)
+      let url, isBlob = false;
       if (blob) { url = URL.createObjectURL(blob); isBlob = true; } else url = canvas.toDataURL('image/png');
-      const a = document.createElement('a'); a.download = file; a.href = url;
-      document.body.appendChild(a); a.click(); a.remove();
+      try {
+        const a = document.createElement('a'); a.download = file; a.href = url;
+        document.body.appendChild(a); a.click(); a.remove();
+        toast('✅ បានទាញយក ' + file);
+      } catch (e) {
+        showImage(canvas.toDataURL('image/png'), null);
+      }
       if (isBlob) setTimeout(() => URL.revokeObjectURL(url), 60000);
-      toast('✅ បានទាញយក ' + file);
     } catch (err) {
       console.error(err);
       alert('Error: ' + (err && err.message ? err.message : err) + '\nមិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស');
