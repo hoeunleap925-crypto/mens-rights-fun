@@ -80,14 +80,8 @@
   .hero-emblem{display:flex;justify-content:center}
   .hero-emblem img{width:min(320px,80%);height:auto;filter:drop-shadow(0 20px 40px rgba(0,0,0,.4));animation:float 5s ease-in-out infinite}
   @keyframes float{50%{transform:translateY(-10px) rotate(-2deg)}}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:50px}
-  .stat{background:rgba(255,255,255,.07);border:1px solid rgba(212,175,55,.35);border-radius:var(--radius);padding:20px;text-align:center;backdrop-filter:blur(4px)}
-  .stat .num{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;color:var(--gold)}
-  .stat .lbl{color:#d7deeb;font-size:.95rem}
-  .live{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;color:#ff8f8f;margin-top:4px}
-  .live::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:blink 1s infinite}
   @keyframes blink{50%{opacity:.2}}
-  @media (max-width:860px){.hero-grid{grid-template-columns:1fr}.hero-emblem{order:-1}.hero-emblem img{width:180px}.stats{grid-template-columns:1fr}}
+  @media (max-width:860px){.hero-grid{grid-template-columns:1fr}.hero-emblem{order:-1}.hero-emblem img{width:180px}}
 
 
   /* ---------- Rules ---------- */
@@ -301,9 +295,6 @@
     .hero h1{font-size:1.5rem;line-height:1.8;margin-bottom:10px}
     .hero p.sub{font-size:.95rem;line-height:1.8}
     .cta{flex-direction:column;gap:10px;margin-top:20px}
-    .stats{grid-template-columns:1fr;gap:10px;margin-top:28px}
-    .stat{padding:14px}
-    .stat .num{font-size:1.7rem}
 
     /* Rules */
     .rules{padding:28px 16px 16px}
@@ -495,23 +486,6 @@
         <div class="hero-emblem"><img src="logo-web.png?v=3" alt="ឡូហ្គោ អង្គការសិទ្ធិបុរស"></div>
       </div>
 
-      <div class="stats">
-        <div class="stat">
-          <div class="num" data-count="125430" id="stat1">0</div>
-          <div class="lbl">សមាជិករងគ្រោះសរុប (នាក់)<br><small>Total victim members</small></div>
-          <div class="live">LIVE</div>
-        </div>
-        <div class="stat">
-          <div class="num" data-count="89210" id="stat2">0</div>
-          <div class="lbl">សំណើសុំដំឡើងលុយហោប៉ៅ (ករណី)<br><small>Pocket-money raise requests</small></div>
-          <div class="live">LIVE</div>
-        </div>
-        <div class="stat">
-          <div class="num">0.01% 😂</div>
-          <div class="lbl">ករណីជោគជ័យ<br><small>Success rate</small></div>
-          <div class="live" style="color:#ffd27f">មិនដែលប្រែប្រួល</div>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -832,15 +806,6 @@
   /* Reveal on scroll */
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.15});
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-
-  /* Stats: count up, then keep growing "live" */
-  const fmt = n => n.toLocaleString('en-US');
-  document.querySelectorAll('[data-count]').forEach(el => {
-    let target = +el.dataset.count, start = performance.now(), dur = 1800;
-    const step = t => { const p = Math.min((t - start) / dur, 1); el.textContent = fmt(Math.floor(target * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); else live(); };
-    const live = () => setInterval(() => { target += Math.ceil(Math.random() * 3); el.textContent = fmt(target); }, 2500 + Math.random() * 2000);
-    requestAnimationFrame(step);
-  });
 
   /* ---------- Permission slip ---------- */
   const PURPOSES = {
