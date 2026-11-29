@@ -252,6 +252,14 @@
   .nav ul a.active{background:var(--gold);color:var(--navy)}
 
   /* Image preview (used when the phone browser cannot download, e.g. Facebook app) */
+  #imgView{position:fixed;inset:0;z-index:400;background:rgba(10,20,40,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;color:#fff}
+  #imgView.show{display:flex}
+  #imgView [hidden]{display:none}
+  #imgView .imgview-howto{font-size:1rem;line-height:1.7;max-width:440px}
+  #imgView .imgview-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  #imgView .imgview-btns .btn{width:auto}
+  #imgView .imgview-close{color:#fff;border-color:rgba(255,255,255,.7)}
+  #imgView img{max-width:100%;max-height:70vh;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 
   /* ================= PHONES (768px and smaller) ================= */
   @media (max-width:768px){
@@ -394,18 +402,6 @@
     body.print-slip .slip{box-shadow:none}
     .panic{display:none!important}
   }
-
-  /* In-app browsers (Facebook, Messenger, Instagram) */
-  .imgview-note .btn{width:auto;padding:8px 16px;min-height:40px}
-  #imgView{position:fixed;inset:0;z-index:400;background:rgba(10,20,40,.94);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px}
-  #imgView.show{display:block}
-  #imgView [hidden]{display:none}
-  .imgview-box{max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;color:#fff}
-  .imgview-howto{font-size:1rem;line-height:1.7;margin:0}
-  .imgview-note{background:#FFF4CC;color:#5b4300;border-radius:12px;padding:10px 12px;font-size:.88rem;line-height:1.6;display:flex;flex-direction:column;align-items:center;gap:8px}
-  .imgview-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-  .imgview-btns .btn{width:auto}
-  .imgview-close{color:#fff;border-color:rgba(255,255,255,.7)}
 </style>
 </head>
 <body>
@@ -733,17 +729,11 @@
 </div>
 
 <div id="imgView" role="dialog" aria-label="Image preview">
-  <div class="imgview-box">
-    <img id="imgViewPic" alt="រូបភាពសម្រាប់រក្សាទុក" style="width:100%;height:auto;border-radius:12px;-webkit-touch-callout:default !important;user-select:auto !important;-webkit-user-select:auto !important;pointer-events:auto !important">
-    <p class="imgview-howto">👆 ចុចសង្កត់លើរូបភាព ២ វិនាទី រួចជ្រើសរើស Save Image ដើម្បីរក្សាទុក</p>
-    <div class="imgview-btns">
-      <button type="button" class="btn btn-gold" id="imgViewShare" hidden>📤 Save / Share រូបភាព</button>
-      <button type="button" class="btn btn-outline imgview-close" id="imgViewClose">✕ បិទ (Close)</button>
-    </div>
-    <div class="imgview-note">
-      <span>⚠️ កំពុងបើកក្នុង Facebook / Messenger — បើចុច Save អត់បាន សូមចុចសញ្ញា <b>⋯</b> ខាងលើស្តាំ រួចរើស <b>Open in Browser</b></span>
-      <button type="button" class="btn btn-gold copy-link">📋 Copy Link</button>
-    </div>
+  <img id="imgViewPic" alt="រូបភាពសម្រាប់រក្សាទុក">
+  <p class="imgview-howto">👆 ចុចសង្កត់លើរូបភាព ២ វិនាទី រួចជ្រើសរើស Save Image ដើម្បីរក្សាទុក</p>
+  <div class="imgview-btns">
+    <button type="button" class="btn btn-gold" id="imgViewShare" hidden>📤 Save / Share រូបភាព</button>
+    <button type="button" class="btn btn-outline imgview-close" id="imgViewClose">✕ បិទ (Close)</button>
   </div>
 </div>
 
@@ -772,24 +762,8 @@
   document.addEventListener('click', e => { if (!e.target.closest('header')) setMenu(false); });
 
   /* Facebook / Instagram / Messenger in-app browsers cannot download files or print */
-  const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|Telegram|MicroMessenger|Zalo/i.test(navigator.userAgent);
+  const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|Telegram|MicroMessenger|BytedanceWebview|musical_ly|Zalo/i.test(navigator.userAgent);
   if (IN_APP) $('#printSlip').style.display = 'none';
-  // Copy Link: works even where the clipboard API is blocked (old trick with a hidden text box)
-  const copyText = async text => {
-    try { await navigator.clipboard.writeText(text); return true; } catch {}
-    try {
-      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
-      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
-      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
-      const ok = document.execCommand('copy'); ta.remove(); return ok;
-    } catch { return false; }
-  };
-  document.querySelectorAll('.copy-link').forEach(b => b.onclick = async () => {
-    const link = location.origin + '/';
-    const ok = await copyText(link);
-    if (ok) toast('📋 បានចម្លងតំណ — សូមបិទភ្ជាប់ក្នុង Chrome / Safari');
-    else prompt('ចម្លងតំណនេះ (Copy this link):', link);
-  });
 
   /* ---------- Member database (Google Apps Script Web App) ----------
      Paste your Web App URL between the quotes (see MEMBER-DB-SETUP.md).
@@ -907,93 +881,70 @@
   $('#printSlip').onclick = () => { document.body.classList.add('print-slip'); window.print(); setTimeout(() => document.body.classList.remove('print-slip'), 500); };
 
   /* ---------- Download as picture (PNG) ---------- */
-  // Turn every picture (logo, signature, stamp) into Base64 inside the copy before the capture,
-  // so the canvas is never "tainted" and toDataURL always works (also inside Facebook / Messenger).
-  const dataCache = {};
-  const toDataUrl = src => dataCache[src] || (dataCache[src] = fetch(src, { cache: 'force-cache' })
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
-    .then(b => new Promise((ok, bad) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = bad; fr.readAsDataURL(b); }))
-    .catch(e => { delete dataCache[src]; throw e; }));
-  const inlineImages = async el => {
-    await Promise.all([...el.querySelectorAll('img')].map(async img => {
-      const src = img.getAttribute('src');
-      if (!src || src.startsWith('data:') || src.startsWith('blob:')) return;
-      try {
-        img.src = await toDataUrl(img.src);
-        if (!img.complete) await new Promise(r => { img.onload = img.onerror = r; });
-      } catch (e) { console.warn('image not inlined', src, e); }
-    }));
-  };
-  // Preview popup (only inside Facebook / Messenger / Instagram, where downloads are blocked)
+  const CAN_DOWNLOAD = 'download' in HTMLAnchorElement.prototype;
+  // phones: show the picture too (long-press / Save-Share is easier than finding a downloaded file)
+  const IS_MOBILE = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   let shareFile = null;
   const showImage = (url, file) => {
     $('#imgViewPic').src = url;
     shareFile = file || null;
+    // "Save / Share" only where the phone can share files (it opens the phone menu: Save Image, Messenger, Telegram…)
     let canShare = false;
     try { canShare = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); } catch {}
     $('#imgViewShare').hidden = !canShare;
     $('#imgView').classList.add('show');
-    $('#imgView').scrollTop = 0;
   };
   $('#imgViewShare').onclick = async () => {
     if (!shareFile) return;
-    try { await navigator.share({ files: [shareFile], title: 'MRO' }); }
-    catch (e) { if (e && e.name !== 'AbortError') toast('⚠️ Share មិនដំណើរការទេ — សូមចុចសង្កត់លើរូបភាព'); }
+    try { await navigator.share({ files: [shareFile], title: 'MRO' }); } catch (e) { /* closed by the user */ }
   };
-  $('#imgViewClose').onclick = () => $('#imgView').classList.remove('show');
-  const saveAsPng = async (el, file, btn, fixedScale, loadingText) => {
-    if (!el || !el.offsetWidth) { alert('Error: nothing to capture (រកមិនឃើញរូបភាព)'); return; }
-    if (!window.html2canvas) { alert('Error: html2canvas did not load. សូមពិនិត្យអ៊ីនធឺណិត ហើយបើកទំព័រម្តងទៀត'); return; }
+  const saveAsPng = async (el, file, btn, fixedScale) => {
+    if (!el || !el.offsetWidth) return;
+    if (!window.html2canvas) { toast('⚠️ មិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស'); return; }
     const label = btn.innerHTML;
-    btn.disabled = true; btn.innerHTML = loadingText || '⏳ កំពុងបង្កើតរូបភាព...';
+    btn.disabled = true; btn.innerHTML = '⏳ កំពុងបង្កើតរូបភាព...';
     try {
       await document.fonts.ready;
-      await inlineImages(el);
       const canvas = await html2canvas(el, {
         // at least 2x, and at least ~2000px wide so text, photo and QR stay sharp even from a phone
-        scale: fixedScale || Math.max(2, Math.ceil(2000 / el.offsetWidth)), useCORS: true, allowTaint: false, backgroundColor: null,
+        scale: fixedScale || Math.max(2, Math.ceil(2000 / el.offsetWidth)), useCORS: true, allowTaint: true, backgroundColor: null,
         // leave out moving effects so the picture is clean
         ignoreElements: n => n.classList && n.classList.contains('shine'),
         onclone: doc => doc.querySelectorAll('.stamp, .idcard').forEach(n => { n.style.animation = 'none'; })
       });
-      const blob = await new Promise(r => { try { canvas.toBlob(r, 'image/png'); } catch { r(null); } });
-      if (IN_APP) {
-        // Facebook / Messenger block downloads and blob: links: show a plain data: picture to long-press
-        let pngFile = null;
-        try { if (blob) pngFile = new File([blob], file, { type: 'image/png' }); } catch {}
-        showImage(canvas.toDataURL('image/png'), pngFile);
-        return;
-      }
-      // Normal browsers: download the file (a Blob link is lighter for phones than a long data: link)
-      let url, isBlob = false;
-      if (blob) { url = URL.createObjectURL(blob); isBlob = true; } else url = canvas.toDataURL('image/png');
+      const url = canvas.toDataURL('image/png');
+      let pngFile = null;
       try {
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+        if (blob) pngFile = new File([blob], file, { type: 'image/png' });
+      } catch {}
+      // Normal Chrome / Safari (computer and phone): download the PNG file as usual.
+      // Facebook / Messenger block this, so there we only show the picture.
+      if (!IN_APP && CAN_DOWNLOAD) {
         const a = document.createElement('a'); a.download = file; a.href = url;
         document.body.appendChild(a); a.click(); a.remove();
         toast('✅ បានទាញយក ' + file);
-      } catch (e) {
-        showImage(canvas.toDataURL('image/png'), null);
       }
-      if (isBlob) setTimeout(() => URL.revokeObjectURL(url), 60000);
+      // Facebook / Messenger and all phones: show the picture (long-press to save, or Save / Share)
+      if (IN_APP || IS_MOBILE || !CAN_DOWNLOAD) showImage(url, pngFile);
     } catch (err) {
       console.error(err);
-      alert('Error: ' + (err && err.message ? err.message : err) + '\nមិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស');
+      toast('⚠️ មិនអាចទាញយកបានទេ សូមថតអេក្រង់ (Screenshot) ជំនួស');
     } finally {
       btn.disabled = false; btn.innerHTML = label;
     }
   };
   // The letter is downloaded as a full A4 page: copy it into a hidden A4-sized box, take the picture, remove the box
   $('#dlSlip').onclick = async e => {
-    const btn = e.currentTarget;
-    const slip = $('#slip');
-    if (!slip) { alert('Error: សូមចុច "ចេញលិខិតផ្លូវការ" ជាមុនសិន (make the letter first)'); return; }
+    const slip = $('#slip'); if (!slip) return;
     const page = document.createElement('div'); page.className = 'a4-page';
     const copy = slip.cloneNode(true); copy.removeAttribute('id');
     page.appendChild(copy); document.body.appendChild(page);
-    // fixed A4 size 794×1123 at 2× = 1588×2246 px: sharp, and small enough for phone memory
-    try { await saveAsPng(copy, 'MRO-Permission-Slip-A4.png', btn, 2, '⏳ កំពុងបង្កើតលិខិត...'); }
+    try { await saveAsPng(copy, 'MRO-Permission-Slip-A4.png', e.currentTarget); }
     finally { page.remove(); }
   };
+  $('#imgViewClose').onclick = () => $('#imgView').classList.remove('show');
+  $('#imgView').addEventListener('click', e => { if (e.target.id === 'imgView') $('#imgView').classList.remove('show'); });
 
   /* ---------- Member card ---------- */
   // key is '1'..'3' for wife, 'g1'..'g3' for girlfriend
