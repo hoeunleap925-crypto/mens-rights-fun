@@ -398,17 +398,15 @@
   .card-export .idcard-back{margin-top:20px}
   /* Back of the member card */
   .idcard-back .bk-stripe{position:relative;flex:none;height:2.2em;margin-top:.9em;background:linear-gradient(90deg,#0b0f17,#2a3444 50%,#0b0f17)}
-  .bk-body{position:relative;flex:1 1 auto;min-height:0;display:flex;gap:1em;padding:.7em 1em .5em}
-  .bk-rules{flex:1;min-width:0;font-size:.72em;line-height:1.7;align-self:center}
-  .bk-title{color:var(--gold-2);font-weight:700;letter-spacing:.04em;font-size:1.05em;margin-bottom:.25em}
-  .bk-rules ol{margin:0;padding-left:1.4em}
-  .bk-rules li{margin-bottom:.1em}
-  .bk-found{margin-top:.55em;color:#ffd9d9;font-weight:600}
-  .bk-sign{flex:0 0 29%;align-self:center;min-height:6.2em;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:rgba(255,255,255,.94);border-radius:.6em;border:.12em solid var(--gold);padding:.3em .3em .25em;overflow:hidden}
-  .bk-sig{position:relative;z-index:1;height:2.8em;max-width:90%;object-fit:contain}
-  /* the stamp sits on the signature, a little to the right (like on the letter) */
-  .bk-stamp{position:absolute;width:4.4em;height:4.4em;left:50%;bottom:.9em;transform:translateX(-30%);opacity:.62}
-  .bk-name{position:relative;z-index:1;color:var(--navy);font-size:.62em;font-weight:700}
+  .bk-center{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25em;padding:.3em 1em}
+  /* title: yellow-gold Moul letters with a soft glow, thin gold lines and a diamond on each side */
+  .bk-head{display:flex;align-items:center;gap:.5em;font-family:'Moul','Kantumruy Pro',serif;font-weight:400;font-size:1.2em;line-height:1.6;color:#FFD54A;letter-spacing:.04em;
+    text-shadow:0 .05em 0 #9a6b00,0 0 .45em rgba(255,213,74,.55)}
+  .bk-head::before,.bk-head::after{content:"";width:2.2em;height:0;border-top:.08em solid #FFD54A;opacity:.85}
+  .bk-head i{font-style:normal;font-size:.45em;color:#FFD54A}
+  .bk-logo{width:5.2em;height:5.2em;border-radius:50%;margin:.25em 0;box-shadow:0 .2em .6em rgba(0,0,0,.35)}
+  .bk-org{font-family:'Moul','Kantumruy Pro',serif;color:var(--gold);font-size:.95em;line-height:1.6}
+  .bk-org-en{font-family:'Poppins',sans-serif;font-weight:600;color:var(--gold-2);font-size:.55em;letter-spacing:.12em}
   .bk-web{font-family:'Poppins',sans-serif;color:var(--gold-2);font-weight:600;align-self:center;margin-bottom:.15em}
 
   /* Print only the permission slip */
@@ -954,28 +952,17 @@
     const blob = await new Promise(r => { try { canvas.toBlob(r, 'image/png'); } catch { r(null); } });
     return blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
   };
-  // Back of the member card: rules, "if found" note, President's signature + stamp, website and member ID
+  // Back of the member card: dark strip, "កាតសមាជិក", logo, organization name, then website / note / member ID
   const buildCardBack = () => {
-    const gf = $('#mWho').value === 'g';
     const back = document.createElement('div');
     back.className = 'idcard idcard-back';
     back.innerHTML = `
       <div class="bk-stripe"></div>
-      <div class="bk-body">
-        <div class="bk-rules">
-          <div class="bk-title">ច្បាប់សមាជិក · MEMBER RULES</div>
-          <ol>
-            <li>លុបប្រវត្តិ Chat ក្រុមអង្គការ មុនចូលដល់ផ្ទះ</li>
-            <li>"ញ៉ាំអីក៏បាន" មិនមែន "អីក៏បាន" ពិតប្រាកដទេ</li>
-            <li>ចម្លើយតែមួយគត់៖ "ស្អាតជាងមុនទៀត!"</li>
-          </ol>
-          <div class="bk-found">បើរើសបានកាតនេះ សូមប្រគល់ជូន${gf ? 'សង្សារ' : 'ប្រពន្ធ'}ម្ចាស់កាត</div>
-        </div>
-        <div class="bk-sign">
-          <img class="bk-stamp" src="stamp-web.png?v=1" alt="">
-          <img class="bk-sig" src="signature-web.png?v=1" alt="">
-          <div class="bk-name">ប្រធាន</div>
-        </div>
+      <div class="bk-center">
+        <div class="bk-head"><i>◆</i>កាតសមាជិក<i>◆</i></div>
+        <img class="bk-logo" src="logo-web.png?v=3" alt="">
+        <div class="bk-org">អង្គការសិទ្ធិបុរស</div>
+        <div class="bk-org-en">MEN'S RIGHTS ORGANIZATION</div>
       </div>
       <div class="id-foot">
         <div class="bk-web">mrocambodia.site</div>
