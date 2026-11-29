@@ -230,6 +230,11 @@
 
   .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:12px;border:2px solid var(--gold);z-index:300;transition:transform .3s;max-width:calc(100% - 32px);text-align:center}
   .toast.show{transform:translateX(-50%) translateY(0)}
+  #fbView{position:fixed;inset:0;z-index:250;background:rgba(10,20,40,.94);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px}
+  #fbView.show{display:block}
+  .fb-box{max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;text-align:center}
+  .fb-howto{background:#FFF4CC;color:#5b4300;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:.95rem;line-height:1.7;margin:0}
+  .fb-box .btn{width:100%}
   .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s, transform .6s}
   .reveal.in{opacity:1;transform:none}
 
@@ -721,6 +726,15 @@
 </div>
 
 
+<!-- Picture window: only inside Facebook / Messenger, where downloads are blocked -->
+<div id="fbView" role="dialog" aria-label="Save image">
+  <div class="fb-box">
+    <img id="fbPic" alt="រូបភាពសម្រាប់រក្សាទុក" style="width:100%;max-height:60vh;object-fit:contain;border-radius:12px;-webkit-touch-callout:default !important;user-select:auto !important;-webkit-user-select:auto !important;pointer-events:auto !important">
+    <p class="fb-howto">👆 ចុចសង្កត់លើរូបភាព ២ វិនាទី រួចជ្រើសរើស Save Image ដើម្បីរក្សាទុកក្នុងទូរស័ព្ទ</p>
+    <button type="button" class="btn btn-outline" id="fbClose">✕ បិទ</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -748,6 +762,9 @@
   /* Facebook / Instagram / Messenger in-app browsers cannot download files or print */
   const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|Telegram|MicroMessenger|BytedanceWebview|musical_ly|Zalo/i.test(navigator.userAgent);
   if (IN_APP) $('#printSlip').style.display = 'none';
+  // Only Facebook / Messenger (and Instagram, same Facebook browser) get the picture window
+  const FB_APP = /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram/i.test(navigator.userAgent);
+  $('#fbClose').onclick = () => $('#fbView').classList.remove('show');
 
   /* ---------- Member database (Google Apps Script Web App) ----------
      Paste your Web App URL between the quotes (see MEMBER-DB-SETUP.md).
@@ -893,7 +910,9 @@
       const url = canvas.toDataURL('image/png');
       // Phones only allow a download a few seconds after a tap. If making the picture took
       // longer, keep it ready and ask for one more tap (a fresh tap is always allowed).
-      if (performance.now() - started < 3000) startDownload(url, file);
+      // Facebook / Messenger block all downloads: show the picture so people can long-press → Save Image
+      if (FB_APP) { $('#fbPic').src = url; $('#fbView').classList.add('show'); $('#fbView').scrollTop = 0; }
+      else if (performance.now() - started < 3000) startDownload(url, file);
       else { btn._ready = { url, file }; readyLabel = label; }
     } catch (err) {
       console.error(err);
