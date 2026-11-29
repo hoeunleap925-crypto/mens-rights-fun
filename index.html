@@ -740,7 +740,7 @@
 <div id="dlScreen" role="dialog" aria-label="Download">
   <button type="button" id="dlScreenClose" aria-label="បិទ (Close)">✕</button>
   <div class="dl-screen-box">
-    <img id="dlScreenImg" alt="កាតសមាជិក">
+    <img id="dlScreenImg" alt="រូបភាពសម្រាប់ទាញយក">
     <a id="dlScreenBtn" class="btn btn-download" href="#" download="MRO-Card.png">📥 Download</a>
   </div>
 </div>
@@ -936,7 +936,7 @@
       let url, isBlob = false;
       const blob = await new Promise(r => { try { canvas.toBlob(r, 'image/png'); } catch { r(null); } });
       if (blob) { url = URL.createObjectURL(blob); isBlob = true; } else url = canvas.toDataURL('image/png');
-      if (preview) { openDlScreen(url, file); return; }   // card: show the Download screen
+      if (preview) { openDlScreen(url, file); return; }   // card and letter: show the Download screen
       const a = document.createElement('a'); a.download = file; a.href = url;
       document.body.appendChild(a); a.click(); a.remove();
       if (isBlob) setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -958,7 +958,7 @@
     const copy = slip.cloneNode(true); copy.removeAttribute('id');
     page.appendChild(copy); document.body.appendChild(page);
     // fixed A4 size 794×1123 at 2× = 1588×2246 px: sharp, and small enough for phone memory
-    try { await saveAsPng(copy, 'MRO-Permission.png', btn, 2, '⏳ កំពុងបង្កើតលិខិត...'); }
+    try { await saveAsPng(copy, 'MRO-Permission.png', btn, 2, '⏳ កំពុងបង្កើតលិខិត...', true); }
     finally { page.remove(); }
   };
 
