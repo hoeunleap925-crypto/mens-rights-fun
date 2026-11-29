@@ -384,9 +384,6 @@
   .rc-sig{position:relative;z-index:1;display:block;height:46px;max-width:100%;margin:0 auto;object-fit:contain}
   .rc-seal{position:absolute;width:84px;height:84px;left:50%;top:0;transform:translateX(-25%);opacity:.62}
   .rc-name{position:relative;z-index:1;font-weight:700;color:var(--navy);margin-top:6px;font-size:.92rem}
-  .send-box{margin-top:14px;padding:14px;border:2px dashed var(--gold);border-radius:12px;background:#fffbea;text-align:center}
-  .send-box p{margin:0 0 10px;color:var(--navy);font-weight:600;line-height:1.6}
-  .send-box .btn{width:auto}
   .rcpt-page{position:fixed;left:-10000px;top:0;width:794px;z-index:-1}
   .rcpt-page .rcpt{padding:46px 48px 38px;box-shadow:none;font-size:18px}
   .rcpt-page .rcpt::before{inset:16px;border-width:3px}
@@ -787,11 +784,6 @@
           <div id="cpOut" class="placeholder-box">📜 បង្កាន់ដៃទទួលពាក្យបណ្តឹងនឹងបង្ហាញនៅទីនេះ<br>Your complaint receipt will appear here</div>
           <div class="row-btns" id="cpBtns" style="display:none">
             <button class="btn btn-download" id="dlRcpt">📜 ចេញបង្កាន់ដៃទទួលពាក្យបណ្តឹង (Download Receipt)</button>
-            <button class="btn btn-outline" id="sendCase">📨 បញ្ជូនសំណុំរឿងទៅផេក MRO ផ្ទាល់</button>
-          </div>
-          <div class="send-box" id="sendBox" style="display:none">
-            <p>✅ បានចម្លងសំណុំរឿងរួចហើយ! សូមបិទភ្ជាប់ (Paste) ក្នុងសារទៅ Admin៖</p>
-            <a class="btn btn-gold" href="https://t.me/Hoeun1" target="_blank" rel="noopener">✈️ ផ្ញើតាម Telegram (@Hoeun1)</a>
           </div>
         </div>
       </div>
@@ -1323,7 +1315,7 @@
     serious: { t: 'ធ្ងន់ធ្ងរ', bg: '#c77700' },
     sos:     { t: 'អាសន្នបំផុត (SOS)', bg: '#B22222' }
   };
-  let cpCase = '', cpText = '', cpNextCase = null;
+  let cpCase = '', cpNextCase = null;
   // Case number like CASE-0427 (4 digits; made on the phone, there is no database for complaints)
   const newCaseNo = () => 'CASE-' + String(1 + Math.floor(Math.random() * 9999)).padStart(4, '0');
 
@@ -1393,8 +1385,7 @@
     const qr = qrDataUrl(SITE_URL); if (qr) r.querySelector('.rc-qr img').src = qr; else r.querySelector('.rc-qr').style.display = 'none';
     const out = $('#cpOut'); out.className = ''; out.replaceChildren(r);
     fitRcpt();
-    $('#cpBtns').style.display = 'flex'; $('#sendBox').style.display = 'none';
-    cpText = `⚖️ សំណុំរឿងថ្មី · ការិយាល័យទទួលពាក្យបណ្តឹង MRO\nលេខសំណុំរឿង៖ ${cpCase}\nកាលបរិច្ឆេទ៖ ${khDate(now)}\n\nដើមបណ្តឹង៖ ${name}\nប្តឹងពីបញ្ហា៖ ${cat}\nកម្រិតភាពធ្ងន់ធ្ងរ៖ ${L.t}\n\nដំណើររឿង៖\n${story}\n\nអនុញ្ញាតឱ្យបង្ហោះជាសាធារណៈ (លាក់ឈ្មោះពិត)៖ ${pub ? 'បាទ/ចាស' : 'ទេ'}\n\nmrocambodia.site`;
+    $('#cpBtns').style.display = 'flex';
     r.scrollIntoView({ behavior: 'smooth', block: innerWidth <= 768 ? 'start' : 'center' });
     toast('⚖️ បានទទួលពាក្យបណ្តឹង ' + cpCase);
   });
@@ -1413,21 +1404,6 @@
     finally { page.remove(); }
   };
 
-  // Send to the page: copy the case text, then show the Telegram button
-  $('#sendCase').onclick = async () => {
-    if (!cpText) return;
-    let ok = false;
-    try { await navigator.clipboard.writeText(cpText); ok = true; } catch {}
-    if (!ok) try {
-      const ta = document.createElement('textarea'); ta.value = cpText; ta.setAttribute('readonly', '');
-      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta);
-      ta.select(); ta.setSelectionRange(0, cpText.length); ok = document.execCommand('copy'); ta.remove();
-    } catch {}
-    if (ok) toast('📋 បានចម្លងសំណុំរឿង ' + cpCase + ' រួចរាល់!');
-    else prompt('ចម្លងអត្ថបទនេះ (Copy this text):', cpText);
-    $('#sendBox').style.display = '';
-    $('#sendBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
 
   /* ---------- Search / verify member ---------- */
   // Show a found member with the same card design (no photo: photos are not stored)
