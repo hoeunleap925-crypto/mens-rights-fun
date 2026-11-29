@@ -230,15 +230,16 @@
 
   .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:12px;border:2px solid var(--gold);z-index:300;transition:transform .3s;max-width:calc(100% - 32px);text-align:center}
   .toast.show{transform:translateX(-50%) translateY(0)}
+  #dlScreen{position:fixed;inset:0;z-index:260;background:var(--navy);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:56px 16px 24px}
+  #dlScreen.show{display:block}
+  .dl-screen-box{max-width:560px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:22px}
+  #dlScreenImg{width:100%;height:auto;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  #dlScreenBtn{width:100%;max-width:360px;font-size:1.15rem;padding:16px;text-decoration:none;text-align:center;background:var(--gold);color:var(--navy);border-color:var(--gold)}
+  #dlScreenClose{position:absolute;top:12px;right:14px;width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-size:1.1rem;cursor:pointer}
   .card-save{margin:18px auto 0;max-width:420px;background:#fff;border:2px solid var(--gold);border-radius:16px;padding:14px;box-shadow:0 8px 22px rgba(15,44,89,.15)}
   .card-save-side{display:flex;flex-direction:column;gap:10px;text-align:center}
   .card-save-tip{margin:0;font-size:.92rem;line-height:1.6;color:var(--navy)}
   .card-save .btn{width:100%;padding:12px 10px;font-size:.98rem}
-  #jumpView{position:fixed;inset:0;z-index:250;background:rgba(10,20,40,.9);display:none;align-items:center;justify-content:center;padding:16px}
-  #jumpView.show{display:flex}
-  .jump-box{width:100%;max-width:420px;background:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:center}
-  .jump-howto{background:#FFF4CC;color:#5b4300;border:1px solid var(--gold);border-radius:12px;padding:12px;font-size:.98rem;line-height:1.7;margin:0}
-  .jump-box .btn{width:100%}
   .reveal{opacity:0;transform:translateY(24px);transition:opacity .6s, transform .6s}
   .reveal.in{opacity:1;transform:none}
 
@@ -735,13 +736,12 @@
   </div>
 </div>
 
-<!-- Facebook / Messenger / TikTok: help to open the page in Chrome / Safari (downloads are blocked in those apps) -->
-<div id="jumpView" role="dialog" aria-label="Open in browser">
-  <div class="jump-box">
-    <p class="jump-howto">📱 សូមចុចសញ្ញា (•••) ខាងក្រោម/លើស្តាំ រួចជ្រើសរើស Open in Safari / Open in Browser ដើម្បី Download កាតភ្លាមៗ</p>
-    <button type="button" class="btn btn-download" id="jumpOpen">🌐 បើកក្នុង Chrome</button>
-    <button type="button" class="btn btn-gold" id="jumpCopy">📋 Copy Link</button>
-    <button type="button" class="btn btn-outline" id="jumpClose">✕ បិទ</button>
+<!-- Download screen: only the card picture and the Download button -->
+<div id="dlScreen" role="dialog" aria-label="Download">
+  <button type="button" id="dlScreenClose" aria-label="បិទ (Close)">✕</button>
+  <div class="dl-screen-box">
+    <img id="dlScreenImg" alt="កាតសមាជិក">
+    <a id="dlScreenBtn" class="btn btn-download" href="#" download="MRO-Card.png">📥 Download</a>
   </div>
 </div>
 
@@ -906,7 +906,18 @@
       } catch (e) { console.warn('image not inlined', src, e); }
     }));
   };
-  const saveAsPng = async (el, file, btn, fixedScale, loadingText) => {
+  // Download screen: only the picture and a Download button (a real download link, so the tap saves it)
+  let dlScreenUrl = null;
+  const openDlScreen = (url, file) => {
+    if (dlScreenUrl && dlScreenUrl.startsWith('blob:')) URL.revokeObjectURL(dlScreenUrl);
+    dlScreenUrl = url;
+    $('#dlScreenImg').src = url;
+    $('#dlScreenBtn').href = url; $('#dlScreenBtn').download = file;
+    $('#dlScreen').classList.add('show'); $('#dlScreen').scrollTop = 0;
+  };
+  $('#dlScreenClose').onclick = () => $('#dlScreen').classList.remove('show');
+  $('#dlScreenBtn').addEventListener('click', () => setTimeout(() => toast('✅ បានទាញយក ' + $('#dlScreenBtn').download), 300));
+  const saveAsPng = async (el, file, btn, fixedScale, loadingText, preview) => {
     if (!el || !el.offsetWidth) { alert('Error: nothing to capture (រកមិនឃើញរូបភាព)'); return; }
     if (!window.html2canvas) { alert('Error: html2canvas did not load. សូមពិនិត្យអ៊ីនធឺណិត ហើយបើកទំព័រម្តងទៀត'); return; }
     const label = btn.innerHTML;
@@ -925,6 +936,7 @@
       let url, isBlob = false;
       const blob = await new Promise(r => { try { canvas.toBlob(r, 'image/png'); } catch { r(null); } });
       if (blob) { url = URL.createObjectURL(blob); isBlob = true; } else url = canvas.toDataURL('image/png');
+      if (preview) { openDlScreen(url, file); return; }   // card: show the Download screen
       const a = document.createElement('a'); a.download = file; a.href = url;
       document.body.appendChild(a); a.click(); a.remove();
       if (isBlob) setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -1060,9 +1072,7 @@
     fitCard($('#idcard'));
     const c = $('#idcard'); c.animate([{transform:'rotateY(90deg)'},{transform:'rotateY(0)'}], {duration:500, easing:'ease-out'});
     toast('🎉 សូមស្វាគមន៍សមាជិកថ្មី! ' + $('#cId').textContent);
-    showCardSave();
-    // normal browsers: download by itself (inside Facebook / Messenger / TikTok people tap the button to go to the browser)
-    if (!SOCIAL_APP) setTimeout(() => $('#dlCard').click(), 600);
+    showCardSave();   // the box under the card: tap Download → Download screen (or jump to the browser in social apps)
   };
   // Box under the card: QR that opens the download link + a Download (go to browser) button
   const showCardSave = () => {
@@ -1124,7 +1134,7 @@
     box.appendChild(copy); document.body.appendChild(box);
     copy.style.fontSize = (856 * CARD_FONT) + 'px';
     fitInfo(copy);
-    saveAsPng(copy, 'MRO-Card.png', btn, 2).finally(() => box.remove());
+    saveAsPng(copy, 'MRO-Card.png', btn, 2, null, true).finally(() => box.remove());
   };
 
   /* ---------- Search / verify member ---------- */
@@ -1214,24 +1224,10 @@
   };
   const jumpToBrowser = kind => {
     jumpLink = location.origin + location.pathname + '?' + jumpParams(kind);
-    $('#jumpOpen').textContent = IS_IOS ? '🌐 បើកក្នុង Safari' : '🌐 បើកក្នុង Chrome';
-    if (IS_IOS) $('#jumpView').classList.add('show');          // iPhone: show the help at once
-    else setTimeout(() => { if (document.visibilityState === 'visible') $('#jumpView').classList.add('show'); }, 1500);
+    // if the phone stays in the app, show a short tip at the bottom (no window)
+    setTimeout(() => { if (document.visibilityState === 'visible') toast('👉 ចុច ••• ខាងលើស្តាំ → Open in browser'); }, 1500);
     openExternal();
   };
-  $('#jumpOpen').onclick = openExternal;
-  $('#jumpCopy').onclick = async () => {
-    let ok = false;
-    try { await navigator.clipboard.writeText(jumpLink); ok = true; } catch {}
-    if (!ok) try {
-      const ta = document.createElement('textarea'); ta.value = jumpLink; ta.setAttribute('readonly', '');
-      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta);
-      ta.select(); ta.setSelectionRange(0, jumpLink.length); ok = document.execCommand('copy'); ta.remove();
-    } catch {}
-    if (ok) toast('📋 បានចម្លងតំណ — សូមបិទភ្ជាប់ក្នុង Chrome / Safari');
-    else prompt('ចម្លងតំណនេះ (Copy this link):', jumpLink);
-  };
-  $('#jumpClose').onclick = () => $('#jumpView').classList.remove('show');
 
   /* Arrived in Chrome / Safari with ?autodownload=card|slip: fill the form back in and download */
   const auto = new URLSearchParams(location.search);
@@ -1241,7 +1237,7 @@
     const go = () => {
       const target = $(btnSel).offsetParent ? $(btnSel) : $('#idcard');
       target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      toast('📥 កំពុងទាញយក…');
+      toast('⏳ កំពុងរៀបចំរូបភាព…');
       $(btnSel).click();
     };
     (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(go, 800));
