@@ -1525,11 +1525,13 @@
         <tr><th>កាលបរិច្ឆេទ</th><td data-f="date"></td></tr>
         <tr><th>ប្តឹងពីបញ្ហា</th><td data-f="cat"></td></tr>
         <tr><th>កម្រិតភាពធ្ងន់ធ្ងរ</th><td data-f="urg"></td></tr>
+        <tr><th>រៀបរាប់ដំណើររឿង</th><td data-f="story"></td></tr>
         <tr><th>ស្ថានភាព</th><td><span class="case-status"></span></td></tr></table>`;
       card.querySelector('.no').textContent = c.caseNo;
       card.querySelector('[data-f="date"]').textContent = c.date || '—';
       card.querySelector('[data-f="cat"]').textContent = c.category || '—';
       card.querySelector('[data-f="urg"]').textContent = c.urgency || '—';
+      card.querySelector('[data-f="story"]').textContent = c.story || '—';
       // status color by its words: in progress = orange, refused = red, anything else (solved…) = green
       const st = card.querySelector('.case-status');
       const text = done ? String(c.status).trim() : 'កំពុងចាត់ការ';

@@ -3,8 +3,8 @@
  *
  *  doPost → saves one complaint in the "Complaints" sheet and gives the next
  *           case number in order: CASE-0001, CASE-0002, ...  Returns { ok, caseNo }.
- *  doGet  → ?query=CASE-0001 → shows that case's number, date, problem, urgency and status.
- *           The plaintiff's name and story are NEVER shown.
+ *  doGet  → ?query=CASE-0001 → shows that case's number, date, problem, urgency, story and status.
+ *           The plaintiff's name is NEVER shown.
  *  Status: type it in the "Status" column of the sheet (e.g. បានដោះស្រាយ). Empty = កំពុងចាត់ការ.
  *
  * Paste ALL of this into Extensions → Apps Script of the complaints Google Sheet,
@@ -48,7 +48,7 @@ function doPost(e) {
   }
 }
 
-/* ---------------- find a case (no name, no story) ---------------- */
+/* ---------------- find a case (no name) ---------------- */
 function doGet(e) {
   const q = text_(e && e.parameter && e.parameter.query, 20);
   if (!q) return json_({ ok: true, message: 'MRO complaint office is running' });
@@ -64,6 +64,7 @@ function doGet(e) {
     caseNo: String(r[0]),
     category: unsafe_(r[3]),
     urgency: unsafe_(r[4]),
+    story: unsafe_(r[5]),
     date: unsafe_(r[7]),
     status: unsafe_(r[8])
   }));
