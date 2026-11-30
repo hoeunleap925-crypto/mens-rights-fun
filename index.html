@@ -1476,9 +1476,12 @@
       card.querySelector('[data-f="date"]').textContent = c.date || '—';
       card.querySelector('[data-f="cat"]').textContent = c.category || '—';
       card.querySelector('[data-f="urg"]').textContent = c.urgency || '—';
+      // status color by its words: in progress = orange, refused = red, anything else (solved…) = green
       const st = card.querySelector('.case-status');
-      st.textContent = done ? c.status : 'កំពុងចាត់ការ';
-      st.style.background = done ? '#2e7d32' : '#c77700';
+      const text = done ? String(c.status).trim() : 'កំពុងចាត់ការ';
+      st.textContent = text;
+      st.style.background = /កំពុង|pending|progress/i.test(text) ? '#c77700'
+                          : /បដិសេធ|reject|refus/i.test(text) ? '#B22222' : '#2e7d32';
       out.appendChild(card);
     } catch (err) {
       console.error(err);
