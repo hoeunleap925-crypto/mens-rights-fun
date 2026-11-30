@@ -3,7 +3,9 @@
  *
  *  doPost → saves one complaint in the "Complaints" sheet and gives the next
  *           case number in order: CASE-0001, CASE-0002, ...  Returns { ok, caseNo }.
- *  doGet  → only says the office is running (complaints are NOT shown to anyone).
+ *  doGet  → ?query=CASE-0001 → shows that case's number, date, problem, urgency and status.
+ *           The plaintiff's name and story are NEVER shown.
+ *  Status: type it in the "Status" column of the sheet (e.g. បានដោះស្រាយ). Empty = កំពុងចាត់ការ.
  *
  * Paste ALL of this into Extensions → Apps Script of the complaints Google Sheet,
  * Save, then Deploy → Manage deployments → Edit → Version: New version → Deploy
@@ -11,7 +13,7 @@
  */
 
 const CASE_SHEET = 'Complaints';
-const CASE_HEADERS = ['Case No', 'Received At', 'Plaintiff', 'Category', 'Urgency', 'Story', 'Public Post OK', 'Date'];
+const CASE_HEADERS = ['Case No', 'Received At', 'Plaintiff', 'Category', 'Urgency', 'Story', 'Public Post OK', 'Date', 'Status'];
 const CASE_PREFIX = 'CASE-';
 const CASE_DIGITS = 4;          // CASE-0001 ... CASE-9999 (it keeps working after 9999)
 
@@ -38,7 +40,7 @@ function doPost(e) {
   try {
     const sheet = getSheet_();
     const caseNo = CASE_PREFIX + String(nextNumber_(sheet)).padStart(CASE_DIGITS, '0');
-    sheet.appendRow([caseNo, new Date(), safe_(name), safe_(category), safe_(urgency), safe_(story), pub, safe_(issued)]);
+    sheet.appendRow([caseNo, new Date(), safe_(name), safe_(category), safe_(urgency), safe_(story), pub, safe_(issued), '']);
     SpreadsheetApp.flush();   // write now, before the lock is released
     return json_({ ok: true, caseNo: caseNo });
   } finally {
@@ -46,9 +48,26 @@ function doPost(e) {
   }
 }
 
-/* ---------------- check that it runs ---------------- */
-function doGet() {
-  return json_({ ok: true, message: 'MRO complaint office is running' });
+/* ---------------- find a case (no name, no story) ---------------- */
+function doGet(e) {
+  const q = text_(e && e.parameter && e.parameter.query, 20);
+  if (!q) return json_({ ok: true, message: 'MRO complaint office is running' });
+  const m = q.toUpperCase().replace(/\s+/g, '').match(/^(?:CASE-?)?(\d{1,6})$/);
+  if (!m) return json_({ ok: false, error: 'bad_case_number' });
+  const wanted = CASE_PREFIX + String(parseInt(m[1], 10)).padStart(CASE_DIGITS, '0');
+
+  const sheet = getSheet_();
+  const last = sheet.getLastRow();
+  if (last < 2) return json_({ ok: true, results: [] });
+  const rows = sheet.getRange(2, 1, last - 1, CASE_HEADERS.length).getValues();
+  const results = rows.filter(r => String(r[0]).toUpperCase() === wanted).slice(0, 1).map(r => ({
+    caseNo: String(r[0]),
+    category: unsafe_(r[3]),
+    urgency: unsafe_(r[4]),
+    date: unsafe_(r[7]),
+    status: unsafe_(r[8])
+  }));
+  return json_({ ok: true, results: results });
 }
 
 /* ---------------- helpers ---------------- */
@@ -60,6 +79,9 @@ function getSheet_() {
     sheet.appendRow(CASE_HEADERS);
     sheet.getRange(1, 1, 1, CASE_HEADERS.length).setFontWeight('bold');
     sheet.setFrozenRows(1);
+  } else if (!sheet.getRange(1, CASE_HEADERS.length).getValue()) {
+    // sheet made before the Status column: add its title once
+    sheet.getRange(1, CASE_HEADERS.length).setValue('Status').setFontWeight('bold');
   }
   return sheet;
 }
@@ -93,6 +115,7 @@ function text_(v, maxLen) {
 
 // Stop text like =HYPERLINK(...) from running as a formula in the sheet.
 function safe_(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }
+function unsafe_(v) { const t = String(v); return t.charAt(0) === "'" ? t.slice(1) : t; }
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))

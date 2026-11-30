@@ -254,18 +254,26 @@
   .reveal.in{opacity:1;transform:none}
 
   /* Tool pages: hidden on the home page, opened only from the menu */
-  #permission, #member, #search, #complaint{display:none}
+  #permission, #member, #search, #complaint, #cpsearch{display:none}
   body.view-permission main > section:not(#permission),
   body.view-member main > section:not(#member),
   body.view-search main > section:not(#search),
-  body.view-complaint main > section:not(#complaint){display:none}
-  body.view-permission #permission, body.view-member #member, body.view-search #search, body.view-complaint #complaint{display:block;min-height:calc(100vh - 120px)}
+  body.view-complaint main > section:not(#complaint),
+  body.view-cpsearch main > section:not(#cpsearch){display:none}
+  body.view-permission #permission, body.view-member #member, body.view-search #search, body.view-complaint #complaint, body.view-cpsearch #cpsearch{display:block;min-height:calc(100vh - 120px)}
   /* Search member page */
-  #search{background:linear-gradient(180deg,var(--cream),#f3ecdc)}
+  #search, #cpsearch{background:linear-gradient(180deg,var(--cream),#f3ecdc)}
   .search-panel{max-width:640px;margin:0 auto}
   .search-row{display:flex;gap:10px}
   .search-row input{flex:1;min-width:0}
   .search-results{display:grid;gap:28px;margin-top:30px;justify-items:center}
+  .case-card{margin-top:12px;border:2px solid #e3d9b5;border-radius:12px;overflow:hidden;background:#fffdf6}
+  .case-card table{width:100%;border-collapse:collapse;font-size:.95rem}
+  .case-card th,.case-card td{padding:9px 12px;border-bottom:1px solid #eee4c4;text-align:left;vertical-align:top;line-height:1.6}
+  .case-card tr:last-child th,.case-card tr:last-child td{border-bottom:none}
+  .case-card th{width:38%;background:#f7f0d8;color:var(--navy)}
+  .case-card .no{font-family:'Poppins',monospace;font-weight:700;color:var(--navy)}
+  .case-status{display:inline-block;padding:2px 12px;border-radius:999px;color:#fff;font-weight:700}
   .result-item{width:min(460px,100%)}
   .result-ok{text-align:center;margin-top:10px;font-weight:700;color:#2e7d32}
   .back-home{display:inline-flex;align-items:center;gap:6px;color:var(--navy);font-weight:600;margin-bottom:20px;padding:6px 14px;border:2px solid var(--navy);border-radius:999px;font-size:.9rem;transition:.2s}
@@ -341,7 +349,7 @@
     .hotline p{font-size:.9rem}
     footer{padding:30px 0 96px;font-size:.85rem}
     .foot-grid{flex-direction:column;align-items:flex-start}
-    body.view-permission #permission, body.view-member #member, body.view-search #search, body.view-complaint #complaint{padding-bottom:96px}
+    body.view-permission #permission, body.view-member #member, body.view-search #search, body.view-complaint #complaint, body.view-cpsearch #cpsearch{padding-bottom:96px}
     .search-row{flex-direction:column}
 
     /* Small panic button in the corner */
@@ -757,14 +765,23 @@
           <h3>⚖️ ទម្រង់ដាក់ពាក្យបណ្តឹងផ្លូវការ</h3>
           <label for="cpName">ដើមបណ្តឹង / រហស្សនាម (Plaintiff / Alias)</label>
           <input id="cpName" required maxlength="40" placeholder="ឧ. បុរសរងគ្រោះ #01">
-          <label for="cpCat">ប្តឹងពីបញ្ហា (Complaint Category)</label>
-          <select id="cpCat">
-            <option value="blame">ត្រូវប្រពន្ធ/សង្សារស្តីបន្ទោសដោយអយុត្តិធម៌</option>
-            <option value="money">ត្រូវដកហូតលុយប្រចាំថ្ងៃ / កាត់ប្រាក់ខែ</option>
-            <option value="friends">ត្រូវហាមឃាត់មិនឱ្យជួបជុំមិត្តភក្តិ / ផឹកស៊ី</option>
-            <option value="chores">ត្រូវបង្ខំឱ្យលាងចាន បោកខោអាវ ហួសកម្លាំង</option>
-            <option value="other">បញ្ហាផ្សេងៗទៀត...</option>
-          </select>
+          <div class="form-row purpose-row" style="align-items:end">
+            <div>
+              <label for="cpCat">ប្តឹងពីបញ្ហា (Complaint Category)</label>
+              <select id="cpCat">
+                <option value="blame">ត្រូវប្រពន្ធ/សង្សារស្តីបន្ទោសដោយអយុត្តិធម៌</option>
+                <option value="money">ត្រូវដកហូតលុយប្រចាំថ្ងៃ / កាត់ប្រាក់ខែ</option>
+                <option value="friends">ត្រូវហាមឃាត់មិនឱ្យជួបជុំមិត្តភក្តិ / ផឹកស៊ី</option>
+                <option value="chores">ត្រូវបង្ខំឱ្យលាងចាន បោកខោអាវ ហួសកម្លាំង</option>
+                <option value="other">បញ្ហាផ្សេងៗទៀត...</option>
+              </select>
+            </div>
+            <div>
+              <label for="cpCatCustom">ឬសរសេរខ្លួនឯង (Or write)</label>
+              <input id="cpCatCustom" maxlength="80" placeholder="ឧ. ត្រូវហាមលេងហ្គេមពេលយប់">
+            </div>
+          </div>
+          <p class="hint" style="margin-top:6px">* បើអ្នកសរសេរក្នុងប្រអប់ទីពីរ បង្កាន់ដៃនឹងប្រើពាក្យរបស់អ្នក។</p>
           <label for="cpLevel">កម្រិតភាពធ្ងន់ធ្ងរ (Urgency Level)</label>
           <select id="cpLevel">
             <option value="normal">ធម្មតា</option>
@@ -777,6 +794,9 @@
           <div class="row-btns">
             <button type="submit" class="btn btn-navy">⚖️ ដាក់ពាក្យបណ្តឹង</button>
           </div>
+          <div class="row-btns" style="margin-top:10px">
+            <a href="#cpsearch" class="btn btn-outline">ស្វែងរកពាក្យបណ្តឹង</a>
+          </div>
           <p class="hint">* ពាក្យបណ្តឹងត្រូវបានកត់ត្រាទុកនៅការិយាល័យអង្គការ ដើម្បីចេញលេខសំណុំរឿងតាមលំដាប់។ សម្រាប់កម្សាន្តតែប៉ុណ្ណោះ។</p>
         </form>
 
@@ -787,6 +807,27 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- SEARCH A COMPLAINT -->
+  <section id="cpsearch">
+    <div class="container">
+      <a href="#complaint" class="back-home">← ត្រឡប់ទៅការិយាល័យបណ្តឹង</a>
+      <div class="section-title reveal">
+        <h2 class="moul">ស្វែងរកពាក្យបណ្តឹង</h2>
+        <p>Search a Complaint by Case Number</p>
+        <div class="bar"></div>
+      </div>
+      <form class="panel search-panel" id="cpSearchForm" autocomplete="off">
+          <label for="cpQuery">លេខសំណុំរឿង (Case Number)</label>
+        <div class="search-row">
+          <input id="cpQuery" maxlength="12" placeholder="ឧ. CASE-0001" required>
+          <button type="submit" class="btn btn-navy" id="cpSearchBtn">🔍 ស្វែងរក</button>
+        </div>
+        <p class="hint" id="cpSearchMsg"></p>
+        <div id="cpSearchResult"></div>
+      </form>
     </div>
   </section>
 
@@ -898,12 +939,12 @@
   const COMPLAINT_API = 'https://script.google.com/macros/s/AKfycbySV3rhLaraGIhYidi37uK0-kVAkWaGT_tnnYMsSX8ZbnjXlJk9qnBcmR1vX3tqhzea/exec';
 
   /* Simple router: tool sections open as their own page */
-  const TOOLS = ['permission', 'member', 'search', 'complaint'];
+  const TOOLS = ['permission', 'member', 'search', 'complaint', 'cpsearch'];
   const route = (id = location.hash.slice(1) || 'home') => {
     const isTool = TOOLS.includes(id);
-    document.body.classList.remove('view-permission', 'view-member', 'view-search', 'view-complaint');
+    document.body.classList.remove('view-permission', 'view-member', 'view-search', 'view-complaint', 'view-cpsearch');
     if (isTool) document.body.classList.add('view-' + id);
-    document.querySelectorAll('#menu a').forEach(a => a.classList.toggle('active', isTool && a.getAttribute('href') === '#' + id));
+    document.querySelectorAll('#menu a').forEach(a => a.classList.toggle('active', isTool && a.getAttribute('href') === '#' + (id === 'cpsearch' ? 'complaint' : id)));
     if (isTool) { document.querySelectorAll('#' + id + ' .reveal').forEach(el => el.classList.add('in')); window.scrollTo(0, 0); return; }
     const target = document.getElementById(id);
     if (target) requestAnimationFrame(() => target.scrollIntoView());
@@ -1341,7 +1382,8 @@
   $('#cpForm').addEventListener('submit', async e => {
     e.preventDefault();
     const name = $('#cpName').value.trim(), story = $('#cpStory').value.trim();
-    const cat = CP_CATS[$('#cpCat').value] || CP_CATS.other;
+    // the problem: the person's own words if written, otherwise the chosen one
+    const cat = $('#cpCatCustom').value.trim() || CP_CATS[$('#cpCat').value] || CP_CATS.other;
     const L = CP_LEVELS[$('#cpLevel').value] || CP_LEVELS.normal;
     const pub = $('#cpPublic').checked;
     if (cpBusy) return;
@@ -1404,6 +1446,47 @@
     finally { page.remove(); }
   };
 
+
+  /* ---------- Find a complaint (case number → status; never the name or the story) ---------- */
+  $('#cpSearchForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = $('#cpSearchMsg'), out = $('#cpSearchResult'), btn = $('#cpSearchBtn');
+    out.replaceChildren();
+    if (!COMPLAINT_API) { msg.textContent = '⚠️ មុខងារស្វែងរកមិនទាន់បើកនៅឡើយទេ (Coming soon)'; return; }
+    const m = $('#cpQuery').value.toUpperCase().replace(/\s+/g, '').match(/^(?:CASE-?)?(\d{1,6})$/);
+    if (!m) { msg.textContent = '✍️ សូមវាយលេខសំណុំរឿង ឧ. CASE-0001'; return; }
+    const caseNo = 'CASE-' + String(parseInt(m[1], 10)).padStart(4, '0');
+    btn.disabled = true; msg.textContent = '⏳ កំពុងស្វែងរក ' + caseNo + '...';
+    try {
+      const res = await fetch(COMPLAINT_API + '?query=' + encodeURIComponent(caseNo));
+      const data = await res.json();
+      if (!data.ok) { msg.textContent = '⚠️ មានបញ្ហា សូមព្យាយាមម្តងទៀត'; return; }
+      const c = (data.results || [])[0];
+      if (!c) { msg.textContent = '❌ រកមិនឃើញសំណុំរឿង ' + caseNo + ' ទេ'; return; }
+      msg.textContent = '✅ រកឃើញសំណុំរឿង';
+      const done = !!String(c.status || '').trim();
+      const card = document.createElement('div'); card.className = 'case-card';
+      card.innerHTML = `<table>
+        <tr><th>លេខសំណុំរឿង</th><td class="no"></td></tr>
+        <tr><th>កាលបរិច្ឆេទ</th><td data-f="date"></td></tr>
+        <tr><th>ប្តឹងពីបញ្ហា</th><td data-f="cat"></td></tr>
+        <tr><th>កម្រិតភាពធ្ងន់ធ្ងរ</th><td data-f="urg"></td></tr>
+        <tr><th>ស្ថានភាព</th><td><span class="case-status"></span></td></tr></table>`;
+      card.querySelector('.no').textContent = c.caseNo;
+      card.querySelector('[data-f="date"]').textContent = c.date || '—';
+      card.querySelector('[data-f="cat"]').textContent = c.category || '—';
+      card.querySelector('[data-f="urg"]').textContent = c.urgency || '—';
+      const st = card.querySelector('.case-status');
+      st.textContent = done ? c.status : 'កំពុងចាត់ការ';
+      st.style.background = done ? '#2e7d32' : '#c77700';
+      out.appendChild(card);
+    } catch (err) {
+      console.error(err);
+      msg.textContent = '⚠️ មិនអាចភ្ជាប់ទៅមូលដ្ឋានទិន្នន័យបានទេ សូមព្យាយាមម្តងទៀត';
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   /* ---------- Search / verify member ---------- */
   // Show a found member with the same card design (no photo: photos are not stored)
@@ -1480,7 +1563,7 @@
       p.set('w', $('#mWho').value); p.set('l', $('#mLevel').value);
       p.set('id', $('#cId').textContent.trim()); p.set('d', $('#cDate').textContent.trim());
     } else if (kind === 'complaint') {
-      p.set('n', $('#cpName').value.trim()); p.set('cat', $('#cpCat').value); p.set('lv', $('#cpLevel').value);
+      p.set('n', $('#cpName').value.trim()); p.set('cat', $('#cpCat').value); p.set('cc', $('#cpCatCustom').value.trim()); p.set('lv', $('#cpLevel').value);
       p.set('st', $('#cpStory').value.trim().slice(0, 300)); p.set('pb', $('#cpPublic').checked ? '1' : '0'); p.set('cs', cpCase);
     } else {
       p.set('n', $('#sName').value.trim()); p.set('wf', $('#sWife').value.trim());
@@ -1564,6 +1647,7 @@
     route('complaint');
     $('#cpName').value = (auto.get('n') || '').slice(0, 40);
     setSelect('#cpCat', auto.get('cat')); setSelect('#cpLevel', auto.get('lv'));
+    $('#cpCatCustom').value = (auto.get('cc') || '').slice(0, 80);
     $('#cpStory').value = (auto.get('st') || '').slice(0, 300);
     $('#cpPublic').checked = auto.get('pb') === '1';
     if (/^CASE-\d{4}$/.test(auto.get('cs') || '')) cpNextCase = auto.get('cs');   // keep the same case number
