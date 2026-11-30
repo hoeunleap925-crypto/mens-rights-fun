@@ -1168,14 +1168,14 @@
   // key is '1'..'3' for wife, 'g1'..'g3' for girlfriend
   const levelKey = () => ($('#mWho').value === 'g' ? 'g' : '') + $('#mLevel').value;
   const LEVELS = {
-    0:{ t:'អត់ខ្លាច / វីរបុរស', w:'0%', face:'😎', bg:'#1565c0' },
+    0:{ t:'អត់ខ្លាច', w:'0%', face:'😎', bg:'#1565c0' },
     1:{ t:'កម្រិតស្រាល', w:'33%', face:'🙂', bg:'#2e7d32' },
     2:{ t:'កម្រិតមធ្យម', w:'66%', face:'😰', bg:'#c77700' },
-    3:{ t:'កម្រិតធ្ងន់ធ្ងរ / ប្រធានសមាគម', w:'100%', face:'😱', bg:'#B22222' },
-    g0:{ t:'អត់ខ្លាច / វីរបុរស', w:'0%', face:'😎', bg:'#1565c0', gf:true },
+    3:{ t:'កម្រិតធ្ងន់ធ្ងរ', w:'100%', face:'😱', bg:'#B22222' },
+    g0:{ t:'អត់ខ្លាច', w:'0%', face:'😎', bg:'#1565c0', gf:true },
     g1:{ t:'កម្រិតស្រាល', w:'33%', face:'😊', bg:'#2e7d32', gf:true },
     g2:{ t:'កម្រិតមធ្យម', w:'66%', face:'🥺', bg:'#c77700', gf:true },
-    g3:{ t:'កម្រិតធ្ងន់ធ្ងរ / ទាសករស្នេហ៍', w:'100%', face:'😵', bg:'#B22222', gf:true }
+    g3:{ t:'កម្រិតធ្ងន់ធ្ងរ', w:'100%', face:'😵', bg:'#B22222', gf:true }
   };
   const genId = () => `MRO-${String(Math.floor(Math.random()*10000)).padStart(4,'0')}`;
   $('#cDate').textContent = khDate(now);
@@ -1282,8 +1282,35 @@
   };
   $('#saveBtn').onclick = () => $('#dlCard').click();   // in Facebook / Messenger / TikTok this jumps to the browser
 
+  // Live preview: what people type shows on the card at once (the member number comes only after "បង្កើតកាត")
+  const previewCard = () => {
+    const L = LEVELS[levelKey()] || LEVELS[1];
+    const name = $('#mName').value.trim(), age = $('#mAge').value;
+    $('#cLevelLabel').textContent = L.gf ? 'កម្រិតខ្លាចសង្សារ / Fear Level' : 'កម្រិតខ្លាចប្រពន្ធ / Fear Level';
+    $('#cName').textContent = name || 'ឈ្មោះរបស់អ្នក';
+    $('#cSex').textContent = $('#mSex').value;
+    $('#cAge').textContent = age ? kh(age) + ' ឆ្នាំ' : '—';
+    $('#cLevel').textContent = L.t; $('#cLevel').style.background = L.bg;
+    $('#cMeter').style.width = L.w;
+    fitCard($('#idcard'));
+  };
+  // After a card was made, changing the form means a new card: hide its Download box until "បង្កើតកាត" again
+  let editedAfterCard = false;
+  const formChanged = () => {
+    previewCard();
+    if ($('#cardSave').style.display !== 'none') {
+      $('#cardSave').style.display = 'none';
+      if (MEMBER_API) cardReady = false;
+      if (!editedAfterCard) toast('✍️ ព័ត៌មានបានប្តូរ — សូមចុច "បង្កើតកាត" ម្តងទៀត');
+      editedAfterCard = true;
+    }
+  };
+  ['#mName', '#mAge'].forEach(s => $(s).addEventListener('input', formChanged));
+  ['#mSex', '#mWho', '#mLevel'].forEach(s => $(s).addEventListener('change', formChanged));
+
   $('#cardForm').addEventListener('submit', async e => {
     e.preventDefault();
+    editedAfterCard = false;
     // a photo is required before the card can be made
     if (!photoURL) {
       toast('📷 សូមជ្រើសរើសរូបថតរបស់អ្នកជាមុនសិន ទើបបង្កើតកាតបាន');
