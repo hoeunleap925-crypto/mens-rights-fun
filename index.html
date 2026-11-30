@@ -661,6 +661,7 @@
               <select id="mWho">
                 <option value="w">ប្រពន្ធ</option>
                 <option value="g">សង្សារ</option>
+                <option value="s">អត់មានគូ</option>
               </select>
             </div>
             <div>
@@ -1166,8 +1167,10 @@
 
   /* ---------- Member card ---------- */
   // key is '1'..'3' for wife, 'g1'..'g3' for girlfriend
-  const levelKey = () => ($('#mWho').value === 'g' ? 'g' : '') + $('#mLevel').value;
+  // 's' = single (អត់មានគូ): only one level, "សេរីភាព"
+  const levelKey = () => $('#mWho').value === 's' ? 's' : ($('#mWho').value === 'g' ? 'g' : '') + $('#mLevel').value;
   const LEVELS = {
+    s:{ t:'សេរីភាព', w:'0%', face:'😎', bg:'#00897b', single:true },
     0:{ t:'អត់ខ្លាច', w:'0%', face:'😎', bg:'#1565c0' },
     1:{ t:'កម្រិតស្រាល', w:'33%', face:'🙂', bg:'#2e7d32' },
     2:{ t:'កម្រិតមធ្យម', w:'66%', face:'😰', bg:'#c77700' },
@@ -1177,6 +1180,17 @@
     g2:{ t:'កម្រិតមធ្យម', w:'66%', face:'🥺', bg:'#c77700', gf:true },
     g3:{ t:'កម្រិតធ្ងន់ធ្ងរ', w:'100%', face:'😵', bg:'#B22222', gf:true }
   };
+  const levelLabel = L => L.single ? 'ស្ថានភាពអត់គូ / Status' : L.gf ? 'កម្រិតខ្លាចសង្សារ / Fear Level' : 'កម្រិតខ្លាចប្រពន្ធ / Fear Level';
+  // Single: the Level list shows only "សេរីភាព"; otherwise the 4 normal levels come back
+  const LEVEL_OPTIONS = $('#mLevel').innerHTML;
+  const syncLevelList = () => {
+    const single = $('#mWho').value === 's', sel = $('#mLevel');
+    if (single && !sel.disabled) { sel.dataset.keep = sel.value; sel.innerHTML = '<option value="free">សេរីភាព</option>'; sel.disabled = true; }
+    else if (!single && sel.disabled) { sel.innerHTML = LEVEL_OPTIONS; sel.disabled = false; sel.value = sel.dataset.keep || '1'; }
+  };
+  $('#mWho').addEventListener('change', syncLevelList);
+  // The member database only knows Wife / Girlfriend: a single member is saved with the level text "សេរីភាព"
+  const isSingle = m => String(m.levelText || '').trim() === 'សេរីភាព';
   const genId = () => `MRO-${String(Math.floor(Math.random()*10000)).padStart(4,'0')}`;
   $('#cDate').textContent = khDate(now);
 
@@ -1286,7 +1300,7 @@
   const previewCard = () => {
     const L = LEVELS[levelKey()] || LEVELS[1];
     const name = $('#mName').value.trim(), age = $('#mAge').value;
-    $('#cLevelLabel').textContent = L.gf ? 'កម្រិតខ្លាចសង្សារ / Fear Level' : 'កម្រិតខ្លាចប្រពន្ធ / Fear Level';
+    $('#cLevelLabel').textContent = levelLabel(L);
     $('#cName').textContent = name || 'ឈ្មោះរបស់អ្នក';
     $('#cSex').textContent = $('#mSex').value;
     $('#cAge').textContent = age ? kh(age) + ' ឆ្នាំ' : '—';
@@ -1320,7 +1334,7 @@
       return;
     }
     const L = LEVELS[levelKey()];
-    $('#cLevelLabel').textContent = L.gf ? 'កម្រិតខ្លាចសង្សារ / Fear Level' : 'កម្រិតខ្លាចប្រពន្ធ / Fear Level';
+    $('#cLevelLabel').textContent = levelLabel(L);
     $('#cName').textContent = $('#mName').value.trim();
     $('#cSex').textContent = $('#mSex').value;
     $('#cAge').textContent = kh($('#mAge').value) + ' ឆ្នាំ';
@@ -1538,8 +1552,8 @@
     card.removeAttribute('id');
     card.querySelectorAll('[id]').forEach(n => { n.dataset.k = n.id; n.removeAttribute('id'); });
     const q = k => card.querySelector('[data-k="' + k + '"]');
-    const L = LEVELS[m.levelKey] || LEVELS[1];
-    q('cLevelLabel').textContent = L.gf ? 'កម្រិតខ្លាចសង្សារ / Fear Level' : 'កម្រិតខ្លាចប្រពន្ធ / Fear Level';
+    const L = (isSingle(m) ? LEVELS.s : LEVELS[m.levelKey]) || LEVELS[1];
+    q('cLevelLabel').textContent = levelLabel(L);
     q('cName').textContent = m.name;
     q('cSex').textContent = m.sex || '—';
     q('cAge').textContent = m.age ? kh(m.age) + ' ឆ្នាំ' : '—';
@@ -1640,10 +1654,10 @@
   // Fill the card from saved data and download it (the SAME member ID, no new registration)
   const showSavedCard = c => {
     $('#mName').value = (c.name || '').slice(0, 60);
-    setSelect('#mSex', c.sex); setSelect('#mWho', c.who); setSelect('#mLevel', c.level);
+    setSelect('#mSex', c.sex); setSelect('#mWho', c.who); syncLevelList(); setSelect('#mLevel', c.level);
     const age = parseInt(c.age, 10); if (age > 0 && age < 130) $('#mAge').value = age;
     const L = LEVELS[levelKey()] || LEVELS[1];
-    $('#cLevelLabel').textContent = L.gf ? 'កម្រិតខ្លាចសង្សារ / Fear Level' : 'កម្រិតខ្លាចប្រពន្ធ / Fear Level';
+    $('#cLevelLabel').textContent = levelLabel(L);
     $('#cName').textContent = $('#mName').value.trim();
     $('#cSex').textContent = $('#mSex').value;
     $('#cAge').textContent = kh($('#mAge').value) + ' ឆ្នាំ';
@@ -1670,7 +1684,7 @@
       fetch(MEMBER_API + '?query=' + encodeURIComponent(id)).then(r => r.json()).then(data => {
         const m = data.ok && (data.results || []).find(x => x.memberId === id);
         if (!m) { toast('❌ រកមិនឃើញកាត ' + id); return; }
-        showSavedCard({ id, name: m.name, sex: m.sex, age: m.age, who: m.who,
+        showSavedCard({ id, name: m.name, sex: m.sex, age: m.age, who: isSingle(m) ? 's' : m.who,
                         level: String(m.levelKey || '1').replace('g', ''), date: m.issued });
       }).catch(err => { console.error(err); toast('⚠️ មិនអាចភ្ជាប់ទៅមូលដ្ឋានទិន្នន័យបានទេ'); });
     }
