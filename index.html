@@ -175,6 +175,9 @@
   .id-photo .photo-img{display:block;width:100%;height:100%;object-fit:cover;border-radius:.2em}
   .photo-pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .photo-pick .btn{margin:0;font-weight:600}
+  /* no photo yet: the "Choose Photo" button shakes and turns red for a moment */
+  .need-photo{animation:needPhoto .6s ease 2;border-color:var(--red)!important;color:var(--red)!important}
+  @keyframes needPhoto{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
   .photo-thumb{width:48px;height:48px;border-radius:10px;border:3px solid var(--gold);box-shadow:0 0 0 2px var(--navy);background:#eef2f8 center/cover no-repeat;flex:0 0 48px}
   .photo-thumb[hidden], .photo-pick [hidden]{display:none}
   .id-photo{width:24%;aspect-ratio:2/3;align-self:flex-start; /* 4x6 photo (2:3) */ border-radius:.6em;background:linear-gradient(180deg,#e9eef7,#c5d1e6);border:.19em solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:2.4em;flex:0 0 auto}
@@ -670,7 +673,7 @@
               </select>
             </div>
           </div>
-          <label for="mPhoto">រូបថតរបស់អ្នក (Your Photo)</label>
+          <label for="mPhoto">រូបថតរបស់អ្នក (Your Photo) <span style="color:var(--red)">*</span></label>
           <div class="photo-pick">
             <div class="photo-thumb" id="mPhotoThumb" hidden></div>
             <label class="btn btn-outline" for="mPhoto">📷 ជ្រើសរើសរូបថត (Choose Photo)</label>
@@ -1281,6 +1284,14 @@
 
   $('#cardForm').addEventListener('submit', async e => {
     e.preventDefault();
+    // a photo is required before the card can be made
+    if (!photoURL) {
+      toast('📷 សូមជ្រើសរើសរូបថតរបស់អ្នកជាមុនសិន ទើបបង្កើតកាតបាន');
+      const pick = $('label[for="mPhoto"].btn');
+      pick.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      pick.classList.remove('need-photo'); void pick.offsetWidth; pick.classList.add('need-photo');
+      return;
+    }
     const L = LEVELS[levelKey()];
     $('#cLevelLabel').textContent = L.gf ? 'កម្រិតខ្លាចសង្សារ / Fear Level' : 'កម្រិតខ្លាចប្រពន្ធ / Fear Level';
     $('#cName').textContent = $('#mName').value.trim();
