@@ -1192,7 +1192,7 @@
   };
   $('#mWho').addEventListener('change', syncLevelList);
   // The member database only knows Wife / Girlfriend: a single member is saved with the level text "សេរីភាព"
-  const isSingle = m => String(m.levelText || '').trim() === 'សេរីភាព';
+  const isSingle = m => m.who === 's' || String(m.levelKey) === 's' || String(m.levelText || '').trim() === 'សេរីភាព';
   const genId = () => `MRO-${String(Math.floor(Math.random()*10000)).padStart(4,'0')}`;
   $('#cDate').textContent = khDate(now);
 

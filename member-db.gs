@@ -32,8 +32,8 @@ function doPost(e) {
   const name = text_(data.name, 40);
   const sex = text_(data.sex, 10);
   const age = parseInt(data.age, 10);
-  const who = data.who === 'g' ? 'g' : 'w';
-  const levelKey = /^g?[0-3]$/.test(String(data.levelKey)) ? String(data.levelKey) : '1';
+  const who = data.who === 'g' ? 'g' : (data.who === 's' ? 's' : 'w');   // s = single (អត់មានគូ)
+  const levelKey = /^(g?[0-3]|s)$/.test(String(data.levelKey)) ? String(data.levelKey) : '1';
   const levelText = text_(data.levelText, 60);
   const issued = text_(data.issued, 40);
   if (!name) return json_({ ok: false, error: 'name_required' });
@@ -46,7 +46,7 @@ function doPost(e) {
     const sheet = getSheet_();
     const memberId = ID_PREFIX + String(nextNumber_(sheet)).padStart(ID_DIGITS, '0');
     sheet.appendRow([memberId, new Date(), safe_(name), safe_(sex), age,
-                     who === 'g' ? 'Girlfriend' : 'Wife', levelKey, safe_(levelText), safe_(issued)]);
+                     who === 'g' ? 'Girlfriend' : (who === 's' ? 'Single' : 'Wife'), levelKey, safe_(levelText), safe_(issued)]);
     SpreadsheetApp.flush();   // write now, before the lock is released
     return json_({ ok: true, memberId: memberId,
                    member: { memberId, name, sex, age, who, levelKey, levelText, issued } });
@@ -81,7 +81,7 @@ function doGet(e) {
     name: unsafe_(r[2]),
     sex: unsafe_(r[3]),
     age: r[4],
-    who: r[5] === 'Girlfriend' ? 'g' : 'w',
+    who: r[5] === 'Girlfriend' ? 'g' : (r[5] === 'Single' ? 's' : 'w'),
     levelKey: String(r[6]),
     levelText: unsafe_(r[7]),
     issued: unsafe_(r[8])
