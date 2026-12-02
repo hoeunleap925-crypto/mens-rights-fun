@@ -262,15 +262,16 @@
   .reveal.in{opacity:1;transform:none}
 
   /* Tool pages: hidden on the home page, opened only from the menu */
-  #permission, #member, #search, #complaint, #cpsearch{display:none}
+  #permission, #member, #search, #complaint, #cpsearch, #slsearch{display:none}
   body.view-permission main > section:not(#permission),
   body.view-member main > section:not(#member),
   body.view-search main > section:not(#search),
   body.view-complaint main > section:not(#complaint),
-  body.view-cpsearch main > section:not(#cpsearch){display:none}
-  body.view-permission #permission, body.view-member #member, body.view-search #search, body.view-complaint #complaint, body.view-cpsearch #cpsearch{display:block;min-height:calc(100vh - 120px)}
+  body.view-cpsearch main > section:not(#cpsearch),
+  body.view-slsearch main > section:not(#slsearch){display:none}
+  body.view-permission #permission, body.view-member #member, body.view-search #search, body.view-complaint #complaint, body.view-cpsearch #cpsearch, body.view-slsearch #slsearch{display:block;min-height:calc(100vh - 120px)}
   /* Search member page */
-  #search, #cpsearch{background:linear-gradient(180deg,var(--cream),#f3ecdc)}
+  #search, #cpsearch, #slsearch{background:linear-gradient(180deg,var(--cream),#f3ecdc)}
   .search-panel{max-width:640px;margin:0 auto}
   .search-row{display:flex;gap:10px}
   .search-row input{flex:1;min-width:0}
@@ -357,7 +358,7 @@
     .hotline p{font-size:.9rem}
     footer{padding:30px 0 96px;font-size:.85rem}
     .foot-grid{flex-direction:column;align-items:flex-start}
-    body.view-permission #permission, body.view-member #member, body.view-search #search, body.view-complaint #complaint, body.view-cpsearch #cpsearch{padding-bottom:96px}
+    body.view-permission #permission, body.view-member #member, body.view-search #search, body.view-complaint #complaint, body.view-cpsearch #cpsearch, body.view-slsearch #slsearch{padding-bottom:96px}
     .search-row{flex-direction:column}
 
     /* Small panic button in the corner */
@@ -621,6 +622,9 @@
           <div class="row-btns">
             <button type="submit" class="btn btn-navy">🏛️ ចេញលិខិតផ្លូវការ</button>
           </div>
+          <div class="row-btns" style="margin-top:10px">
+            <a href="#slsearch" class="btn btn-outline">ស្វែងរកលិខិតស្នើសុំ</a>
+          </div>
           <p class="hint">* លិខិតនេះគ្មានតម្លៃផ្លូវច្បាប់ ហើយភរិយាមានសិទ្ធិបដិសេធគ្រប់ពេល។</p>
         </form>
 
@@ -822,6 +826,27 @@
     </div>
   </section>
 
+  <!-- SEARCH A PERMISSION LETTER -->
+  <section id="slsearch">
+    <div class="container">
+      <a href="#permission" class="back-home">← ត្រឡប់ទៅម៉ាស៊ីនបង្កើតលិខិត</a>
+      <div class="section-title reveal">
+        <h2 class="moul">ស្វែងរកលិខិតស្នើសុំ</h2>
+        <p>Search a Permission Letter by Number</p>
+        <div class="bar"></div>
+      </div>
+      <form class="panel search-panel" id="slSearchForm" autocomplete="off">
+          <label for="slQuery">លេខលិខិត (Letter Number)</label>
+        <div class="search-row">
+          <input id="slQuery" maxlength="12" placeholder="ឧ. PRL-0001" required>
+          <button type="submit" class="btn btn-navy" id="slSearchBtn">🔍 ស្វែងរក</button>
+        </div>
+        <p class="hint" id="slSearchMsg"></p>
+        <div id="slSearchResult"></div>
+      </form>
+    </div>
+  </section>
+
   <!-- SEARCH A COMPLAINT -->
   <section id="cpsearch">
     <div class="container">
@@ -954,12 +979,12 @@
   const LETTER_API = 'https://script.google.com/macros/s/AKfycbx9874YYYmjww-6H6247epqfLjFMY9-ojNtmyIjz31AE0ZjAsehFc4hgvGLb_b0E2C3/exec';
 
   /* Simple router: tool sections open as their own page */
-  const TOOLS = ['permission', 'member', 'search', 'complaint', 'cpsearch'];
+  const TOOLS = ['permission', 'member', 'search', 'complaint', 'cpsearch', 'slsearch'];
   const route = (id = location.hash.slice(1) || 'home') => {
     const isTool = TOOLS.includes(id);
-    document.body.classList.remove('view-permission', 'view-member', 'view-search', 'view-complaint', 'view-cpsearch');
+    document.body.classList.remove('view-permission', 'view-member', 'view-search', 'view-complaint', 'view-cpsearch', 'view-slsearch');
     if (isTool) document.body.classList.add('view-' + id);
-    document.querySelectorAll('#menu a').forEach(a => a.classList.toggle('active', isTool && a.getAttribute('href') === '#' + (id === 'cpsearch' ? 'complaint' : id)));
+    document.querySelectorAll('#menu a').forEach(a => a.classList.toggle('active', isTool && a.getAttribute('href') === '#' + (id === 'cpsearch' ? 'complaint' : id === 'slsearch' ? 'permission' : id)));
     if (isTool) { document.querySelectorAll('#' + id + ' .reveal').forEach(el => el.classList.add('in')); window.scrollTo(0, 0); return; }
     const target = document.getElementById(id);
     if (target) requestAnimationFrame(() => target.scrollIntoView());
@@ -1585,6 +1610,43 @@
     finally { page.remove(); }
   };
 
+
+  /* ---------- Find a permission letter (letter number → date, purpose, time; never the names) ---------- */
+  $('#slSearchForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = $('#slSearchMsg'), out = $('#slSearchResult'), btn = $('#slSearchBtn');
+    out.replaceChildren();
+    if (!LETTER_API) { msg.textContent = '⚠️ មុខងារស្វែងរកមិនទាន់បើកនៅឡើយទេ (Coming soon)'; return; }
+    const m = $('#slQuery').value.toUpperCase().replace(/\s+/g, '').match(/^(?:PRL-?)?(\d{1,6})$/);
+    if (!m) { msg.textContent = '✍️ សូមវាយលេខលិខិត ឧ. PRL-0001'; return; }
+    const letterNo = 'PRL-' + String(parseInt(m[1], 10)).padStart(4, '0');
+    btn.disabled = true; msg.textContent = '⏳ កំពុងស្វែងរក ' + letterNo + '...';
+    try {
+      const res = await fetch(LETTER_API + '?query=' + encodeURIComponent(letterNo));
+      const data = await res.json();
+      if (!data.ok || !Array.isArray(data.results)) { msg.textContent = '⚠️ មានបញ្ហា សូមព្យាយាមម្តងទៀត'; return; }
+      const l = data.results[0];
+      if (!l) { msg.textContent = '❌ រកមិនឃើញលិខិត ' + letterNo + ' ទេ'; return; }
+      msg.textContent = '✅ រកឃើញលិខិត';
+      const card = document.createElement('div'); card.className = 'case-card';
+      card.innerHTML = `<table>
+        <tr><th>លេខលិខិត</th><td class="no"></td></tr>
+        <tr><th>កាលបរិច្ឆេទ</th><td data-f="date"></td></tr>
+        <tr><th>កម្មវត្ថុ</th><td data-f="purpose"></td></tr>
+        <tr><th>ត្រឡប់មកវិញមុន</th><td data-f="time"></td></tr>
+        <tr><th>ស្ថានភាព</th><td><span class="case-status" style="background:#2e7d32">លិខិតពិត ចេញដោយអង្គការ</span></td></tr></table>`;
+      card.querySelector('.no').textContent = l.letterNo;
+      card.querySelector('[data-f="date"]').textContent = l.date || '—';
+      card.querySelector('[data-f="purpose"]').textContent = l.purpose || '—';
+      card.querySelector('[data-f="time"]').textContent = l.time || '—';
+      out.appendChild(card);
+    } catch (err) {
+      console.error(err);
+      msg.textContent = '⚠️ មិនអាចភ្ជាប់ទៅមូលដ្ឋានទិន្នន័យបានទេ សូមព្យាយាមម្តងទៀត';
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   /* ---------- Find a complaint (case number → status; never the name or the story) ---------- */
   $('#cpSearchForm').addEventListener('submit', async e => {

@@ -3,7 +3,8 @@
  *
  *  doPost → saves one letter in the "Letters" sheet and gives the next
  *           letter number in order: PRL-0001, PRL-0002, ...  Returns { ok, letterNo }.
- *  doGet  → only says the web app is running (used to check the setup).
+ *  doGet  → ?query=PRL-0001 → shows that letter's number, date, purpose and return time.
+ *           The names are NEVER shown.
  *
  * Paste ALL of this into Extensions → Apps Script of the letters Google Sheet,
  * Save, then Deploy → New deployment → Web app
@@ -47,9 +48,25 @@ function doPost(e) {
   }
 }
 
-/* ---------------- check that it runs ---------------- */
-function doGet() {
-  return json_({ ok: true, message: 'MRO letter numbers are running' });
+/* ---------------- find a letter (no names) ---------------- */
+function doGet(e) {
+  const q = text_(e && e.parameter && e.parameter.query, 20);
+  if (!q) return json_({ ok: true, message: 'MRO letter numbers are running', search: true });
+  const m = q.toUpperCase().replace(/\s+/g, '').match(/^(?:PRL-?)?(\d{1,6})$/);
+  if (!m) return json_({ ok: false, error: 'bad_letter_number' });
+  const wanted = LETTER_PREFIX + String(parseInt(m[1], 10)).padStart(LETTER_DIGITS, '0');
+
+  const sheet = getSheet_();
+  const last = sheet.getLastRow();
+  if (last < 2) return json_({ ok: true, results: [] });
+  const rows = sheet.getRange(2, 1, last - 1, LETTER_HEADERS.length).getValues();
+  const results = rows.filter(r => String(r[0]).toUpperCase() === wanted).slice(0, 1).map(r => ({
+    letterNo: String(r[0]),
+    purpose: unsafe_(r[4]),
+    time: unsafe_(r[5]),
+    date: unsafe_(r[6])
+  }));
+  return json_({ ok: true, results: results });
 }
 
 /* ---------------- helpers ---------------- */
@@ -94,6 +111,7 @@ function text_(v, maxLen) {
 
 // Stop text like =HYPERLINK(...) from running as a formula in the sheet.
 function safe_(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }
+function unsafe_(v) { const t = String(v); return t.charAt(0) === "'" ? t.slice(1) : t; }
 
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
