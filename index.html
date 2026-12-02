@@ -236,6 +236,10 @@
   .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:12px;border:2px solid var(--gold);z-index:300;transition:transform .3s;max-width:calc(100% - 32px);text-align:center}
   .toast.show{transform:translateX(-50%) translateY(0)}
   .rcpt .rc-blank{color:#b7bfcc;letter-spacing:2px}
+  .slip .slip-blank{color:#b7bfcc;letter-spacing:2px}
+  .slip.slip-pending .sig-block{visibility:hidden}
+  .sig-block.stamp-in{animation:slipStampIn .45s cubic-bezier(.3,1.6,.5,1) both}
+  @keyframes slipStampIn{0%{opacity:0;transform:scale(1.8)}70%{opacity:1;transform:scale(.95)}100%{opacity:1;transform:scale(1)}}
   #dlScreen{position:fixed;inset:0;z-index:260;background:var(--navy);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:56px 16px 24px}
   #dlScreen.show{display:block}
   .dl-screen-box{max-width:560px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:22px}
@@ -945,6 +949,9 @@
   const MEMBER_API = 'https://script.google.com/macros/s/AKfycbwteplIliUz_NenZmM8dLZAlfdyy_vqRm2u_CZqulgD4-ljAQpkx2LFMi5CafYxpG6xug/exec';
   // Complaint Office: a separate Google Sheet ("Complaints" tab), case numbers in order CASE-0001, CASE-0002, ...
   const COMPLAINT_API = 'https://script.google.com/macros/s/AKfycbySV3rhLaraGIhYidi37uK0-kVAkWaGT_tnnYMsSX8ZbnjXlJk9qnBcmR1vX3tqhzea/exec';
+  // Permission letters: a separate Google Sheet ("Letters" tab, letter-db.gs), numbers in order PRL-0001, PRL-0002, ...
+  // Empty = no database: letters get a random number like PRL-4821.
+  const LETTER_API = 'https://script.google.com/macros/s/AKfycbx9874YYYmjww-6H6247epqfLjFMY9-ojNtmyIjz31AE0ZjAsehFc4hgvGLb_b0E2C3/exec';
 
   /* Simple router: tool sections open as their own page */
   const TOOLS = ['permission', 'member', 'search', 'complaint', 'cpsearch'];
@@ -996,13 +1003,25 @@
              conds: ['ផ្ញើសារប្រាប់ដំណឹងរាល់ ៣០ នាទី', 'មិនចាយលុយលើសពីការកំណត់', 'ត្រឡប់មកវិញទាន់ម៉ោងដែលបានសន្យា'] };
   };
 
-  $('#slipForm').addEventListener('submit', e => {
-    e.preventDefault();
+  // The letter paper is always shown: empty at first (dots), filled while typing.
+  // The real number, the President's signature + stamp and the buttons come after "ចេញលិខិតផ្លូវការ".
+  let slipDone = false, slipRef = '', slipNextRef = null, slipBusy = false;
+  // With the database on, the next letter number in order comes from the "Letters" sheet (PRL-0001, PRL-0002, ...)
+  const getLetterNo = async () => {
+    if (!LETTER_API) return 'PRL-' + String(1 + Math.floor(Math.random() * 9999)).padStart(4, '0');
+    const p = getPurpose();
+    const res = await fetch(LETTER_API, { method: 'POST', body: JSON.stringify({
+      name: $('#sName').value.trim(), wife: $('#sWife').value.trim(),
+      purpose: p.rawTitle || p.title, time: fmtTime($('#sTime').value), issued: khDate(now) }) });
+    const data = await res.json();
+    if (!data.ok || !/^PRL-\d+$/.test(data.letterNo || '')) throw new Error(data.error || 'no letter number');
+    return data.letterNo;
+  };
+  const renderSlip = (full, ref = 'PRL-····') => {
     const name = $('#sName').value.trim(), wife = $('#sWife').value.trim(), p = getPurpose(), time = fmtTime($('#sTime').value);
-    const ref = 'MRO/' + kh(now.getFullYear()) + '/' + kh(Math.floor(1000 + Math.random() * 9000));
     const out = $('#slipOut');
     out.className = ''; out.innerHTML = '';
-    const slip = document.createElement('div'); slip.className = 'slip'; slip.id = 'slip';
+    const slip = document.createElement('div'); slip.className = 'slip' + (full ? '' : ' slip-pending'); slip.id = 'slip';
     slip.innerHTML = `
       <div class="slip-head">
         <img src="logo-web.png?v=3" alt="" style="width:80px;height:80px">
@@ -1024,16 +1043,41 @@
           <div>ហត្ថលេខាអ្នកស្នើសុំ<div class="line" data-f="name"></div></div>
           <div>ហត្ថលេខាអ្នកអនុម័ត<div class="line" data-f="wife"></div></div>
         </div>
-        <div class="slip-place">ធ្វើនៅ mrocambodia.vercel.app ថ្ងៃទី${kh(now.getDate())} ខែ${KH_MONTHS[now.getMonth()]} ឆ្នាំ${kh(now.getFullYear())}<div class="sig-space"><div class="sig-block"><img class="sig-img" src="signature-web.png?v=1" alt=""><img class="stamp-img" src="stamp-web.png?v=1" alt=""><div class="sig-name">ប្រធាន</div></div></div></div>
+        <div class="slip-place">ធ្វើនៅ www.mrocambodia.site ថ្ងៃទី${kh(now.getDate())} ខែ${KH_MONTHS[now.getMonth()]} ឆ្នាំ${kh(now.getFullYear())}<div class="sig-space"><div class="sig-block"><img class="sig-img" src="signature-web.png?v=1" alt=""><img class="stamp-img" src="stamp-web.png?v=1" alt=""><div class="sig-name">ប្រធាន</div></div></div></div>
       </div>`;
-    slip.querySelectorAll('[data-f="name"]').forEach(el => el.textContent = name);
-    slip.querySelectorAll('[data-f="wife"]').forEach(el => el.textContent = wife);
+    // empty names show dots, like a blank form on paper
+    const fillF = (k, v) => slip.querySelectorAll('[data-f="' + k + '"]').forEach(el => { el.textContent = v || '……………'; el.classList.toggle('slip-blank', !v); });
+    fillF('name', name); fillF('wife', wife);
     out.appendChild(slip);
+    if (!full) return;
+    const sb = slip.querySelector('.sig-block'); sb.classList.add('stamp-in');
+    sb.addEventListener('animationend', () => sb.classList.remove('stamp-in'), { once: true });
+    slipDone = true;
     $('#slipBtns').style.display = 'flex';
-    slipText = `អង្គការសិទ្ធិបុរស (Just For Fun)\nលេខ៖ ${ref} · ${khDate(now)}\n\nលិខិតស្នើសុំការអនុញ្ញាត\nគោរពជូន៖ លោកស្រី ${wife}\nកម្មវត្ថុ៖ ${p.rawTitle || p.title}\n\nទូលបង្គំឈ្មោះ ${name} ${p.rawBody || p.body}\nនឹងត្រឡប់មកវិញមុន ${time}។\n\nលក្ខខណ្ឌ៖\n${p.conds.map((c,i)=>`${kh(i+1)}. ${c}`).join('\n')}\n\nធ្វើនៅ mrocambodia.vercel.app ថ្ងៃទី${kh(now.getDate())} ខែ${KH_MONTHS[now.getMonth()]} ឆ្នាំ${kh(now.getFullYear())}`;
+    slipText = `អង្គការសិទ្ធិបុរស (Just For Fun)\nលេខ៖ ${ref} · ${khDate(now)}\n\nលិខិតស្នើសុំការអនុញ្ញាត\nគោរពជូន៖ លោកស្រី ${wife}\nកម្មវត្ថុ៖ ${p.rawTitle || p.title}\n\nទូលបង្គំឈ្មោះ ${name} ${p.rawBody || p.body}\nនឹងត្រឡប់មកវិញមុន ${time}។\n\nលក្ខខណ្ឌ៖\n${p.conds.map((c,i)=>`${kh(i+1)}. ${c}`).join('\n')}\n\nធ្វើនៅ www.mrocambodia.site ថ្ងៃទី${kh(now.getDate())} ខែ${KH_MONTHS[now.getMonth()]} ឆ្នាំ${kh(now.getFullYear())}`;
     slip.scrollIntoView({behavior:'smooth', block: innerWidth <= 768 ? 'start' : 'center'});
     toast('✅ លិខិតត្រូវបានចេញដោយជោគជ័យ!');
+  };
+  const previewSlip = () => {
+    if (slipDone) { slipDone = false; $('#slipBtns').style.display = 'none'; }   // changed after making it: press the button again
+    renderSlip(false);
+  };
+  $('#slipForm').addEventListener('input', previewSlip);
+  $('#slipForm').addEventListener('change', previewSlip);
+  $('#slipForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (slipBusy) return;
+    if (slipNextRef) { slipRef = slipNextRef; slipNextRef = null; }     // came from Messenger: keep the same letter number
+    else {
+      const btn = $('#slipForm button[type="submit"]'), label = btn.innerHTML;
+      slipBusy = true; btn.disabled = true; btn.innerHTML = '⏳ កំពុងចុះលេខលិខិត...';
+      try { slipRef = await getLetterNo(); }
+      catch (err) { console.error(err); toast('⚠️ មិនអាចចេញលិខិតបានទេ សូមព្យាយាមម្តងទៀត'); return; }
+      finally { slipBusy = false; btn.disabled = false; btn.innerHTML = label; }
+    }
+    renderSlip(true, slipRef);
   });
+  renderSlip(false);
 
   $('#copySlip').onclick = async () => {
     try { await navigator.clipboard.writeText(slipText); toast('📋 បានចម្លងអត្ថបទរួចរាល់!'); return; } catch {}
@@ -1159,7 +1203,7 @@
   $('#dlSlip').onclick = async e => {
     const btn = e.currentTarget;
     const slip = $('#slip');
-    if (!slip) { alert('Error: សូមចុច "ចេញលិខិតផ្លូវការ" ជាមុនសិន (make the letter first)'); return; }
+    if (!slip || !slipDone) { alert('Error: សូមចុច "ចេញលិខិតផ្លូវការ" ជាមុនសិន (make the letter first)'); return; }
     if (SOCIAL_APP) { jumpToBrowser('slip'); return; }   // Facebook / Messenger / TikTok block downloads
     const page = document.createElement('div'); page.className = 'a4-page';
     const copy = slip.cloneNode(true); copy.removeAttribute('id');
@@ -1667,7 +1711,7 @@
       p.set('st', $('#cpStory').value.trim().slice(0, 300)); p.set('pb', $('#cpPublic').checked ? '1' : '0'); p.set('cs', cpCase);
     } else {
       p.set('n', $('#sName').value.trim()); p.set('wf', $('#sWife').value.trim());
-      p.set('p', $('#sPurpose').value); p.set('c', $('#sCustom').value.trim()); p.set('t', $('#sTime').value);
+      p.set('p', $('#sPurpose').value); p.set('c', $('#sCustom').value.trim()); p.set('t', $('#sTime').value); p.set('rf', slipRef);
     }
     return p.toString();
   };
@@ -1741,6 +1785,7 @@
     setSelect('#sPurpose', auto.get('p'));
     $('#sCustom').value = (auto.get('c') || '').slice(0, 120);
     if (/^\d{2}:\d{2}$/.test(auto.get('t') || '')) $('#sTime').value = auto.get('t');
+    if (/^PRL-\d{4,6}$/.test(auto.get('rf') || '')) slipNextRef = auto.get('rf');   // keep the same letter number
     if ($('#sName').value && $('#sWife').value) { $('#slipForm').requestSubmit(); autoDownload('#dlSlip'); }
   } else if (autoKind === 'complaint') {
     try { history.replaceState(null, '', location.pathname + '#complaint'); } catch {}
