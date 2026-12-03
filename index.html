@@ -243,6 +243,13 @@
   .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:12px;border:2px solid var(--gold);z-index:300;transition:transform .3s;max-width:calc(100% - 32px);text-align:center}
   .toast.show{transform:translateX(-50%) translateY(0)}
   .rcpt .rc-blank{color:#b7bfcc;letter-spacing:2px}
+  /* Complaint Office closed for the day */
+  .cp-closed{max-width:640px;margin:0 auto;text-align:center;padding:36px 24px}
+  .cp-closed[hidden], .closed-tag[hidden]{display:none}
+  .cp-closed-icon{font-size:3rem;line-height:1;margin-bottom:10px}
+  .cp-closed h3{color:var(--red);font-size:1.15rem;line-height:1.8;margin-bottom:8px}
+  .cp-closed p{color:var(--muted);margin-bottom:6px}
+  .closed-tag{margin-left:8px;background:var(--red);color:#fff;font-size:.72em;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
   .slip .slip-blank{color:#b7bfcc;letter-spacing:2px}
   .slip.slip-pending .sig-block{visibility:hidden}
   .sig-block.stamp-in{animation:slipStampIn .45s cubic-bezier(.3,1.6,.5,1) both}
@@ -562,7 +569,7 @@
           <div class="cta">
             <a href="#member" class="btn btn-gold">🪪 ចុះឈ្មោះជាសមាជិក</a>
             <a href="#permission" class="btn btn-red">📝 បង្កើតលិខិតសុំច្បាប់ប្រពន្ធ / សង្សារ</a>
-            <a href="#complaint" class="btn btn-white">⚖️ ការិយាល័យទទួលពាក្យបណ្តឹង</a>
+            <a href="#complaint" class="btn btn-white">⚖️ ការិយាល័យទទួលពាក្យបណ្តឹង<span class="closed-tag" hidden>បិទមួយថ្ងៃ</span></a>
           </div>
         </div>
         <div class="hero-emblem"><img src="logo-web.png?v=3" alt="ឡូហ្គោ អង្គការសិទ្ធិបុរស"></div>
@@ -783,7 +790,16 @@
         <p>⚖️ Complaint Office</p>
         <div class="bar"></div>
       </div>
-      <div class="tool">
+      <div class="panel cp-closed" id="cpClosed" hidden>
+        <div class="cp-closed-icon">🔒</div>
+        <h3 class="moul">ការិយាល័យទទួលពាក្យបណ្តឹង បិទមួយថ្ងៃ</h3>
+        <p>The Complaint Office is closed for one day.</p>
+        <p>សូមអធ្យាស្រ័យ! សូមត្រឡប់មកដាក់ពាក្យបណ្តឹងវិញនៅថ្ងៃស្អែក។</p>
+        <div class="row-btns" style="justify-content:center">
+          <a href="#cpsearch" class="btn btn-outline">ស្វែងរកពាក្យបណ្តឹង</a>
+        </div>
+      </div>
+      <div class="tool" id="cpTool">
         <form class="panel" id="cpForm" autocomplete="off">
           <h3>⚖️ ទម្រង់ដាក់ពាក្យបណ្តឹងផ្លូវការ</h3>
           <label for="cpName">ដើមបណ្តឹង / រហស្សនាម (Plaintiff / Alias)</label>
@@ -1583,9 +1599,19 @@
   // the page is hidden at first, so fit the paper again when the Complaint Office opens
   window.addEventListener('hashchange', () => setTimeout(fitRcpt, 50));
   setTimeout(fitRcpt, 300);
+  /* Closed days: add a date (Cambodia time, 'YYYY-MM-DD') to close the Complaint Office for that whole day.
+     It opens again by itself the next day. */
+  const CP_CLOSED_DAYS = ['2026-12-03'];
+  const khToday = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);   // Cambodia = UTC+7
+  const cpClosed = () => CP_CLOSED_DAYS.includes(khToday());
+  if (cpClosed()) {
+    $('#cpClosed').hidden = false; $('#cpTool').style.display = 'none';
+    document.querySelectorAll('.closed-tag').forEach(t => t.hidden = false);
+  }
   let cpBusy = false;
   $('#cpForm').addEventListener('submit', async e => {
     e.preventDefault();
+    if (cpClosed()) { toast('🔒 ការិយាល័យទទួលពាក្យបណ្តឹង បិទមួយថ្ងៃ'); return; }
     const name = $('#cpName').value.trim(), story = $('#cpStory').value.trim();
     // the problem: the person's own words if written, otherwise the chosen one
     const cat = $('#cpCatCustom').value.trim() || CP_CATS[$('#cpCat').value] || CP_CATS.other;
