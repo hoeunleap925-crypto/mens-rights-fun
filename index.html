@@ -138,6 +138,13 @@
   .sig-block{position:relative}
   .stamp-img{position:absolute;left:calc(50% + 20px);top:28px;width:112px;height:112px;transform:translate(-50%,-50%) rotate(-8deg);opacity:.62;mix-blend-mode:multiply;pointer-events:none}
   .sig-space{padding-top:32px}
+  /* QR with the letter number, bottom-left (opens the letter search) */
+  .sig-space{justify-content:space-between;align-items:flex-end}
+  .slip-qr{text-align:center;font-family:'Poppins',monospace;font-weight:700;font-size:.72rem;color:var(--navy);letter-spacing:.04em}
+  .slip-qr img{display:block;width:84px;height:84px;image-rendering:pixelated;margin:0 auto 4px}
+  .slip.slip-pending .slip-qr{visibility:hidden}
+  .a4-page .slip-qr{font-size:13px}
+  .a4-page .slip-qr img{width:120px;height:120px}
   /* the letter itself decides: narrow letter = date under the signatures */
   .slip{container-type:inline-size}
   @container (max-width:600px){
@@ -1068,13 +1075,17 @@
           <div>ហត្ថលេខាអ្នកស្នើសុំ<div class="line" data-f="name"></div></div>
           <div>ហត្ថលេខាអ្នកអនុម័ត<div class="line" data-f="wife"></div></div>
         </div>
-        <div class="slip-place">ធ្វើនៅ www.mrocambodia.site ថ្ងៃទី${kh(now.getDate())} ខែ${KH_MONTHS[now.getMonth()]} ឆ្នាំ${kh(now.getFullYear())}<div class="sig-space"><div class="sig-block"><img class="sig-img" src="signature-web.png?v=1" alt=""><img class="stamp-img" src="stamp-web.png?v=1" alt=""><div class="sig-name">ប្រធាន</div></div></div></div>
+        <div class="slip-place">ធ្វើនៅ www.mrocambodia.site ថ្ងៃទី${kh(now.getDate())} ខែ${KH_MONTHS[now.getMonth()]} ឆ្នាំ${kh(now.getFullYear())}<div class="sig-space"><div class="slip-qr"><img alt=""><span></span></div><div class="sig-block"><img class="sig-img" src="signature-web.png?v=1" alt=""><img class="stamp-img" src="stamp-web.png?v=1" alt=""><div class="sig-name">ប្រធាន</div></div></div></div>
       </div>`;
     // empty names show dots, like a blank form on paper
     const fillF = (k, v) => slip.querySelectorAll('[data-f="' + k + '"]').forEach(el => { el.textContent = v || '……………'; el.classList.toggle('slip-blank', !v); });
     fillF('name', name); fillF('wife', wife);
     out.appendChild(slip);
     if (!full) return;
+    // QR with the letter number: scanning it opens the letter search for this number
+    const qr = qrDataUrl(LETTER_API ? SITE_URL + '?letter=' + encodeURIComponent(ref) : SITE_URL);
+    if (qr) slip.querySelector('.slip-qr img').src = qr; else slip.querySelector('.slip-qr img').remove();
+    slip.querySelector('.slip-qr span').textContent = ref;
     const sb = slip.querySelector('.sig-block'); sb.classList.add('stamp-in');
     sb.addEventListener('animationend', () => sb.classList.remove('stamp-in'), { once: true });
     slipDone = true;
@@ -1612,6 +1623,15 @@
 
 
   /* ---------- Find a permission letter (letter number → date, purpose, time; never the names) ---------- */
+  // Opening the site from a letter QR (…/?letter=PRL-0001) goes straight to the letter search
+  setTimeout(() => {
+    const letterQ = new URLSearchParams(location.search).get('letter');
+    if (!letterQ || !/^PRL-\d{1,6}$/i.test(letterQ)) return;
+    try { history.replaceState(null, '', location.pathname + '#slsearch'); } catch {}
+    route('slsearch');
+    $('#slQuery').value = letterQ.toUpperCase();
+    $('#slSearchForm').requestSubmit();
+  });
   $('#slSearchForm').addEventListener('submit', async e => {
     e.preventDefault();
     const msg = $('#slSearchMsg'), out = $('#slSearchResult'), btn = $('#slSearchBtn');
