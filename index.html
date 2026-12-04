@@ -243,6 +243,15 @@
   .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 22px;border-radius:12px;border:2px solid var(--gold);z-index:300;transition:transform .3s;max-width:calc(100% - 32px);text-align:center}
   .toast.show{transform:translateX(-50%) translateY(0)}
   .rcpt .rc-blank{color:#b7bfcc;letter-spacing:2px}
+  /* "Not a genuine institution" line at the bottom of the letter paper */
+  .slip-notice{text-align:center;color:var(--red);font-weight:700;font-size:.78rem;letter-spacing:.03em;margin:18px auto 0;padding:3px 12px;border:1.5px solid var(--red);border-radius:8px;width:fit-content;max-width:100%}
+  .a4-page .slip-notice{font-size:13px;margin:14px auto 0;padding:3px 16px}
+  /* room for the notice line on the A4 page */
+  .a4-page .slip .slip-head img{width:92px!important;height:92px!important}
+  .a4-page .slip p{line-height:1.75}
+  .a4-page .slip .conds{line-height:1.75}
+  .a4-page .slip .slip-sign .line{margin-top:40px}
+  .a4-page .slip .sig-space{padding-top:26px}
   /* Complaint Office closed for the day */
   .cp-closed{max-width:640px;margin:0 auto;text-align:center;padding:36px 24px}
   .cp-closed[hidden], .closed-tag[hidden]{display:none}
@@ -605,8 +614,7 @@
       <a href="#home" class="back-home">← ត្រឡប់ទៅទំព័រដើម</a>
       <div class="section-title reveal">
         <h2 class="moul">ម៉ាស៊ីនបង្កើតលិខិតសុំច្បាប់ប្រពន្ធ / សង្សារ</h2>
-        <p>Official (Funny) Permission Slip Generator</p>
-        <div class="bar"></div>
+        <p>Official (Funny) Permission Slip Generator</p>        <div class="bar"></div>
       </div>
       <div class="tool">
         <form class="panel" id="slipForm" autocomplete="off">
@@ -1092,7 +1100,8 @@
           <div>ហត្ថលេខាអ្នកអនុម័ត<div class="line" data-f="wife"></div></div>
         </div>
         <div class="slip-place">ធ្វើនៅ www.mrocambodia.site ថ្ងៃទី${kh(now.getDate())} ខែ${KH_MONTHS[now.getMonth()]} ឆ្នាំ${kh(now.getFullYear())}<div class="sig-space"><div class="slip-qr"><img alt=""><span></span></div><div class="sig-block"><img class="sig-img" src="signature-web.png?v=1" alt=""><img class="stamp-img" src="stamp-web.png?v=1" alt=""><div class="sig-name">ប្រធាន</div></div></div></div>
-      </div>`;
+      </div>
+      <div class="slip-notice">⚠️ មិនមែនស្ថាប័នពិតប្រាកដទេ · NOT A GENUINE INSTITUTION</div>`;
     // empty names show dots, like a blank form on paper
     const fillF = (k, v) => slip.querySelectorAll('[data-f="' + k + '"]').forEach(el => { el.textContent = v || '……………'; el.classList.toggle('slip-blank', !v); });
     fillF('name', name); fillF('wife', wife);
@@ -1106,7 +1115,7 @@
     sb.addEventListener('animationend', () => sb.classList.remove('stamp-in'), { once: true });
     slipDone = true;
     $('#slipBtns').style.display = 'flex';
-    slipText = `អង្គការសិទ្ធិបុរស (Just For Fun)\nលេខ៖ ${ref} · ${khDate(now)}\n\nលិខិតស្នើសុំការអនុញ្ញាត\nគោរពជូន៖ លោកស្រី ${wife}\nកម្មវត្ថុ៖ ${p.rawTitle || p.title}\n\nទូលបង្គំឈ្មោះ ${name} ${p.rawBody || p.body}\nនឹងត្រឡប់មកវិញមុន ${time}។\n\nលក្ខខណ្ឌ៖\n${p.conds.map((c,i)=>`${kh(i+1)}. ${c}`).join('\n')}\n\nធ្វើនៅ www.mrocambodia.site ថ្ងៃទី${kh(now.getDate())} ខែ${KH_MONTHS[now.getMonth()]} ឆ្នាំ${kh(now.getFullYear())}`;
+    slipText = `អង្គការសិទ្ធិបុរស (Just For Fun)\nលេខ៖ ${ref} · ${khDate(now)}\n\nលិខិតស្នើសុំការអនុញ្ញាត\nគោរពជូន៖ លោកស្រី ${wife}\nកម្មវត្ថុ៖ ${p.rawTitle || p.title}\n\nទូលបង្គំឈ្មោះ ${name} ${p.rawBody || p.body}\nនឹងត្រឡប់មកវិញមុន ${time}។\n\nលក្ខខណ្ឌ៖\n${p.conds.map((c,i)=>`${kh(i+1)}. ${c}`).join('\n')}\n\nធ្វើនៅ www.mrocambodia.site ថ្ងៃទី${kh(now.getDate())} ខែ${KH_MONTHS[now.getMonth()]} ឆ្នាំ${kh(now.getFullYear())}\n\n⚠️ មិនមែនស្ថាប័នពិតប្រាកដទេ · NOT A GENUINE INSTITUTION`;
     slip.scrollIntoView({behavior:'smooth', block: innerWidth <= 768 ? 'start' : 'center'});
     toast('✅ លិខិតត្រូវបានចេញដោយជោគជ័យ!');
   };
