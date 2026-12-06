@@ -1611,16 +1611,25 @@
   /* Closed days: add a date (Cambodia time, 'YYYY-MM-DD') to close the Complaint Office for that whole day.
      It opens again by itself the next day. */
   const CP_CLOSED_DAYS = ['2026-12-03'];
+  // Closed for a while (until you open it again): true = closed, false = open
+  const CP_CLOSED_FOR_A_WHILE = true;
   const khToday = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);   // Cambodia = UTC+7
-  const cpClosed = () => CP_CLOSED_DAYS.includes(khToday());
+  const cpClosed = () => CP_CLOSED_FOR_A_WHILE || CP_CLOSED_DAYS.includes(khToday());
+  const CP_CLOSED_WORD = CP_CLOSED_FOR_A_WHILE ? 'បិទមួយរយៈ' : 'បិទមួយថ្ងៃ';
   if (cpClosed()) {
     $('#cpClosed').hidden = false; $('#cpTool').style.display = 'none';
-    document.querySelectorAll('.closed-tag').forEach(t => t.hidden = false);
+    document.querySelectorAll('.closed-tag').forEach(t => { t.hidden = false; t.textContent = CP_CLOSED_WORD; });
+    $('#cpClosed h3').textContent = 'ការិយាល័យទទួលពាក្យបណ្តឹង ' + CP_CLOSED_WORD;
+    if (CP_CLOSED_FOR_A_WHILE) {
+      const ps = $('#cpClosed').querySelectorAll('p');
+      ps[0].textContent = 'The Complaint Office is closed for a while.';
+      ps[1].textContent = 'សូមអធ្យាស្រ័យ! ការិយាល័យនឹងបើកវិញឆាប់ៗនេះ។';
+    }
   }
   let cpBusy = false;
   $('#cpForm').addEventListener('submit', async e => {
     e.preventDefault();
-    if (cpClosed()) { toast('🔒 ការិយាល័យទទួលពាក្យបណ្តឹង បិទមួយថ្ងៃ'); return; }
+    if (cpClosed()) { toast('🔒 ការិយាល័យទទួលពាក្យបណ្តឹង ' + CP_CLOSED_WORD); return; }
     const name = $('#cpName').value.trim(), story = $('#cpStory').value.trim();
     // the problem: the person's own words if written, otherwise the chosen one
     const cat = $('#cpCatCustom').value.trim() || CP_CATS[$('#cpCat').value] || CP_CATS.other;
