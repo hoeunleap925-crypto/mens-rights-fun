@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · អង្គការសិទ្ធិបុរស</title>
+<link rel="icon" type="image/png" href="logo-web.png?v=3">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0F2C59;--navy-2:#173d75;--gold:#D4AF37;--gold-2:#f1d77a;--red:#c62828;--bg:#f3f5f9;--line:#e1e6ef;--ink:#1d2433;--muted:#6b7487}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Kantumruy Pro','Poppins',sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--navy);border-bottom:3px solid var(--gold);color:#fff}
+  .top{max-width:1200px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+  .top img{width:42px;height:42px;border-radius:50%}
+  .top .t1{font-weight:700;font-size:1.05rem}
+  .top .t2{font-size:.72rem;color:var(--gold-2);letter-spacing:.5px}
+  .top .sp{flex:1}
+  .btn{border:0;border-radius:10px;padding:9px 16px;font:600 .9rem inherit;font-family:inherit;cursor:pointer}
+  .btn-gold{background:var(--gold);color:var(--navy)}
+  .btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}
+  main{max-width:1200px;margin:auto;padding:20px 16px 50px}
+  .hidden{display:none!important}
+
+  /* login */
+  .login{max-width:380px;margin:60px auto;background:#fff;border-radius:16px;padding:28px;box-shadow:0 10px 30px rgba(15,44,89,.12);text-align:center}
+  .login img{width:84px}
+  .login h1{font-size:1.25rem;margin:10px 0 4px;color:var(--navy)}
+  .login p{color:var(--muted);font-size:.88rem;margin:0 0 18px}
+  .login input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font:1rem inherit;font-family:inherit;margin-bottom:12px}
+  .login input:focus{outline:none;border-color:var(--gold)}
+  .login .btn{width:100%}
+  .msg{min-height:1.3em;font-size:.88rem;color:var(--red);margin-top:10px}
+  .demo{background:#fff6d6;border:1px solid var(--gold);color:#6b5300;border-radius:10px;padding:8px 12px;font-size:.82rem;margin-bottom:14px}
+
+  /* dashboard */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+  .stat{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 4px 14px rgba(15,44,89,.07);border-top:4px solid var(--gold);cursor:pointer;text-align:left;font-family:inherit}
+  .stat.on{outline:2px solid var(--navy)}
+  .stat .ic{font-size:1.4rem}
+  .stat .n{font:700 1.9rem 'Poppins',sans-serif;color:var(--navy);line-height:1.2}
+  .stat .l{color:var(--muted);font-size:.86rem}
+  .stat .today{font-size:.78rem;color:#2e7d32;font-weight:600}
+  .bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  .bar h2{margin:0;font-size:1.1rem;color:var(--navy);flex:1}
+  .bar input{padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;font:.9rem inherit;font-family:inherit;min-width:220px}
+  .bar .btn-gold{padding:9px 14px}
+  .updated{color:var(--muted);font-size:.78rem;margin-bottom:8px}
+  .tbl-wrap{background:#fff;border-radius:14px;box-shadow:0 4px 14px rgba(15,44,89,.07);overflow:auto;max-height:70vh}
+  table{border-collapse:collapse;width:100%;font-size:.86rem}
+  th{position:sticky;top:0;background:var(--navy);color:#fff;text-align:left;padding:10px 12px;white-space:nowrap;font-weight:600}
+  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+  td.long{white-space:normal;min-width:260px;max-width:420px}
+  tr:hover td{background:#f8f9fc}
+  .empty{padding:30px;text-align:center;color:var(--muted)}
+  .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:600;color:#fff}
+  .tag.wait{background:#ef6c00}.tag.done{background:#2e7d32}.tag.no{background:var(--red)}
+  @media (max-width:640px){
+    .stats{grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .stat{padding:10px}
+    .stat .n{font-size:1.4rem}
+    .stat .l{font-size:.72rem}
+    .top .t2{display:none}
+    .bar input{min-width:0;flex:1}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <img src="logo-web.png?v=3" alt="">
+    <div><div class="t1">អង្គការសិទ្ធិបុរស · Admin</div><div class="t2">MEN'S RIGHTS ORGANIZATION</div></div>
+    <div class="sp"></div>
+    <button class="btn btn-ghost hidden" id="logout" type="button">ចាកចេញ</button>
+  </div>
+</header>
+
+<main>
+  <!-- login -->
+  <form class="login" id="loginForm">
+    <img src="logo-web.png?v=3" alt="">
+    <h1>🔒 ទំព័រ Admin</h1>
+    <p>សម្រាប់តែអ្នកគ្រប់គ្រងប៉ុណ្ណោះ</p>
+    <div class="demo hidden" id="demoNote">⚠️ របៀបសាកល្បង: មិនទាន់ភ្ជាប់ ADMIN_API ទេ ទិន្នន័យខាងក្រោមជាឧទាហរណ៍។ វាយលេខសម្ងាត់អ្វីក៏បាន។</div>
+    <input type="password" id="pw" placeholder="លេខសម្ងាត់" autocomplete="current-password" required>
+    <button class="btn btn-gold" id="loginBtn" type="submit">ចូល</button>
+    <div class="msg" id="loginMsg"></div>
+  </form>
+
+  <!-- dashboard -->
+  <section class="hidden" id="dash">
+    <div class="demo hidden" id="demoNote2">⚠️ របៀបសាកល្បង: ទិន្នន័យទាំងនេះជាឧទាហរណ៍ មិនមែនពី Google Sheet ពិតទេ។</div>
+    <div class="stats" id="stats"></div>
+    <div class="bar">
+      <h2 id="tblTitle"></h2>
+      <input type="search" id="q" placeholder="🔎 ស្វែងរក...">
+      <button class="btn btn-gold" id="reload" type="button">🔄 ទាញថ្មី</button>
+    </div>
+    <div class="updated" id="updated"></div>
+    <div class="tbl-wrap"><table id="tbl"></table></div>
+  </section>
+</main>
+
+<script>
+  /* Web app link of admin-db.gs. Empty = demo mode with example data. */
+  const ADMIN_API = 'https://script.google.com/macros/s/AKfycby9NYMffT2WSrMmBAj_rX9N3DFqG5XB55bXxS-x7NP8Rq2NW_j9QoQZp6LWdgFkwUqAuQ/exec';
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const KINDS = {
+    members:    { ic: '🪪', label: 'សមាជិក',        title: 'បញ្ជីសមាជិក' },
+    letters:    { ic: '📝', label: 'លិខិតសុំច្បាប់',  title: 'បញ្ជីលិខិតសុំច្បាប់' },
+    complaints: { ic: '⚖️', label: 'ពាក្យបណ្តឹង',     title: 'បញ្ជីពាក្យបណ្តឹង' }
+  };
+  // Khmer names for the Sheet columns
+  const COLS = {
+    'Member ID': 'លេខសមាជិក', 'Registered At': 'ចុះឈ្មោះនៅ', 'Name': 'ឈ្មោះ', 'Sex': 'ភេទ', 'Age': 'អាយុ', 'Who': 'មាន',
+    'Level Key': 'កូដកម្រិត', 'Fear Level': 'កម្រិតខ្លាច', 'Issued Date': 'ថ្ងៃចេញកាត',
+    'Letter No': 'លេខលិខិត', 'Made At': 'បង្កើតនៅ', 'Man': 'បុរស', 'Wife / Girlfriend': 'ប្រពន្ធ / សង្សារ', 'Purpose': 'កម្មវត្ថុ',
+    'Return Time': 'ត្រឡប់មកវិញមុន', 'Date': 'កាលបរិច្ឆេទ',
+    'Case No': 'លេខបណ្តឹង', 'Received At': 'ទទួលនៅ', 'Plaintiff': 'ដើមបណ្តឹង', 'Category': 'បញ្ហា', 'Urgency': 'ភាពបន្ទាន់',
+    'Story': 'រឿងរ៉ាវ', 'Public Post OK': 'អនុញ្ញាតផ្សាយ', 'Status': 'ស្ថានភាព'
+  };
+  const LONG_COLS = ['Story', 'Purpose'];
+
+  let data = null, kind = 'members', password = '';
+
+  async function load(pw) {
+    if (!ADMIN_API) { await new Promise(r => setTimeout(r, 400)); return demoData(); }
+    const res = await fetch(ADMIN_API, { method: 'POST', body: JSON.stringify({ password: pw }) });   // plain text body = no CORS pre-check
+    return res.json();
+  }
+
+  const ERRORS = {
+    wrong_password: 'លេខសម្ងាត់មិនត្រឹមត្រូវ',
+    locked: 'វាយខុសច្រើនដងពេក។ សូមរង់ចាំ ១៥ នាទី រួចសាកម្តងទៀត។',
+    no_password_set: 'មិនទាន់ដាក់ ADMIN_PASSWORD ក្នុង Apps Script ទេ'
+  };
+
+  $('#loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('#loginBtn'); btn.disabled = true; btn.textContent = '⏳ កំពុងចូល...'; $('#loginMsg').textContent = '';
+    try {
+      const d = await load($('#pw').value);
+      if (!d.ok) throw new Error(ERRORS[d.error] || 'មានបញ្ហា: ' + d.error);
+      password = $('#pw').value; $('#pw').value = '';
+      try { sessionStorage.setItem('mroAdmin', password); } catch {}    // stays only until this tab is closed
+      show(d);
+    } catch (err) {
+      $('#loginMsg').textContent = err.message.includes('fetch') ? 'ភ្ជាប់មិនបាន។ សូមពិនិត្យ internet។' : err.message;
+    } finally { btn.disabled = false; btn.textContent = 'ចូល'; }
+  });
+
+  $('#logout').addEventListener('click', () => {
+    password = ''; data = null;
+    try { sessionStorage.removeItem('mroAdmin'); } catch {}
+    $('#dash').classList.add('hidden'); $('#logout').classList.add('hidden'); $('#loginForm').classList.remove('hidden');
+  });
+
+  $('#reload').addEventListener('click', async () => {
+    const b = $('#reload'); b.disabled = true; b.textContent = '⏳';
+    try { const d = await load(password); if (d.ok) show(d); else $('#logout').click(); }
+    catch { alert('ភ្ជាប់មិនបាន។ សូមពិនិត្យ internet។'); }
+    finally { b.disabled = false; b.textContent = '🔄 ទាញថ្មី'; }
+  });
+
+  $('#q').addEventListener('input', renderTable);
+
+  function show(d) {
+    data = d;
+    $('#loginForm').classList.add('hidden'); $('#dash').classList.remove('hidden'); $('#logout').classList.remove('hidden');
+    $('#updated').textContent = 'ទាញទិន្នន័យនៅ ' + (d.at || '');
+    renderStats(); renderTable();
+  }
+
+  // today in Cambodia time, like "2026-12-17"
+  const today = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+
+  function renderStats() {
+    $('#stats').innerHTML = Object.keys(KINDS).map(k => {
+      const t = data[k] || { rows: [] };
+      const nToday = t.rows.filter(r => String(r[1]).startsWith(today())).length;
+      return `<button type="button" class="stat ${k === kind ? 'on' : ''}" data-k="${k}">
+        <div class="ic">${KINDS[k].ic}</div>
+        <div class="n">${t.rows.length.toLocaleString()}</div>
+        <div class="l">${KINDS[k].label}</div>
+        <div class="today">${t.error ? '⚠️ បើក Sheet មិនបាន' : '+' + nToday + ' ថ្ងៃនេះ'}</div>
+      </button>`;
+    }).join('');
+    document.querySelectorAll('.stat').forEach(b => b.addEventListener('click', () => { kind = b.dataset.k; $('#q').value = ''; renderStats(); renderTable(); }));
+  }
+
+  function cell(h, v) {
+    if (h === 'Status') {
+      const s = String(v || '').trim();
+      const cls = /បានដោះស្រាយ|done|solved/i.test(s) ? 'done' : /បដិសេធ|reject/i.test(s) ? 'no' : 'wait';
+      return `<td><span class="tag ${cls}">${esc(s || 'កំពុងចាត់ការ')}</span></td>`;
+    }
+    return `<td class="${LONG_COLS.includes(h) ? 'long' : ''}">${esc(v)}</td>`;
+  }
+
+  function renderTable() {
+    const t = data[kind] || { headers: [], rows: [] };
+    const q = $('#q').value.trim().toLowerCase();
+    const rows = t.rows.slice().reverse()                                     // newest first
+      .filter(r => !q || r.join(' ').toLowerCase().includes(q));
+    $('#tblTitle').textContent = `${KINDS[kind].ic} ${KINDS[kind].title} (${rows.length})`;
+    if (!t.headers.length || !rows.length) {
+      $('#tbl').innerHTML = `<tr><td class="empty">${q ? 'រកមិនឃើញ' : 'មិនទាន់មានទិន្នន័យ'}</td></tr>`;
+      return;
+    }
+    $('#tbl').innerHTML =
+      '<thead><tr>' + t.headers.map(h => `<th>${esc(COLS[h] || h)}</th>`).join('') + '</tr></thead><tbody>' +
+      rows.map(r => '<tr>' + t.headers.map((h, i) => cell(h, r[i])).join('') + '</tr>').join('') + '</tbody>';
+  }
+
+  function demoData() {
+    const d = today();
+    return {
+      ok: true, at: d + ' 09:30',
+      members: { headers: ['Member ID', 'Registered At', 'Name', 'Sex', 'Age', 'Who', 'Level Key', 'Fear Level', 'Issued Date'],
+        rows: [['MRO-0001', '2026-11-30 10:12', 'សុខ ដារា', 'ប្រុស', '28', 'Wife', '3', 'ខ្លាចខ្លាំង', '30/11/2026'],
+               ['MRO-0002', '2026-12-01 14:40', 'ចាន់ វិចិត្រ', 'ប្រុស', '24', 'Girlfriend', '2', 'ខ្លាចមធ្យម', '01/12/2026'],
+               ['MRO-0003', d + ' 08:05', 'លី សុភា', 'ប្រុស', '31', 'Single', 's', 'សេរីភាព', d]] },
+      letters: { headers: ['Letter No', 'Made At', 'Man', 'Wife / Girlfriend', 'Purpose', 'Return Time', 'Date'],
+        rows: [['PRL-0001', '2026-12-02 19:20', 'សុខ ដារា', 'ស្រីនាង', 'ទៅមើលបាល់ជាមួយមិត្តភក្តិ', 'ម៉ោង ១០ យប់', '02/12/2026'],
+               ['PRL-0002', d + ' 07:45', 'ចាន់ វិចិត្រ', 'ស្រីពៅ', 'ទៅញ៉ាំកាហ្វេ', 'ម៉ោង ៩ យប់', d]] },
+      complaints: { headers: ['Case No', 'Received At', 'Plaintiff', 'Category', 'Urgency', 'Story', 'Public Post OK', 'Date', 'Status'],
+        rows: [['CASE-0001', '2026-12-01 11:00', 'អនាមិក', 'ត្រូវគេដណ្តើម Remote TV', 'បន្ទាន់', 'ប្រពន្ធយក remote ទៅមើលរឿងភាគរហូត ខ្ញុំអត់បានមើលបាល់សោះ។', 'Yes', '01/12/2026', 'បានដោះស្រាយ'],
+               ['CASE-0002', '2026-12-02 16:30', 'វណ្ណា', 'លុយហោប៉ៅ', 'ធម្មតា', 'លុយហោប៉ៅមួយខែ ត្រូវគេកាត់ពាក់កណ្តាល។', 'No', '02/12/2026', '']] }
+    };
+  }
+
+  // stay logged in while this tab is open
+  if (!ADMIN_API) { $('#demoNote').classList.remove('hidden'); $('#demoNote2').classList.remove('hidden'); }
+  try {
+    const pw = sessionStorage.getItem('mroAdmin');
+    if (pw) { $('#pw').value = pw; $('#loginForm').requestSubmit(); }
+  } catch {}
+</script>
+</body>
+</html>
