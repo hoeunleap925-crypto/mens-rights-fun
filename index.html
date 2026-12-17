@@ -12,7 +12,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&family=Moul&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+  // ?verify=MRO-0001&embed=card → show ONLY that member card (used inside the admin page's "មើលលម្អិត" popup)
+  if (/[?&]embed=card(&|$)/.test(location.search) && /[?&]verify=/.test(location.search)) document.documentElement.classList.add('embed-card');
+</script>
 <style>
+  html.embed-card, html.embed-card body{background:transparent!important;overflow:hidden!important}
+  html.embed-card body{visibility:hidden}
+  html.embed-card #searchResults .result-item:first-child .idcard-wrap{visibility:visible;position:fixed;left:0;top:0;width:100vw;padding:12px 12px 30px;z-index:9999}
+  html.embed-card #searchResults .result-item:first-child .idcard-wrap *{visibility:visible}
   :root{
     --navy:#0F2C59; --navy-2:#173d75; --gold:#D4AF37; --gold-2:#f1d77a;
     --red:#B22222; --cream:#FBF7EE; --white:#ffffff; --ink:#1c2333; --muted:#5d6577;

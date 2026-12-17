@@ -10,61 +10,162 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{--navy:#0F2C59;--navy-2:#173d75;--gold:#D4AF37;--gold-2:#f1d77a;--red:#c62828;--bg:#f3f5f9;--line:#e1e6ef;--ink:#1d2433;--muted:#6b7487}
+  :root{
+    --navy:#0A192F; --navy-2:#112240; --gold:#F4C430; --gold-soft:rgba(244,196,48,.16);
+    --bg:#F4F6F9; --card:#fff; --line:#E6EAF0; --line-2:#EEF1F5; --ink:#0F1B2D; --muted:#64748B; --slate:#475569;
+    --green:#15803D; --green-bg:#DCFCE7; --red:#B91C1C; --red-bg:#FEE2E2; --amber:#B45309; --amber-bg:#FEF3C7;
+    --blue:#1E40AF; --blue-bg:#E0E7FF; --slate-bg:#F1F5F9;
+    --shadow:0 1px 2px rgba(10,25,47,.04),0 8px 24px rgba(10,25,47,.06);
+    --radius:16px;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:'Kantumruy Pro','Poppins',sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:var(--navy);border-bottom:3px solid var(--gold);color:#fff}
-  .top{max-width:1200px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
-  .top img{width:42px;height:42px;border-radius:50%}
-  .top .t1{font-weight:700;font-size:1.05rem}
-  .top .t2{font-size:.72rem;color:var(--gold-2);letter-spacing:.5px}
-  .top .sp{flex:1}
-  .btn{border:0;border-radius:10px;padding:9px 16px;font:600 .9rem inherit;font-family:inherit;cursor:pointer}
-  .btn-gold{background:var(--gold);color:var(--navy)}
-  .btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}
-  main{max-width:1200px;margin:auto;padding:20px 16px 50px}
+  body{margin:0;font-family:'Kantumruy Pro','Poppins',sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+  button,input,select{font-family:inherit}
   .hidden{display:none!important}
 
-  /* login */
-  .login{max-width:380px;margin:60px auto;background:#fff;border-radius:16px;padding:28px;box-shadow:0 10px 30px rgba(15,44,89,.12);text-align:center}
-  .login img{width:84px}
-  .login h1{font-size:1.25rem;margin:10px 0 4px;color:var(--navy)}
-  .login p{color:var(--muted);font-size:.88rem;margin:0 0 18px}
-  .login input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font:1rem inherit;font-family:inherit;margin-bottom:12px}
-  .login input:focus{outline:none;border-color:var(--gold)}
-  .login .btn{width:100%}
-  .msg{min-height:1.3em;font-size:.88rem;color:var(--red);margin-top:10px}
-  .demo{background:#fff6d6;border:1px solid var(--gold);color:#6b5300;border-radius:10px;padding:8px 12px;font-size:.82rem;margin-bottom:14px}
+  /* ---------- header ---------- */
+  /* top bar: kept as the first design (the student asked not to change it) */
+  header{background:#0F2C59;border-bottom:3px solid #D4AF37;color:#fff}
+  .top{max-width:1240px;margin:auto;display:flex;align-items:center;gap:12px;padding:10px 20px}
+  .top img{width:42px;height:42px;border-radius:50%}
+  .top .t1{font-weight:700;font-size:1.05rem}
+  .top .t2{font-size:.72rem;color:#f1d77a;letter-spacing:.5px}
+  .top .sp{flex:1}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;border-radius:10px;
+    padding:9px 15px;font-size:.88rem;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,box-shadow .15s,transform .05s;white-space:nowrap}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .btn-gold{background:var(--gold);color:var(--navy)}
+  .btn-gold:hover{background:#ffd24d;box-shadow:0 4px 14px rgba(244,196,48,.35)}
+  .btn-line{background:#fff;color:var(--ink);border-color:var(--line)}
+  .btn-line:hover{border-color:#cbd5e1;background:#fafbfc}
+  .btn-ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
+  .btn-ghost:hover{background:rgba(255,255,255,.2)}
+  .btn svg{width:16px;height:16px;flex:none}
 
-  /* dashboard */
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
-  .stat{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 4px 14px rgba(15,44,89,.07);border-top:4px solid var(--gold);cursor:pointer;text-align:left;font-family:inherit}
-  .stat.on{outline:2px solid var(--navy)}
-  .stat .ic{font-size:1.4rem}
-  .stat .n{font:700 1.9rem 'Poppins',sans-serif;color:var(--navy);line-height:1.2}
-  .stat .l{color:var(--muted);font-size:.86rem}
-  .stat .today{font-size:.78rem;color:#2e7d32;font-weight:600}
-  .bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-  .bar h2{margin:0;font-size:1.1rem;color:var(--navy);flex:1}
-  .bar input{padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;font:.9rem inherit;font-family:inherit;min-width:220px}
-  .bar .btn-gold{padding:9px 14px}
-  .updated{color:var(--muted);font-size:.78rem;margin-bottom:8px}
-  .tbl-wrap{background:#fff;border-radius:14px;box-shadow:0 4px 14px rgba(15,44,89,.07);overflow:auto;max-height:70vh}
-  table{border-collapse:collapse;width:100%;font-size:.86rem}
-  th{position:sticky;top:0;background:var(--navy);color:#fff;text-align:left;padding:10px 12px;white-space:nowrap;font-weight:600}
-  td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
-  td.long{white-space:normal;min-width:260px;max-width:420px}
-  tr:hover td{background:#f8f9fc}
-  .empty{padding:30px;text-align:center;color:var(--muted)}
-  .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:600;color:#fff}
-  .tag.wait{background:#ef6c00}.tag.done{background:#2e7d32}.tag.no{background:var(--red)}
-  @media (max-width:640px){
-    .stats{grid-template-columns:1fr 1fr 1fr;gap:8px}
-    .stat{padding:10px}
-    .stat .n{font-size:1.4rem}
-    .stat .l{font-size:.72rem}
+  main{max-width:1240px;margin:auto;padding:24px 20px 60px}
+
+  /* ---------- login ---------- */
+  .login{max-width:390px;margin:56px auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:32px 28px;box-shadow:var(--shadow);text-align:center}
+  .login img{width:84px;border-radius:50%}
+  .login h1{font-size:1.25rem;margin:12px 0 4px;color:var(--navy)}
+  .login p{color:var(--muted);font-size:.88rem;margin:0 0 20px}
+  .field{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:1rem;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+  .field:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft)}
+  .login .field{margin-bottom:12px}
+  .login .btn{width:100%;padding:12px}
+  .msg{min-height:1.3em;font-size:.86rem;color:var(--red);margin-top:12px}
+  .demo{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:12px;padding:9px 13px;font-size:.82rem;margin-bottom:16px;text-align:left}
+
+  /* ---------- stat cards ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}
+  .stat{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);
+    cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s;color:inherit}
+  .stat:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(10,25,47,.04),0 14px 30px rgba(10,25,47,.09)}
+  .stat.on{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft),var(--shadow)}
+  .stat.on::before{content:"";position:absolute;left:20px;right:20px;top:-1px;height:3px;border-radius:0 0 3px 3px;background:var(--gold)}
+  .stat .l{color:var(--muted);font-size:.86rem;font-weight:500}
+  .stat .n{font:700 2rem/1.15 'Poppins',sans-serif;color:var(--navy);margin:4px 0 8px;letter-spacing:-.5px}
+  .stat .badge-ic{flex:none;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:1.7rem}
+  .stat[data-k="members"] .badge-ic{background:rgba(244,196,48,.18)}
+  .stat[data-k="letters"] .badge-ic{background:rgba(59,130,246,.12)}
+  .stat[data-k="complaints"] .badge-ic{background:rgba(239,68,68,.11)}
+
+  /* ---------- pills ---------- */
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:.76rem;font-weight:600;line-height:1.5;white-space:nowrap}
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85}
+  .pill.plain::before{display:none}
+  .p-green{background:var(--green-bg);color:var(--green)}
+  .p-red{background:var(--red-bg);color:var(--red)}
+  .p-amber{background:var(--amber-bg);color:var(--amber)}
+  .p-blue{background:var(--blue-bg);color:var(--blue)}
+  .p-slate{background:var(--slate-bg);color:var(--slate)}
+  .p-rose{background:#FCE7F3;color:#9D174D}
+  .p-violet{background:#EDE9FE;color:#5B21B6}
+
+  /* ---------- toolbar ---------- */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line-2)}
+  .toolbar h2{margin:0;font-size:1.05rem;color:var(--navy);display:flex;align-items:center;gap:8px;flex:1;min-width:180px}
+  .toolbar h2 .count{font:600 .78rem 'Poppins',sans-serif;color:var(--muted);background:var(--slate-bg);border-radius:999px;padding:2px 9px}
+  .search{position:relative;flex:0 1 260px}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:#94a3b8;pointer-events:none}
+  .search .field{padding:9px 12px 9px 36px;font-size:.88rem;border-radius:10px}
+  select.field{padding:9px 32px 9px 12px;font-size:.88rem;border-radius:10px;width:auto;cursor:pointer;appearance:none;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 11px center}
+  .updated{padding:8px 18px;color:var(--muted);font-size:.76rem;border-bottom:1px solid var(--line-2);background:#FBFCFD}
+
+  /* ---------- table ---------- */
+  .tbl-wrap{overflow-x:auto}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-size:.86rem}
+  th{position:sticky;top:0;z-index:2;background:#F8FAFC;color:var(--slate);text-align:left;padding:11px 14px;white-space:nowrap;
+    font-size:.76rem;font-weight:600;letter-spacing:.2px;border-bottom:1px solid var(--line)}
+  td{padding:12px 14px;border-bottom:1px solid var(--line-2);vertical-align:middle;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+  tbody tr{transition:background .12s}
+  tbody tr:hover td{background:#F8FAFF}
+  tbody tr:last-child td{border-bottom:0}
+  td.id{font:600 .82rem 'Poppins',sans-serif;color:var(--navy)}
+  td.when{color:var(--muted);font-size:.8rem}
+  td.long{white-space:normal;min-width:240px;max-width:320px}
+  td.long .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.55}
+  td.act{text-align:right;position:sticky;right:0;background:#fff;box-shadow:-8px 0 12px -10px rgba(10,25,47,.18)}
+  tbody tr:hover td.act{background:#F8FAFF}
+  th.act{position:sticky;right:0;z-index:3;text-align:right}
+  .view{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px;padding:6px 11px;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .15s}
+  .view:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .empty{padding:48px 20px;text-align:center;color:var(--muted)}
+  .empty .big{font-size:2rem;margin-bottom:6px}
+  /* wide screens: let the header stick to the page while scrolling (no inner scrollbar) */
+  @media (min-width:1180px){ .tbl-wrap{overflow:visible} }
+
+  /* ---------- pagination ---------- */
+  .pager{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;border-top:1px solid var(--line-2);flex-wrap:wrap}
+  .pager .info{color:var(--muted);font-size:.82rem}
+  .pager .nav{display:flex;align-items:center;gap:8px}
+  .pager .page{font:600 .82rem 'Poppins',sans-serif;color:var(--slate);padding:0 6px}
+  .pager .btn{padding:7px 12px;font-size:.82rem}
+  .pager .btn:disabled{opacity:.4;cursor:not-allowed}
+
+  /* ---------- modal ---------- */
+  .modal{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:rgba(10,25,47,.55);backdrop-filter:blur(3px);
+    opacity:0;pointer-events:none;transition:opacity .18s}
+  .modal.open{opacity:1;pointer-events:auto}
+  .sheet{width:100%;max-width:580px;max-height:calc(100vh - 40px);overflow:auto;background:#fff;border-radius:20px;box-shadow:0 24px 60px rgba(10,25,47,.35);
+    transform:translateY(10px) scale(.98);transition:transform .2s}
+  .modal.open .sheet{transform:none}
+  .sheet-head{position:sticky;top:0;z-index:5;background:linear-gradient(120deg,var(--navy),var(--navy-2));color:#fff;padding:18px 22px;display:flex;align-items:center;gap:12px;border-bottom:2px solid var(--gold)}
+  .sheet-head .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:1.4rem;background:rgba(255,255,255,.1)}
+  .sheet-head .k{font-size:.78rem;color:rgba(255,255,255,.65)}
+  .sheet-head .t{font:700 1.15rem 'Poppins','Kantumruy Pro',sans-serif;color:var(--gold)}
+  .sheet-head .x{margin-left:auto;background:rgba(255,255,255,.1);border:0;color:#fff;width:36px;height:36px;border-radius:10px;font-size:1.2rem;cursor:pointer}
+  .sheet-head .x:hover{background:rgba(255,255,255,.2)}
+  .card-preview{position:relative;margin:18px 22px 4px;border-radius:14px;background:#F8FAFC;border:1px solid var(--line-2);overflow:hidden}
+  .card-preview iframe{display:block;width:100%;border:0;background:transparent;position:relative;z-index:1}
+  .card-preview .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.86rem}
+  .card-preview .note{padding:0 12px 10px;color:var(--muted);font-size:.74rem;text-align:center;position:relative;z-index:1}
+  .details{padding:8px 22px 22px;margin:0}
+  .details .row{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+  .details .row:last-child{border-bottom:0}
+  .details dt{color:var(--muted);font-size:.84rem}
+  .details dd{margin:0;font-weight:500;word-break:break-word;white-space:pre-wrap;line-height:1.6}
+
+  /* ---------- small screens ---------- */
+  @media (max-width:760px){
+    main{padding:16px 12px 40px}
+    .top{padding:10px 14px}
     .top .t2{display:none}
-    .bar input{min-width:0;flex:1}
+    .stats{grid-template-columns:1fr;gap:10px}
+    .stat{padding:14px 16px}
+    .stat .n{font-size:1.6rem;margin:2px 0 6px}
+    .stat .badge-ic{width:48px;height:48px;font-size:1.4rem}
+    .toolbar{padding:14px}
+    .toolbar h2{flex-basis:100%}
+    .search{flex:1 1 100%}
+    .toolbar select.field{flex:1}
+    .toolbar .btn{flex:1}
+    .details .row{grid-template-columns:1fr;gap:2px}
+    .pager{justify-content:center}
   }
 </style>
 </head>
@@ -85,7 +186,7 @@
     <h1>🔒 ទំព័រ Admin</h1>
     <p>សម្រាប់តែអ្នកគ្រប់គ្រងប៉ុណ្ណោះ</p>
     <div class="demo hidden" id="demoNote">⚠️ របៀបសាកល្បង: មិនទាន់ភ្ជាប់ ADMIN_API ទេ ទិន្នន័យខាងក្រោមជាឧទាហរណ៍។ វាយលេខសម្ងាត់អ្វីក៏បាន។</div>
-    <input type="password" id="pw" placeholder="លេខសម្ងាត់" autocomplete="current-password" required>
+    <input class="field" type="password" id="pw" placeholder="លេខសម្ងាត់" autocomplete="current-password" required>
     <button class="btn btn-gold" id="loginBtn" type="submit">ចូល</button>
     <div class="msg" id="loginMsg"></div>
   </form>
@@ -94,26 +195,56 @@
   <section class="hidden" id="dash">
     <div class="demo hidden" id="demoNote2">⚠️ របៀបសាកល្បង: ទិន្នន័យទាំងនេះជាឧទាហរណ៍ មិនមែនពី Google Sheet ពិតទេ។</div>
     <div class="stats" id="stats"></div>
-    <div class="bar">
-      <h2 id="tblTitle"></h2>
-      <input type="search" id="q" placeholder="🔎 ស្វែងរក...">
-      <button class="btn btn-gold" id="reload" type="button">🔄 ទាញថ្មី</button>
+
+    <div class="panel">
+      <div class="toolbar">
+        <h2 id="tblTitle"></h2>
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="field" type="search" id="q" placeholder="ស្វែងរក..." aria-label="ស្វែងរក">
+        </label>
+        <select class="field hidden" id="filter" aria-label="តម្រង"></select>
+        <button class="btn btn-line" id="reload" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg><span>ទាញថ្មី</span>
+        </button>
+        <button class="btn btn-gold" id="export" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>Export CSV</span>
+        </button>
+      </div>
+      <div class="updated" id="updated"></div>
+      <div class="tbl-wrap"><table id="tbl"></table></div>
+      <div class="pager" id="pager"></div>
     </div>
-    <div class="updated" id="updated"></div>
-    <div class="tbl-wrap"><table id="tbl"></table></div>
   </section>
 </main>
+
+<!-- details popup -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="sheet-head">
+      <div class="ic" id="mIc"></div>
+      <div><div class="k" id="mKind"></div><div class="t" id="mTitle"></div></div>
+      <button class="x" id="mClose" type="button" aria-label="បិទ">✕</button>
+    </div>
+    <div class="card-preview hidden" id="mCard"></div>
+    <dl class="details" id="mBody"></dl>
+  </div>
+</div>
 
 <script>
   /* Web app link of admin-db.gs. Empty = demo mode with example data. */
   const ADMIN_API = 'https://script.google.com/macros/s/AKfycby9NYMffT2WSrMmBAj_rX9N3DFqG5XB55bXxS-x7NP8Rq2NW_j9QoQZp6LWdgFkwUqAuQ/exec';
+  const PAGE_SIZE = 20;
 
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const KINDS = {
-    members:    { ic: '🪪', label: 'សមាជិក',        title: 'បញ្ជីសមាជិក' },
-    letters:    { ic: '📝', label: 'លិខិតសុំច្បាប់',  title: 'បញ្ជីលិខិតសុំច្បាប់' },
-    complaints: { ic: '⚖️', label: 'ពាក្យបណ្តឹង',     title: 'បញ្ជីពាក្យបណ្តឹង' }
+    members:    { ic: '🪪', label: 'សមាជិក',        title: 'បញ្ជីសមាជិក',        file: 'members',
+                  cols: ['Member ID', 'Registered At', 'Name', 'Sex', 'Age', 'Who', 'Fear Level'] },
+    letters:    { ic: '📝', label: 'លិខិតសុំច្បាប់',  title: 'បញ្ជីលិខិតសុំច្បាប់',  file: 'letters',
+                  cols: ['Letter No', 'Made At', 'Man', 'Wife / Girlfriend', 'Purpose', 'Return Time'] },
+    complaints: { ic: '⚖️', label: 'ពាក្យបណ្តឹង',     title: 'បញ្ជីពាក្យបណ្តឹង',     file: 'complaints',
+                  cols: ['Case No', 'Received At', 'Plaintiff', 'Category', 'Urgency', 'Story', 'Status'] }
   };
   // Khmer names for the Sheet columns
   const COLS = {
@@ -124,10 +255,20 @@
     'Case No': 'លេខបណ្តឹង', 'Received At': 'ទទួលនៅ', 'Plaintiff': 'ដើមបណ្តឹង', 'Category': 'បញ្ហា', 'Urgency': 'ភាពបន្ទាន់',
     'Story': 'រឿងរ៉ាវ', 'Public Post OK': 'អនុញ្ញាតផ្សាយ', 'Status': 'ស្ថានភាព'
   };
-  const LONG_COLS = ['Story', 'Purpose'];
+  const LONG_COLS = ['Story', 'Purpose', 'Category'];
+  const ID_COLS = ['Member ID', 'Letter No', 'Case No'];
+  const WHEN_COLS = ['Registered At', 'Made At', 'Received At'];
+  // urgency filter (complaints)
+  const URGENCY_FILTERS = [
+    { v: '',        t: 'ភាពបន្ទាន់: ទាំងអស់' },
+    { v: 'sos',     t: '🔴 អាសន្នបំផុត (SOS)', test: s => /sos|អាសន្ន/i.test(s) },
+    { v: 'serious', t: '🟠 ធ្ងន់ធ្ងរ',          test: s => /ធ្ងន់ធ្ងរ|serious/i.test(s) },
+    { v: 'normal',  t: '🔵 ធម្មតា',            test: s => /ធម្មតា|normal/i.test(s) }
+  ];
 
-  let data = null, kind = 'members', password = '';
+  let data = null, kind = 'members', password = '', page = 1, viewRows = [];
 
+  /* ================= data loading (unchanged logic) ================= */
   async function load(pw) {
     if (!ADMIN_API) { await new Promise(r => setTimeout(r, 400)); return demoData(); }
     const res = await fetch(ADMIN_API, { method: 'POST', body: JSON.stringify({ password: pw }) });   // plain text body = no CORS pre-check
@@ -161,19 +302,23 @@
   });
 
   $('#reload').addEventListener('click', async () => {
-    const b = $('#reload'); b.disabled = true; b.textContent = '⏳';
-    try { const d = await load(password); if (d.ok) show(d); else $('#logout').click(); }
+    const b = $('#reload'), t = b.querySelector('span'); b.disabled = true; t.textContent = 'កំពុងទាញ...';
+    try { const d = await load(password); if (d.ok) show(d, true); else $('#logout').click(); }
     catch { alert('ភ្ជាប់មិនបាន។ សូមពិនិត្យ internet។'); }
-    finally { b.disabled = false; b.textContent = '🔄 ទាញថ្មី'; }
+    finally { b.disabled = false; t.textContent = 'ទាញថ្មី'; }
   });
 
-  $('#q').addEventListener('input', renderTable);
+  /* ================= dashboard ================= */
+  $('#q').addEventListener('input', () => { page = 1; renderTable(); });
+  $('#filter').addEventListener('change', () => { page = 1; renderTable(); });
+  $('#export').addEventListener('click', exportCsv);
 
-  function show(d) {
+  function show(d, keepView) {
     data = d;
     $('#loginForm').classList.add('hidden'); $('#dash').classList.remove('hidden'); $('#logout').classList.remove('hidden');
-    $('#updated').textContent = 'ទាញទិន្នន័យនៅ ' + (d.at || '');
-    renderStats(); renderTable();
+    $('#updated').textContent = 'ទាញទិន្នន័យចុងក្រោយ: ' + (d.at || '');
+    if (!keepView) page = 1;
+    renderStats(); setupFilter(); renderTable();
   }
 
   // today in Cambodia time, like "2026-12-17"
@@ -183,54 +328,192 @@
     $('#stats').innerHTML = Object.keys(KINDS).map(k => {
       const t = data[k] || { rows: [] };
       const nToday = t.rows.filter(r => String(r[1]).startsWith(today())).length;
+      const pill = t.error ? '<span class="pill p-red">បើក Sheet មិនបាន</span>'
+        : `<span class="pill ${nToday ? 'p-green' : 'p-slate'}">+${nToday} ថ្ងៃនេះ</span>`;
       return `<button type="button" class="stat ${k === kind ? 'on' : ''}" data-k="${k}">
-        <div class="ic">${KINDS[k].ic}</div>
-        <div class="n">${t.rows.length.toLocaleString()}</div>
-        <div class="l">${KINDS[k].label}</div>
-        <div class="today">${t.error ? '⚠️ បើក Sheet មិនបាន' : '+' + nToday + ' ថ្ងៃនេះ'}</div>
+        <div><div class="l">${KINDS[k].label}</div><div class="n">${t.rows.length.toLocaleString()}</div>${pill}</div>
+        <div class="badge-ic" aria-hidden="true">${KINDS[k].ic}</div>
       </button>`;
     }).join('');
-    document.querySelectorAll('.stat').forEach(b => b.addEventListener('click', () => { kind = b.dataset.k; $('#q').value = ''; renderStats(); renderTable(); }));
+    document.querySelectorAll('.stat').forEach(b => b.addEventListener('click', () => {
+      if (kind === b.dataset.k) return;
+      kind = b.dataset.k; page = 1; $('#q').value = '';
+      renderStats(); setupFilter(); renderTable();
+    }));
   }
 
-  function cell(h, v) {
-    if (h === 'Status') {
-      const s = String(v || '').trim();
-      const cls = /បានដោះស្រាយ|done|solved/i.test(s) ? 'done' : /បដិសេធ|reject/i.test(s) ? 'no' : 'wait';
-      return `<td><span class="tag ${cls}">${esc(s || 'កំពុងចាត់ការ')}</span></td>`;
-    }
-    return `<td class="${LONG_COLS.includes(h) ? 'long' : ''}">${esc(v)}</td>`;
+  function setupFilter() {
+    const f = $('#filter');
+    if (kind !== 'complaints') { f.classList.add('hidden'); f.value = ''; return; }
+    if (!f.options.length) f.innerHTML = URGENCY_FILTERS.map(o => `<option value="${o.v}">${o.t}</option>`).join('');
+    f.classList.remove('hidden');
+  }
+
+  /* ---------- pills ---------- */
+  function urgencyPill(v) {
+    const s = String(v || '').trim();
+    if (!s) return '';
+    const cls = /sos|អាសន្ន/i.test(s) ? 'p-red' : /ធ្ងន់ធ្ងរ|serious/i.test(s) ? 'p-amber' : /ធម្មតា|normal/i.test(s) ? 'p-blue' : 'p-slate';
+    return `<span class="pill ${cls}">${esc(s)}</span>`;
+  }
+  function statusPill(v) {
+    const s = String(v || '').trim();
+    const cls = /បានដោះស្រាយ|done|solved/i.test(s) ? 'p-green' : /បដិសេធ|reject/i.test(s) ? 'p-red' : 'p-amber';
+    return `<span class="pill ${cls}">${esc(s || 'កំពុងចាត់ការ')}</span>`;
+  }
+  function whoPill(v) {
+    const s = String(v || '').trim();
+    if (!s) return '';
+    const map = { wife: ['p-rose', 'ប្រពន្ធ'], girlfriend: ['p-violet', 'សង្សារ'], single: ['p-slate', 'អត់មានគូ'] };
+    const m = map[s.toLowerCase()];
+    return m ? `<span class="pill plain ${m[0]}">${m[1]}</span>` : `<span class="pill plain p-slate">${esc(s)}</span>`;
+  }
+  function yesNoPill(v) {
+    const s = String(v || '').trim();
+    if (/^(yes|true|បាទ|ចាស|អនុញ្ញាត)$/i.test(s)) return '<span class="pill p-green">អនុញ្ញាត</span>';
+    if (/^(no|false|ទេ)$/i.test(s)) return '<span class="pill p-slate">មិនអនុញ្ញាត</span>';
+    return esc(s);
+  }
+  function fancy(h, v) {                                               // value as HTML (with pills)
+    if (h === 'Urgency') return urgencyPill(v);
+    if (h === 'Status') return statusPill(v);
+    if (h === 'Who') return whoPill(v);
+    if (h === 'Public Post OK') return yesNoPill(v);
+    return esc(v);
+  }
+
+  /* ---------- table ---------- */
+  function filteredRows() {
+    const t = data[kind] || { headers: [], rows: [] };
+    const q = $('#q').value.trim().toLowerCase();
+    const fv = kind === 'complaints' ? $('#filter').value : '';
+    const fTest = (URGENCY_FILTERS.find(o => o.v === fv) || {}).test;
+    const ui = t.headers.indexOf('Urgency');
+    return t.rows.map((r, i) => ({ r, i })).reverse()                  // newest first, keep the real row number
+      .filter(({ r }) => !q || r.join(' ').toLowerCase().includes(q))
+      .filter(({ r }) => !fTest || ui < 0 || fTest(String(r[ui] || '')));
   }
 
   function renderTable() {
     const t = data[kind] || { headers: [], rows: [] };
-    const q = $('#q').value.trim().toLowerCase();
-    const rows = t.rows.slice().reverse()                                     // newest first
-      .filter(r => !q || r.join(' ').toLowerCase().includes(q));
-    $('#tblTitle').textContent = `${KINDS[kind].ic} ${KINDS[kind].title} (${rows.length})`;
-    if (!t.headers.length || !rows.length) {
-      $('#tbl').innerHTML = `<tr><td class="empty">${q ? 'រកមិនឃើញ' : 'មិនទាន់មានទិន្នន័យ'}</td></tr>`;
+    viewRows = filteredRows();
+    const pages = Math.max(1, Math.ceil(viewRows.length / PAGE_SIZE));
+    page = Math.min(Math.max(1, page), pages);
+    const start = (page - 1) * PAGE_SIZE, slice = viewRows.slice(start, start + PAGE_SIZE);
+
+    $('#tblTitle').innerHTML = `${KINDS[kind].ic} ${KINDS[kind].title} <span class="count">${viewRows.length.toLocaleString()}</span>`;
+    $('#export').disabled = !viewRows.length;
+
+    if (!t.headers.length || !slice.length) {
+      const searching = $('#q').value.trim() || $('#filter').value;
+      $('#tbl').innerHTML = `<tbody><tr><td class="empty" style="max-width:none">
+        <div class="big">${searching ? '🔍' : '📭'}</div>${t.error ? 'បើក Google Sheet មិនបាន' : searching ? 'រកមិនឃើញ' : 'មិនទាន់មានទិន្នន័យ'}</td></tr></tbody>`;
+      $('#pager').innerHTML = '';
       return;
     }
+
+    // columns shown in the table (everything is still in the details popup)
+    const show = KINDS[kind].cols.filter(h => t.headers.includes(h));
+    const cols = (show.length ? show : t.headers).map(h => ({ h, i: t.headers.indexOf(h) }));
+
     $('#tbl').innerHTML =
-      '<thead><tr>' + t.headers.map(h => `<th>${esc(COLS[h] || h)}</th>`).join('') + '</tr></thead><tbody>' +
-      rows.map(r => '<tr>' + t.headers.map((h, i) => cell(h, r[i])).join('') + '</tr>').join('') + '</tbody>';
+      '<thead><tr>' + cols.map(c => `<th>${esc(COLS[c.h] || c.h)}</th>`).join('') + '<th class="act">សកម្មភាព</th></tr></thead><tbody>' +
+      slice.map(({ r, i }) => '<tr>' + cols.map(c => {
+        const v = r[c.i];
+        if (LONG_COLS.includes(c.h)) return `<td class="long" title="${esc(v)}"><div class="clamp">${esc(v)}</div></td>`;
+        const cls = ID_COLS.includes(c.h) ? 'id' : WHEN_COLS.includes(c.h) ? 'when' : '';
+        return `<td class="${cls}" title="${esc(v)}">${fancy(c.h, v)}</td>`;
+      }).join('') + `<td class="act"><button class="view" type="button" data-row="${i}">មើលលម្អិត</button></td></tr>`).join('') +
+      '</tbody>';
+
+    const end = start + slice.length;
+    $('#pager').innerHTML = `
+      <div class="info">បង្ហាញ ${(start + 1).toLocaleString()}–${end.toLocaleString()} នៃ ${viewRows.length.toLocaleString()}</div>
+      <div class="nav">
+        <button class="btn btn-line" type="button" data-go="-1" ${page <= 1 ? 'disabled' : ''}>‹ មុន</button>
+        <span class="page">${page} / ${pages}</span>
+        <button class="btn btn-line" type="button" data-go="1" ${page >= pages ? 'disabled' : ''}>បន្ទាប់ ›</button>
+      </div>`;
   }
 
+  $('#pager').addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b || b.disabled) return;
+    page += +b.dataset.go; renderTable();
+    $('.panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('#tbl').addEventListener('click', e => {
+    const b = e.target.closest('.view'); if (b) openDetails(+b.dataset.row);
+  });
+
+  /* ---------- details popup ---------- */
+  function openDetails(rowIndex) {
+    const t = data[kind], r = t.rows[rowIndex]; if (!r) return;
+    const idCol = t.headers.findIndex(h => ID_COLS.includes(h));
+    $('#mIc').textContent = KINDS[kind].ic;
+    $('#mKind').textContent = KINDS[kind].label;
+    $('#mTitle').textContent = idCol >= 0 ? r[idCol] : '#' + (rowIndex + 1);
+    $('#mBody').innerHTML = t.headers.map((h, i) => (h === t.headers[idCol]) ? '' :
+      `<div class="row"><dt>${esc(COLS[h] || h)}</dt><dd>${(h === 'Status' || String(r[i] ?? '').trim()) ? fancy(h, r[i]) : '<span style="color:#94a3b8">—</span>'}</dd></div>`).join('');
+    const m = $('#modal'); m.classList.add('open'); m.setAttribute('aria-hidden', 'false');
+    showCard(kind === 'members' && idCol >= 0 ? String(r[idCol]) : '');
+    $('#mClose').focus();
+  }
+  // the member card, drawn by the website itself (index.html?verify=ID&embed=card) — no photo: photos are not saved
+  function showCard(id) {
+    const box = $('#mCard');
+    if (!id || !ADMIN_API) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    box.classList.remove('hidden');
+    box.innerHTML = '<div class="loading">⏳ កំពុងបង្ហាញកាត...</div><iframe title="កាតសមាជិក" scrolling="no"></iframe>' +
+      '<div class="note">រូបថតមិនត្រូវបានរក្សាទុកទេ ដូច្នេះកាតបង្ហាញរូបស្រមោល</div>';
+    const f = box.querySelector('iframe');
+    const w = box.clientWidth, cardW = Math.min(460, w - 24);
+    f.style.height = Math.ceil(cardW / 1.586 + 42) + 'px';           // card shape is 1.586 : 1
+    const sheet = box.closest('.sheet'), keepTop = () => { sheet.scrollTop = 0; };
+    f.addEventListener('load', () => { keepTop(); setTimeout(keepTop, 400); setTimeout(keepTop, 1500); });   // the card page may scroll the popup when it opens
+    f.src = 'index.html?verify=' + encodeURIComponent(id) + '&embed=card';
+  }
+  function closeDetails() { const m = $('#modal'); m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); showCard(''); }
+  $('#mClose').addEventListener('click', closeDetails);
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeDetails(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetails(); });
+
+  /* ---------- Export CSV (what you see now: search + filter, all pages) ---------- */
+  function exportCsv() {
+    const t = data[kind]; if (!t || !viewRows.length) return;
+    const cell = v => {
+      let s = String(v ?? '');
+      if (/^[=+\-@]/.test(s)) s = "'" + s;                           // stop Excel from running text as a formula
+      return '"' + s.replace(/"/g, '""') + '"';
+    };
+    const lines = [t.headers.map(h => cell(COLS[h] || h)).join(',')]
+      .concat(viewRows.map(({ r }) => t.headers.map((h, i) => cell(r[i])).join(',')));
+    const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });   // ﻿ = Khmer shows right in Excel
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `MRO-${KINDS[kind].file}-${today()}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  /* ---------- demo data (only when ADMIN_API is empty) ---------- */
   function demoData() {
     const d = today();
+    const names = ['សុខ ដារា', 'ចាន់ វិចិត្រ', 'លី សុភា', 'ហេង រតនា', 'កែវ សំណាង', 'ម៉ៅ ពិសិដ្ឋ', 'នួន វណ្ណា', 'ស៊ុន ចន្ទា'];
+    const who = ['Wife', 'Girlfriend', 'Single'], fear = ['ខ្លាចខ្លាំង', 'ខ្លាចមធ្យម', 'សេរីភាព'];
+    const urg = ['ធម្មតា', 'ធ្ងន់ធ្ងរ', 'អាសន្នបំផុត (SOS)'], st = ['', 'បានដោះស្រាយ', 'បានបដិសេធ', 'កំពុងចាត់ការ'];
+    const when = i => i > 40 ? d + ' 0' + (i % 9) + ':1' + (i % 6) : '2026-12-' + String(1 + (i % 16)).padStart(2, '0') + ' 1' + (i % 9) + ':0' + (i % 6);
+    const pad = n => String(n).padStart(4, '0');
     return {
       ok: true, at: d + ' 09:30',
       members: { headers: ['Member ID', 'Registered At', 'Name', 'Sex', 'Age', 'Who', 'Level Key', 'Fear Level', 'Issued Date'],
-        rows: [['MRO-0001', '2026-11-30 10:12', 'សុខ ដារា', 'ប្រុស', '28', 'Wife', '3', 'ខ្លាចខ្លាំង', '30/11/2026'],
-               ['MRO-0002', '2026-12-01 14:40', 'ចាន់ វិចិត្រ', 'ប្រុស', '24', 'Girlfriend', '2', 'ខ្លាចមធ្យម', '01/12/2026'],
-               ['MRO-0003', d + ' 08:05', 'លី សុភា', 'ប្រុស', '31', 'Single', 's', 'សេរីភាព', d]] },
+        rows: Array.from({ length: 45 }, (_, i) => ['MRO-' + pad(i + 1), when(i), names[i % 8], 'ប្រុស', String(20 + i % 20), who[i % 3], who[i % 3] === 'Single' ? 's' : String(1 + i % 3), fear[i % 3], d]) },
       letters: { headers: ['Letter No', 'Made At', 'Man', 'Wife / Girlfriend', 'Purpose', 'Return Time', 'Date'],
-        rows: [['PRL-0001', '2026-12-02 19:20', 'សុខ ដារា', 'ស្រីនាង', 'ទៅមើលបាល់ជាមួយមិត្តភក្តិ', 'ម៉ោង ១០ យប់', '02/12/2026'],
-               ['PRL-0002', d + ' 07:45', 'ចាន់ វិចិត្រ', 'ស្រីពៅ', 'ទៅញ៉ាំកាហ្វេ', 'ម៉ោង ៩ យប់', d]] },
+        rows: Array.from({ length: 23 }, (_, i) => ['PRL-' + pad(i + 1), when(i * 2), names[i % 8], 'ស្រីនាង', i % 2 ? 'ទៅញ៉ាំកាហ្វេជាមួយមិត្តភក្តិនៅផ្សារថ្មី ហើយមើលបាល់ដល់ម៉ោង ១០ យប់' : 'ទៅមើលបាល់', 'ម៉ោង ' + (8 + i % 4) + ' យប់', d]) },
       complaints: { headers: ['Case No', 'Received At', 'Plaintiff', 'Category', 'Urgency', 'Story', 'Public Post OK', 'Date', 'Status'],
-        rows: [['CASE-0001', '2026-12-01 11:00', 'អនាមិក', 'ត្រូវគេដណ្តើម Remote TV', 'បន្ទាន់', 'ប្រពន្ធយក remote ទៅមើលរឿងភាគរហូត ខ្ញុំអត់បានមើលបាល់សោះ។', 'Yes', '01/12/2026', 'បានដោះស្រាយ'],
-               ['CASE-0002', '2026-12-02 16:30', 'វណ្ណា', 'លុយហោប៉ៅ', 'ធម្មតា', 'លុយហោប៉ៅមួយខែ ត្រូវគេកាត់ពាក់កណ្តាល។', 'No', '02/12/2026', '']] }
+        rows: Array.from({ length: 31 }, (_, i) => ['CASE-' + pad(i + 1), when(i + 10), i % 3 ? names[i % 8] : 'អនាមិក',
+          ['ត្រូវគេដណ្តើម Remote TV', 'លុយហោប៉ៅត្រូវកាត់', 'ហាមចេញទៅលេងជាមួយមិត្ត'][i % 3], urg[i % 3],
+          'ប្រពន្ធយក remote ទៅមើលរឿងភាគរហូតដល់ម៉ោង ១១ យប់ ខ្ញុំអត់បានមើលបាល់សោះ។ ពេលខ្ញុំសុំមើលបន្តិច ត្រូវកាត់លុយហោប៉ៅ ៣ ថ្ងៃទៀត។',
+          i % 2 ? 'Yes' : 'No', d, st[i % 4]]) }
     };
   }
 
