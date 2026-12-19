@@ -2362,6 +2362,9 @@
    Messages go to chat-db.gs (Google Sheet "MRO Chats"); the admin answers from admin.html.
    CHAT_API empty = demo mode (messages stay in this browser, with a test answer). */
 (() => {
+  // true = chat bubble shows on the website, false = chat is switched off (hidden)
+  const CHAT_ON = false;
+  if (!CHAT_ON) { ['chatFab', 'chatBox', 'chatTip'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); }); return; }
   const CHAT_API = 'https://script.google.com/macros/s/AKfycbxfly_4hbxYRQsMOKuoskzpM4vmNOjst32nangEsbi1F3cP1n7LGw4CQ9756h-mNeNX/exec';
   const $ = s => document.querySelector(s);
   const fab = $('#chatFab'), box = $('#chatBox'), body = $('#chatBody'), form = $('#chatForm'), text = $('#chatText'), send = $('#chatSend');
