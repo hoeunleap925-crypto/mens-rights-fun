@@ -230,6 +230,12 @@
   body.staff-mode .staff-only{display:inline-flex!important}
   body.staff-mode .admin-only, body.staff-mode #stats, body.staff-mode #homeHello, body.staff-mode #homePanel,
   body.staff-mode #tablePanel, body.staff-mode #teamPanel, body.staff-mode #chatDel, body.staff-mode #reload{display:none!important}
+  body.chat-admin .admin-only, body.chat-admin #stats, body.chat-admin #homeHello, body.chat-admin #homePanel,
+  body.chat-admin #tablePanel, body.chat-admin #teamPanel, body.chat-admin #reload{display:none!important}
+  body.chat-admin .staff-only{display:inline-flex!important}
+  /* the chat page login looks a little different: navy top band */
+  body.chat-page .login{border-top:5px solid var(--gold)}
+  body.chat-page .login h1{color:var(--navy)}
   .staff input[readonly]{background:var(--slate-bg);color:var(--navy);font-weight:700;cursor:default}
   body.view-team #stats, body.view-team #tablePanel, body.view-team .chat-panel{display:none}
   body:not(.view-team) #teamPanel{display:none}
@@ -282,6 +288,8 @@
   .inbox .nm{font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;gap:6px}
   .inbox .nm small{font-weight:400;color:#94a3b8;font-size:.72rem;white-space:nowrap}
   .inbox .last{display:block;font-size:.82rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .snd-btn{margin-right:8px}
+  .snd-btn.off{opacity:.6}
   .inbox .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
   .inbox .tag{font-size:.68rem;font-weight:600;border-radius:999px;padding:1px 8px;line-height:1.6;white-space:nowrap}
   .inbox .t-new{background:#FEE2E2;color:#B91C1C}
@@ -336,7 +344,7 @@
 <header>
   <div class="top">
     <img src="logo-web.png?v=3" alt="">
-    <div><div class="t1">អង្គការសិទ្ធិបុរស · Admin</div><div class="t2">MEN'S RIGHTS ORGANIZATION</div></div>
+    <div><div class="t1" id="brandT1">អង្គការសិទ្ធិបុរស · Admin</div><div class="t2">MEN'S RIGHTS ORGANIZATION</div></div>
     <div class="sp"></div>
     <button class="btn btn-ghost hidden" id="logout" type="button">ចាកចេញ</button>
     <button class="side-btn" id="sideBtn" type="button" aria-label="ម៉ឺនុយ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
@@ -372,8 +380,8 @@
   <!-- login -->
   <form class="login" id="loginForm">
     <img src="logo-web.png?v=3" alt="">
-    <h1>🔒 ទំព័រ Admin</h1>
-    <p>សម្រាប់តែអ្នកគ្រប់គ្រងប៉ុណ្ណោះ</p>
+    <h1 id="loginTitle">🔒 ទំព័រ Admin</h1>
+    <p id="loginSub">សម្រាប់តែអ្នកគ្រប់គ្រងប៉ុណ្ណោះ</p>
     <div class="demo hidden" id="demoNote">⚠️ របៀបសាកល្បង: មិនទាន់ភ្ជាប់ ADMIN_API ទេ ទិន្នន័យខាងក្រោមជាឧទាហរណ៍។ វាយលេខសម្ងាត់អ្វីក៏បាន។</div>
     <div class="pw-wrap">
       <input class="field" type="password" id="pw" placeholder="លេខសម្ងាត់" autocomplete="current-password" required>
@@ -422,7 +430,7 @@
       <div class="toolbar">
         <h2 id="chatTitle">💬 ឆាតពីអ្នកចូលមើល</h2>
         <label class="staff">👤 ឈ្មោះអ្នក: <input class="field" id="staffName" maxlength="30" placeholder="ឧ. ដារា" autocomplete="nickname"></label>
-        <button class="btn btn-line" id="chatReload" type="button">
+        <button class="btn btn-line snd-btn" id="chatSound" type="button" title="សម្លេងពេលមានសារថ្មី">🔔 សម្លេង</button><button class="btn btn-line" id="chatReload" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg><span>ទាញថ្មី</span>
         </button>
       </div>
@@ -536,13 +544,25 @@
     } catch {}                                          // chat script not reachable: try the admin data
     return load(pw);
   }
-  function showStaff(name) {
-    staffMode = true;
+  /* The chat page (www.mrocambodia.site/chat — vercel.json sends it to this same file, or admin.html?chat):
+     its own login "Admin តបឆាត". Whoever logs in there (team member OR admin) sees only the chat. */
+  const CHAT_PAGE = /\/chat\/?$/.test(location.pathname) || new URLSearchParams(location.search).has('chat');
+  if (CHAT_PAGE) {
+    document.title = 'Admin តបឆាត · អង្គការសិទ្ធិបុរស';
+    document.body.classList.add('chat-page');
+    $('#loginTitle').textContent = '💬 Admin តបឆាត';
+    $('#loginSub').textContent = 'សម្រាប់ក្រុមការងារឆ្លើយតបឆាតជាមួយភ្ញៀវ';
+    $('#brandT1').textContent = 'អង្គការសិទ្ធិបុរស · Admin តបឆាត';
+    $('#loginBtn').textContent = 'ចូលឆាត';
+  }
+  function showStaff(name, isAdmin) {
+    staffMode = !isAdmin;
     data = { members: { headers: [], rows: [] }, letters: { headers: [], rows: [] }, complaints: { headers: [], rows: [] } };
     $('#loginForm').classList.add('hidden'); $('#dash').classList.remove('hidden'); $('#logout').classList.remove('hidden');
     document.body.classList.add('in', 'staff-mode');
-    $('#sideRibbon').textContent = 'TEAM'; $('#sideWho').textContent = name;
-    $('#staffName').value = name; $('#staffName').readOnly = true;   // always answers under their own name
+    $('#sideRibbon').textContent = isAdmin ? 'ADMIN' : 'TEAM'; $('#sideWho').textContent = isAdmin ? 'អ្នកគ្រប់គ្រង' : name;
+    if (isAdmin) document.body.classList.add('chat-admin');    // the owner on the chat page: may delete chats, writes any name
+    else { $('#staffName').value = name; $('#staffName').readOnly = true; }   // a team member always answers under their own name
     setView('chat'); startChat();
   }
 
@@ -554,7 +574,7 @@
       if (!d.ok) throw new Error(ERRORS[d.error] || 'មានបញ្ហា: ' + d.error);
       password = $('#pw').value; $('#pw').value = ''; $('#pw').type = 'password'; $('#pwEye').classList.remove('on');
       try { sessionStorage.setItem('mroAdmin', password); } catch {}    // stays only until this tab is closed
-      if (d.staff) showStaff(d.staff); else show(d);
+      if (d.staff) showStaff(d.staff); else if (CHAT_PAGE) showStaff('', true); else show(d);
     } catch (err) {
       $('#loginMsg').textContent = err.message.includes('fetch') ? 'ភ្ជាប់មិនបាន។ សូមពិនិត្យ internet។' : err.message;
     } finally { btn.disabled = false; btn.textContent = 'ចូល'; }
@@ -570,8 +590,8 @@
   });
 
   $('#logout').addEventListener('click', () => {
-    password = ''; data = null; clearInterval(chatTimer); chatOpen = '';
-    document.body.classList.remove('in', 'side-open', 'view-chat', 'view-table', 'view-home', 'view-team', 'staff-mode');
+    password = ''; data = null; clearInterval(chatTimer); chatOpen = ''; lastUnread = -1;
+    document.body.classList.remove('in', 'side-open', 'view-chat', 'view-table', 'view-home', 'view-team', 'staff-mode', 'chat-admin');
     staffMode = false; $('#sideRibbon').textContent = 'ADMIN'; $('#sideWho').textContent = 'អ្នកគ្រប់គ្រង';
     $('#staffName').readOnly = false; try { $('#staffName').value = localStorage.getItem('mroStaffName') || ''; } catch {}
     try { sessionStorage.removeItem('mroAdmin'); } catch {}
@@ -835,11 +855,39 @@
     const res = await fetch(CHAT_API, { method: 'POST', body: JSON.stringify(Object.assign({ password }, body)) });   // plain text body = no CORS pre-check
     return res.json();
   }
+  // ---- sounds (made in the browser, no files). 🔔/🔕 button turns them on/off; saved in this browser ----
+  let actx = null;
+  const soundOn = () => { try { return localStorage.getItem('mroChatSound') !== 'off'; } catch { return true; } };
+  function tone(freq, start, len, vol, type) {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, actx.currentTime + start);
+    g.gain.setValueAtTime(0.0001, actx.currentTime + start);
+    g.gain.exponentialRampToValueAtTime(vol, actx.currentTime + start + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + start + len);
+    o.connect(g); g.connect(actx.destination); o.start(actx.currentTime + start); o.stop(actx.currentTime + start + len + 0.05);
+  }
+  function ding(kind) {                       // 'in' = new message (two bright notes), 'out' = sent (soft pop), 'end' = chat ended
+    if (!soundOn()) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      if (kind === 'out') { tone(660, 0, 0.12, 0.08); tone(990, 0.05, 0.1, 0.05); }
+      else if (kind === 'end') { tone(784, 0, 0.25, 0.1); tone(587, 0.15, 0.25, 0.1); tone(392, 0.3, 0.4, 0.1); }
+      else { tone(880, 0, 0.28, 0.14, 'triangle'); tone(1318.5, 0.12, 0.4, 0.12, 'triangle'); }
+    } catch {}
+  }
+  let lastUnread = -1;                    // -1 = first load: no sound for messages that were already waiting
+  const showSound = () => { const on = soundOn(), b = $('#chatSound'); b.textContent = on ? '🔔 សម្លេង' : '🔕 គ្មានសម្លេង'; b.classList.toggle('off', !on); };
+  $('#chatSound').addEventListener('click', () => { try { localStorage.setItem('mroChatSound', soundOn() ? 'off' : 'on'); } catch {} showSound(); if (soundOn()) ding('in'); });
+  showSound();
   async function loadInbox() {
     try {
       const d = await chatCall({ action: 'inbox' });
       if (!d.ok) throw new Error(ERRORS[d.error] || d.error);
       chats = d.chats; renderInbox(); if (view === 'home') renderHome();
+      const unread = chats.reduce((a, c) => a + c.unread, 0);
+      if (lastUnread >= 0 && unread > lastUnread) ding('in');      // a visitor wrote something new
+      lastUnread = unread;
       if (chatOpen && !chats.some(c => c.chatId === chatOpen)) {
         chatOpen = ''; $('#chatWrap').classList.remove('reading');
         $('#convoName').textContent = 'ជ្រើសរើសឆាតមួយ'; $('#convoId').textContent = '';
