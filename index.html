@@ -681,6 +681,8 @@
   .chat-end b{font-size:.82rem}
   .chat-join{align-self:center;display:flex;align-items:center;gap:6px;font-size:.72rem;color:#475569;background:#fff;border:1px solid #e8ecf3;border-radius:999px;padding:4px 12px;margin:6px 0;box-shadow:0 1px 3px rgba(15,44,89,.05)}
   .chat-join::before{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+  .vf{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-left:3px;flex:none}
+  .chat-head .vf{width:13px;height:13px}
   .chat-seen{align-self:flex-end;font-size:.68rem;color:#64748b;margin:-2px 6px 0}
 
   /* quick questions (before the first message) */
@@ -2433,8 +2435,17 @@
   const GREETING = 'សួស្តី 👋 តើយើងអាចជួយអ្វីបានខ្លះ? សូមសរសេរសាររបស់អ្នកខាងក្រោម ហើយក្រុមការងារនឹងឆ្លើយតបក្នុងពេលឆាប់ៗ។';
   const time = at => { const d = at ? new Date(String(at).replace(' ', 'T')) : new Date(); return isNaN(d) ? '' : d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
 
+  // ✔ blue badge for team members the admin verified
+  const VF_SVG = '<svg class="vf" viewBox="0 0 24 24" aria-label="Verified" role="img"><path fill="#1d9bf0" d="M12 1.5l2.4 1.8 3-.2 1 2.8 2.6 1.5-.6 2.9 1.2 2.7-2.2 2 .1 3-2.9.8-1.4 2.6-2.9-.7L12 22.5l-2.3-1.8-2.9.7-1.4-2.6-2.9-.8.1-3-2.2-2 1.2-2.7-.6-2.9 2.6-1.5 1-2.8 3 .2z"/><path d="m7.8 12.3 2.9 2.9 5.6-5.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function nameWithBadge(el, name, verified, after) {     // el gets: name [✔] after
+    el.textContent = '';
+    el.append(document.createTextNode(name));
+    if (verified) el.insertAdjacentHTML('beforeend', VF_SVG);
+    if (after) el.append(document.createTextNode(after));
+    return el;
+  }
   // name = the team member who answered (shown above the bubble, like Facebook)
-  function bubble(from, txt, at, cls = '', name = '') {
+  function bubble(from, txt, at, cls = '', name = '', verified = false) {
     const row = document.createElement('div');
     row.className = 'msg ' + (from === 'visitor' ? 'me' : 'them') + (cls ? ' ' + cls : '');
     if (from !== 'visitor') {
@@ -2442,7 +2453,7 @@
       else { const im = document.createElement('img'); im.src = 'logo-web.png?v=3'; im.alt = ''; row.appendChild(im); }
     }
     const wrap = document.createElement('div');
-    if (from !== 'visitor' && name) { const w = document.createElement('div'); w.className = 'who'; w.textContent = name + ' · ក្រុមការងារ MRO'; wrap.appendChild(w); }
+    if (from !== 'visitor' && name) { const w = document.createElement('div'); w.className = 'who'; nameWithBadge(w, name, verified, ' · ក្រុមការងារ MRO'); wrap.appendChild(w); }
     const b = document.createElement('div'); b.className = 'b'; b.textContent = txt;       // textContent: never runs as HTML
     const tm = document.createElement('div'); tm.className = 'tm'; tm.textContent = time(at);
     wrap.append(b, tm); row.appendChild(wrap);
@@ -2493,13 +2504,15 @@
         j.innerHTML = '<b></b><span>អរគុណដែលបានទាក់ទងមកយើង 🙏 ចង់សួរទៀត សរសេរសារថ្មីខាងក្រោម</span>';
         j.querySelector('b').textContent = '🔚 ' + (m.name || 'ក្រុមការងារ') + ' បានបញ្ចប់ការសន្ទនា'; body.appendChild(j);
       } else if (m.from === 'system') {              // "<name> joined"
-        const j = document.createElement('div'); j.className = 'chat-join'; j.textContent = (m.name || 'ក្រុមការងារ') + ' បានចូលមកជួយអ្នក'; body.appendChild(j);
-      } else body.appendChild(bubble(m.from, m.text, m.at, '', m.from === 'admin' ? m.name : ''));
+        const j = document.createElement('div'); j.className = 'chat-join'; nameWithBadge(j, m.name || 'ក្រុមការងារ', m.verified, ' បានចូលមកជួយអ្នក'); body.appendChild(j);
+      } else body.appendChild(bubble(m.from, m.text, m.at, '', m.from === 'admin' ? m.name : '', m.verified));
     });
     const lastMsg = msgs.filter(m => m.from !== 'system').pop();
     if (teamSeen && lastMsg && lastMsg.from === 'visitor') { const sn = document.createElement('div'); sn.className = 'chat-seen'; sn.textContent = '✓ បានឃើញ'; body.appendChild(sn); }
     const staff = msgs.filter(m => m.from !== 'visitor' && m.name && m.name !== 'MRO').pop();
-    $('#chatStatus').textContent = isEnded() ? 'ការសន្ទនាបានបញ្ចប់' : staff ? staff.name + ' កំពុងជួយអ្នក' : 'យើងនឹងឆ្លើយតបឆាប់ៗ';
+    if (isEnded()) $('#chatStatus').textContent = 'ការសន្ទនាបានបញ្ចប់';
+    else if (staff) nameWithBadge($('#chatStatus'), staff.name, staff.verified, ' កំពុងជួយអ្នក');
+    else $('#chatStatus').textContent = 'យើងនឹងឆ្លើយតបឆាប់ៗ';
     const rows = body.querySelectorAll('.msg');
     rows.forEach((r, i) => { if (before >= 0 && i > 0 && i >= before + 1) r.classList.add('pop'); });
     shown = rows.length - 1;
@@ -2579,8 +2592,8 @@
       nameRow.classList.add('hidden');
       if (!CHAT_API && t === 'end') { setTimeout(() => { msgs.push({ n: Date.now(), from: 'system', name: 'ដារា', text: 'ended', at: '' }); store.set('mroChatMsgs', msgs); render(); ding('end'); }, 800); }
       else if (!CHAT_API) setTimeout(() => {           // demo answer from a team member
-        if (!msgs.some(m => m.from === 'system')) msgs.push({ n: Date.now() - 1, from: 'system', name: 'ដារា', text: 'joined', at: '' });
-        msgs.push({ n: Date.now(), from: 'admin', name: 'ដារា', text: '(របៀបសាកល្បង) អរគុណ! យើងបានទទួលសាររបស់អ្នកហើយ 🙏', at: '' }); ding('in');
+        if (!msgs.some(m => m.from === 'system')) msgs.push({ n: Date.now() - 1, from: 'system', name: 'ដារា', text: 'joined', at: '', verified: true });
+        msgs.push({ n: Date.now(), from: 'admin', name: 'ដារា', verified: true, text: '(របៀបសាកល្បង) អរគុណ! យើងបានទទួលសាររបស់អ្នកហើយ 🙏', at: '' }); ding('in');
         store.set('mroChatMsgs', msgs.slice(-200)); if (open) { render(); markSeen(); } else updateBadge();
       }, 1200);
       schedule();
@@ -2608,7 +2621,7 @@
         if (open) render(); updateBadge(); schedule();
         return;
       }
-      const same = server.length === msgs.length && server.every((m, i) => m.n === msgs[i].n);
+      const same = server.length === msgs.length && server.every((m, i) => m.n === msgs[i].n && !!m.verified === !!msgs[i].verified);
       if (same) { if (seenChanged && open) render(); return; }
       const known = new Set(msgs.map(m => m.n));
       const added = server.filter(m => !known.has(m.n) && m.from !== 'visitor');

@@ -264,6 +264,11 @@
   .team-list .ps:hover{background:var(--gold);color:var(--navy);border-color:var(--gold)}
   .team-list .ps.go{border-color:#bbf7d0;color:var(--green);background:#F0FDF4}
   .team-list .ps.go:hover{background:var(--green);color:#fff;border-color:var(--green)}
+  .vf{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-left:4px;flex:none}
+  .team-list .vb{border:1px solid #bfdbfe;background:#EFF6FF;color:#1d4ed8;border-radius:8px;padding:6px 11px;font:600 .8rem inherit;font-family:inherit;cursor:pointer}
+  .team-list .vb:hover{background:#1d9bf0;color:#fff;border-color:#1d9bf0}
+  .team-list .vb.on{background:#1d9bf0;color:#fff;border-color:#1d9bf0}
+  .team-list .vb.on:hover{background:#fff;color:#1d4ed8;border-color:#bfdbfe}
   .team-list li.paused{background:#F8FAFC;border-style:dashed}
   .team-list li.paused .av{background:#94a3b8;color:#fff}
   .team-list li.paused .nm b{color:#64748b}
@@ -864,6 +869,7 @@
         if (body.newPassword && body.newPassword.length < 6) return { ok: false, error: 'short_password' };
         me.name = body.name; return { ok: true };
       }
+      if (body.action === 'teamVerify') { const me = demoTeam.find(t => t.name === body.name); if (me) me.verified = body.verified; return { ok: true }; }
       if (body.action === 'teamPause') { const me = demoTeam.find(t => t.name === body.name); if (me) me.paused = body.paused; return { ok: true }; }
       if (body.action === 'teamRemove') { demoTeam = demoTeam.filter(t => t.name !== body.name); return { ok: true, removed: 1 }; }
       if (body.action === 'inbox') return { ok: true, chats: Object.entries(demoChats).map(([id, all]) => { const m = all.filter(x => x.from !== 'system'), l = m[m.length - 1];
@@ -877,7 +883,7 @@
         return { ok: true };
       }
       if (body.action === 'reply') m.push({ n: Date.now(), from: 'admin', name: body.staff || 'MRO', text: body.text, at: today() + ' ' + new Date().toTimeString().slice(0, 5) });
-      m.forEach(x => x.read = true);
+      m.forEach(x => { x.read = true; x.verified = x.from !== 'visitor' && demoTeam.some(t => t.verified && t.name === x.name); });
       return { ok: true, messages: m };
     }
     const res = await fetch(CHAT_API, { method: 'POST', body: JSON.stringify(Object.assign({ password }, body)) });   // plain text body = no CORS pre-check
@@ -963,8 +969,8 @@
     const b = $('#convoBody');
     b.innerHTML = msgs.map(m => m.from === 'system'
       ? (m.text === 'ended' ? `<div class="end-line">🔚 ${esc(m.name)} បានបញ្ចប់ការសន្ទនា · ទិន្នន័យនឹងលុបក្នុង ១ នាទី</div>`
-        : `<div class="join-line">${esc(m.name)} បានចូលមកជួយ</div>`)
-      : `<div class="bub ${m.from === 'admin' ? 'a' : 'v'}">${m.from === 'admin' ? '<span class="by">' + esc(m.name || 'MRO') + '</span>' : ''}${esc(m.text)}<span class="tm">${esc(m.at)}</span></div>`).join('') || '<div class="empty">—</div>';
+        : `<div class="join-line">${esc(m.name)}${m.verified ? VF : ''} បានចូលមកជួយ</div>`)
+      : `<div class="bub ${m.from === 'admin' ? 'a' : 'v'}">${m.from === 'admin' ? '<span class="by">' + esc(m.name || 'MRO') + (m.verified ? VF : '') + '</span>' : ''}${esc(m.text)}<span class="tm">${esc(m.at)}</span></div>`).join('') || '<div class="empty">—</div>';
     b.scrollTop = b.scrollHeight;
   }
   $('#inbox').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) openChat(b.dataset.id); });
@@ -1073,11 +1079,13 @@
       team = d.team; renderTeam(); renderSide();
     } catch (err) { $('#teamList').innerHTML = '<li class="none">⚠️ ' + esc(err.message.includes('fetch') ? 'ភ្ជាប់មិនបាន' : err.message) + '</li>'; }
   }
+  const VF = '<svg class="vf" viewBox="0 0 24 24" aria-label="Verified" role="img"><path fill="#1d9bf0" d="M12 1.5l2.4 1.8 3-.2 1 2.8 2.6 1.5-.6 2.9 1.2 2.7-2.2 2 .1 3-2.9.8-1.4 2.6-2.9-.7L12 22.5l-2.3-1.8-2.9.7-1.4-2.6-2.9-.8.1-3-2.2-2 1.2-2.7-.6-2.9 2.6-1.5 1-2.8 3 .2z"/><path d="m7.8 12.3 2.9 2.9 5.6-5.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function renderTeam() {
     $('#teamList').innerHTML = team.length ? team.map(t => `<li class="${t.paused ? 'paused' : ''}" data-name="${esc(t.name)}">
         <span class="av">${esc(t.name.trim().charAt(0))}</span>
-        <span class="nm"><b>${esc(t.name)}</b>${t.paused ? '<span class="badge">⏸️ បានផ្អាក</span>' : ''}<small>បន្ថែមនៅ ${esc(t.added || '')}</small></span>
+        <span class="nm"><b>${esc(t.name)}${t.verified ? VF : ''}</b>${t.paused ? '<span class="badge">⏸️ បានផ្អាក</span>' : ''}<small>បន្ថែមនៅ ${esc(t.added || '')}</small></span>
         <span class="acts">
+          <button class="vb${t.verified ? ' on' : ''}" type="button" data-verify>${t.verified ? '✔ បាន Verify' : '☑️ Verify'}</button>
           <button class="ed" type="button" data-edit>✏️ កែ</button>
           <button class="ps${t.paused ? ' go' : ''}" type="button" data-pause>${t.paused ? '▶️ បើកវិញ' : '⏸️ ផ្អាក'}</button>
           <button class="rm" type="button" data-rm="${esc(t.name)}">🗑️ ដកចេញ</button>
@@ -1111,6 +1119,14 @@
   $('#teamList').addEventListener('click', async e => {
     const li = e.target.closest('li[data-name]'); if (!li) return;
     if (e.target.closest('[data-edit]')) return openEdit(li);
+    const v = e.target.closest('[data-verify]');
+    if (v) {
+      const t = team.find(x => x.name === li.dataset.name) || {};
+      v.disabled = true;
+      try { const d = await chatCall({ action: 'teamVerify', name: t.name, verified: !t.verified }); if (!d.ok) throw new Error(teamErr(d.error)); await loadTeam(); }
+      catch (err) { alert('មិនបាន: ' + err.message); v.disabled = false; }
+      return;
+    }
     const p = e.target.closest('[data-pause]'); if (!p) return;
     const t = team.find(x => x.name === li.dataset.name) || {}, pause = !t.paused;
     if (pause && !confirm('ផ្អាក "' + t.name + '"? គេនឹងចូល និងឆ្លើយឆាតមិនបាន រហូតដល់អ្នកចុច ▶️ បើកវិញ។')) return;

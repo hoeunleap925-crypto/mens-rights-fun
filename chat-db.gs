@@ -16,7 +16,7 @@
  *    POST {action:'end', password, chatId, staff}     → ends the chat; 1 minute later all its rows are deleted
  *    POST {action:'whoami', password}                 → {role:'admin'|'staff', name}
  *    POST {action:'team' | 'teamAdd' {name,newPassword} | 'teamRemove' {name}, password}   (admin only)
- *    POST {action:'teamEdit' {oldName,name,newPassword?} | 'teamPause' {name,paused}, password}  (admin only)
+ *    POST {action:'teamEdit' {oldName,name,newPassword?} | 'teamPause' {name,paused} | 'teamVerify' {name,verified}, password}  (admin only)
  *  Team members log in with their OWN password (added by the admin on admin.html → 👥 ក្រុមការងារ):
  *    they can use inbox / open / reply only, and always answer under their own name.
  *
@@ -45,7 +45,8 @@ function doGet(e) {
   if (!chatId) return json_({ ok: true, message: 'MRO chat is running' });
   const after = Math.max(0, parseInt(p.after || '0', 10) || 0);
   const rows = rowsOf_(chatId);
-  const msgs = rows.filter(m => m.n > after).map(m => ({ n: m.n, from: m.from, name: m.from === 'visitor' ? '' : m.name, text: m.text, at: m.at }));
+  const vf = verifiedNames_();
+  const msgs = rows.filter(m => m.n > after).map(m => ({ n: m.n, from: m.from, name: m.from === 'visitor' ? '' : m.name, text: m.text, at: m.at, verified: m.from !== 'visitor' && !!vf[m.name] }));
   const lastVisitor = rows.filter(m => m.from === 'visitor').pop();
   return json_({ ok: true, messages: msgs, seen: !!(lastVisitor && lastVisitor.read), ended: !!ended_()[chatId] });   // seen = the team has read the visitor's last message
 }
@@ -84,9 +85,10 @@ function doPost(e) {
   if (d.action === 'open') return json_({ ok: true, messages: openChat_(cleanId_(d.chatId), staff_(d.staff)) });
   if (d.action === 'reply') return adminReply_(d);
   // only the admin (owner) can delete chats and manage the team
-  if (['delete', 'team', 'teamAdd', 'teamRemove', 'teamEdit', 'teamPause'].indexOf(d.action) >= 0 && user.role !== 'admin') return json_({ ok: false, error: 'admin_only' });
+  if (['delete', 'team', 'teamAdd', 'teamRemove', 'teamEdit', 'teamPause', 'teamVerify'].indexOf(d.action) >= 0 && user.role !== 'admin') return json_({ ok: false, error: 'admin_only' });
   if (d.action === 'delete') return json_({ ok: true, deleted: deleteChat_(cleanId_(d.chatId)) });
-  if (d.action === 'team') return json_({ ok: true, team: team_().map(t => ({ name: t.name, added: t.added, paused: !!t.paused })) });
+  if (d.action === 'team') return json_({ ok: true, team: team_().map(t => ({ name: t.name, added: t.added, paused: !!t.paused, verified: !!t.verified })) });
+  if (d.action === 'teamVerify') return teamVerify_(staff_(d.name), !!d.verified);
   if (d.action === 'teamEdit') return teamEdit_(d);
   if (d.action === 'teamPause') return teamPause_(staff_(d.name), !!d.paused);
   if (d.action === 'teamAdd') return teamAdd_(d);
@@ -143,7 +145,8 @@ function openChat_(chatId, staff) {
   if (!chatId) return [];
   markRead_(chatId);
   if (staff) ensureJoin_(chatId, staff);
-  return rowsOf_(chatId).map(m => ({ n: m.n, from: m.from, name: m.name, text: m.text, at: m.at }));
+  const vf = verifiedNames_();
+  return rowsOf_(chatId).map(m => ({ n: m.n, from: m.from, name: m.name, text: m.text, at: m.at, verified: m.from !== 'visitor' && !!vf[m.name] }));
 }
 
 // The first time a team member opens or answers a chat, the visitor sees '<name> joined' (like Facebook).
@@ -248,6 +251,19 @@ function teamPause_(name, paused) {
   me.paused = paused;
   saveTeam_(t);
   return json_({ ok: true });
+}
+// ✔ verified: a blue badge next to the member's name, so visitors know it is a real MRO team member
+function teamVerify_(name, verified) {
+  const t = team_(), me = t.filter(x => x.name === name)[0];
+  if (!me) return json_({ ok: false, error: 'not_found' });
+  me.verified = verified;
+  saveTeam_(t);
+  return json_({ ok: true });
+}
+function verifiedNames_() {
+  const v = {};
+  team_().forEach(t => { if (t.verified) v[t.name] = true; });
+  return v;
 }
 function teamRemove_(name) {
   const t = team_(), left = t.filter(x => x.name !== name);
