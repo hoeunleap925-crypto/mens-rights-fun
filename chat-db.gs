@@ -14,7 +14,6 @@
  *    POST {action:'reply', password, chatId, text, staff} → saves the answer under the team member's name
  *    POST {action:'delete', password, chatId}         → deletes the whole chat (all its rows)          (admin only)
  *    POST {action:'end', password, chatId, staff}     → ends the chat; 1 minute later all its rows are deleted
- *    POST {action:'rename', password, name}           → a team member changes their own name
  *    POST {action:'whoami', password}                 → {role:'admin'|'staff', name}
  *    POST {action:'team' | 'teamAdd' {name,newPassword} | 'teamRemove' {name}, password}   (admin only)
  *  Team members log in with their OWN password (added by the admin on admin.html → 👥 ក្រុមការងារ):
@@ -73,7 +72,6 @@ function doPost(e) {
     return json_({ ok: false, error: 'wrong_password' });
   }
   if (d.action === 'whoami') return json_({ ok: true, role: user.role, name: user.name });
-  if (d.action === 'rename') return rename_(user, staff_(d.name));
   if (user.role === 'staff') d.staff = user.name;          // a team member always answers under their own name
 
   if (d.action === 'inbox') { purgeEnded_(); return json_({ ok: true, chats: inbox_() }); }
@@ -218,17 +216,6 @@ function teamAdd_(d) {
   t.push({ name: name, salt: salt, hash: hash_(salt, pw), added: Utilities.formatDate(new Date(), TIME_ZONE, 'yyyy-MM-dd') });
   saveTeam_(t);
   return json_({ ok: true });
-}
-// A team member changes the name the visitors see (their password stays the same).
-// Two team members can't have the same name, so nobody can pretend to be someone else.
-function rename_(user, name) {
-  if (!name) return json_({ ok: false, error: 'no_name' });
-  if (user.role !== 'staff') return json_({ ok: true, name: name });   // the admin writes any name, nothing to save
-  const t = team_();
-  if (t.some(x => x.name === name && x.name !== user.name)) return json_({ ok: false, error: 'name_used' });
-  t.forEach(x => { if (x.name === user.name) x.name = name; });
-  saveTeam_(t);
-  return json_({ ok: true, name: name });
 }
 function teamRemove_(name) {
   const t = team_(), left = t.filter(x => x.name !== name);
