@@ -2482,19 +2482,26 @@
   });
 
   // check for the admin's answers: every 5 s while the chat is open, every 45 s while closed
+  // the Google Sheet is the truth: every check loads this chat's messages again, so a chat
+  // the team deleted on the admin page also disappears here (and the visitor starts fresh)
   async function poll() {
-    if (!CHAT_API || !chatId || document.hidden) return;
-    const after = msgs.length ? Math.max(...msgs.map(m => m.n)) : 0;
+    if (!CHAT_API || !chatId || document.hidden || busy) return;
     try {
-      const res = await fetch(CHAT_API + '?chat=' + encodeURIComponent(chatId) + '&after=' + after);
+      const res = await fetch(CHAT_API + '?chat=' + encodeURIComponent(chatId) + '&after=0');
       const d = await res.json();
-      if (!d.ok) return;
+      if (!d.ok || busy) return;
+      const server = (d.messages || []).sort((a, b) => a.n - b.n);
       const seenChanged = !!d.seen !== teamSeen; teamSeen = !!d.seen;
-      const have = new Set(msgs.map(m => m.n));
-      const fresh = (d.messages || []).filter(m => !have.has(m.n));
-      if (!fresh.length) { if (seenChanged && open) render(); return; }
-      msgs = msgs.concat(fresh).sort((a, b) => a.n - b.n);
-      store.set('mroChatMsgs', msgs.slice(-200));
+      if (!server.length && msgs.length) {                    // deleted by the team
+        chatId = ''; msgs = []; seen = 0;
+        store.set('mroChatId', ''); store.set('mroChatMsgs', []); store.set('mroChatSeen', 0);
+        if (open) render(); updateBadge(); schedule();
+        return;
+      }
+      const same = server.length === msgs.length && server.every((m, i) => m.n === msgs[i].n);
+      if (same) { if (seenChanged && open) render(); return; }
+      msgs = server.slice(-200);
+      store.set('mroChatMsgs', msgs);
       if (open) { render(); markSeen(); } else updateBadge();
     } catch {}
   }
