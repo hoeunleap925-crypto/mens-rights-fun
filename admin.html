@@ -256,6 +256,23 @@
   .team-list .nm small{color:var(--muted);font-size:.76rem}
   .team-list .rm{border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:8px;padding:6px 11px;font:600 .8rem inherit;font-family:inherit;cursor:pointer}
   .team-list .rm:hover{background:#b91c1c;color:#fff}
+  .team-list li{flex-wrap:wrap}
+  .team-list .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .team-list .ed, .team-list .ps{border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:8px;padding:6px 11px;font:600 .8rem inherit;font-family:inherit;cursor:pointer}
+  .team-list .ed:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .team-list .ps{border-color:#fde68a;color:#92400e;background:#FFFBEB}
+  .team-list .ps:hover{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+  .team-list .ps.go{border-color:#bbf7d0;color:var(--green);background:#F0FDF4}
+  .team-list .ps.go:hover{background:var(--green);color:#fff;border-color:var(--green)}
+  .team-list li.paused{background:#F8FAFC;border-style:dashed}
+  .team-list li.paused .av{background:#94a3b8;color:#fff}
+  .team-list li.paused .nm b{color:#64748b}
+  .team-list .badge{display:inline-block;margin-left:8px;font-size:.7rem;font-weight:700;color:#92400e;background:#FEF3C7;border-radius:999px;padding:1px 8px;vertical-align:middle}
+  .team-list .edit{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;margin-top:10px;padding-top:12px;border-top:1px dashed var(--line)}
+  .team-list .edit .field{padding:9px 12px;font-size:.9rem}
+  .team-list .edit small{grid-column:1/-1;color:var(--muted);font-size:.76rem}
+  .team-list .edit .err{color:var(--red)}
+  @media (max-width:760px){ .team-list .edit{grid-template-columns:1fr} }
   .team-list .none{justify-content:center;color:var(--muted);border-style:dashed}
   @media (max-width:760px){ .team-add{grid-template-columns:1fr} }
 
@@ -528,6 +545,7 @@
     locked: 'វាយខុសច្រើនដងពេក។ សូមរង់ចាំ ១៥ នាទី រួចសាកម្តងទៀត។',
     no_password_set: 'មិនទាន់ដាក់ ADMIN_PASSWORD ក្នុង Apps Script ទេ',
     admin_only: 'សម្រាប់តែអ្នកគ្រប់គ្រងប៉ុណ្ណោះ',
+    paused: 'គណនីរបស់អ្នកត្រូវបានផ្អាកជាបណ្តោះអាសន្ន។ សូមទាក់ទង Admin។',
     bad_action: 'សូម Deploy version ថ្មីនៃ chat-db.gs សិន'
   };
 
@@ -839,6 +857,14 @@
         if ((body.newPassword || '').length < 6) return { ok: false, error: 'short_password' };
         demoTeam = demoTeam.filter(t => t.name !== body.name).concat({ name: body.name, added: today() }); return { ok: true };
       }
+      if (body.action === 'teamEdit') {
+        const me = demoTeam.find(t => t.name === body.oldName); if (!me) return { ok: false, error: 'not_found' };
+        if (!body.name) return { ok: false, error: 'no_name' };
+        if (demoTeam.some(t => t !== me && t.name === body.name)) return { ok: false, error: 'name_used' };
+        if (body.newPassword && body.newPassword.length < 6) return { ok: false, error: 'short_password' };
+        me.name = body.name; return { ok: true };
+      }
+      if (body.action === 'teamPause') { const me = demoTeam.find(t => t.name === body.name); if (me) me.paused = body.paused; return { ok: true }; }
       if (body.action === 'teamRemove') { demoTeam = demoTeam.filter(t => t.name !== body.name); return { ok: true, removed: 1 }; }
       if (body.action === 'inbox') return { ok: true, chats: Object.entries(demoChats).map(([id, all]) => { const m = all.filter(x => x.from !== 'system'), l = m[m.length - 1];
         return { chatId: id, ended: all.some(x => x.text === 'ended'), name: m[0].name, last: l.text, lastAt: l.at, lastFrom: l.from, staff: l.from === 'admin' ? l.name : '', helper: (all.filter(x => x.from !== 'visitor').pop() || {}).name || '', unread: m.filter(x => x.from === 'visitor' && !x.read).length, count: m.length }; }) };
@@ -855,7 +881,9 @@
       return { ok: true, messages: m };
     }
     const res = await fetch(CHAT_API, { method: 'POST', body: JSON.stringify(Object.assign({ password }, body)) });   // plain text body = no CORS pre-check
-    return res.json();
+    const d = await res.json();
+    if (!d.ok && d.error === 'paused' && password) { $('#logout').click(); alert(ERRORS.paused); }
+    return d;
   }
   // ---- sounds (made in the browser, no files). 🔔/🔕 button turns them on/off; saved in this browser ----
   let actx = null;
@@ -1032,7 +1060,10 @@
   const TEAM_ERR = {
     no_name: 'សូមសរសេរឈ្មោះ',
     short_password: 'លេខសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួ',
-    password_used: 'លេខសម្ងាត់នេះមាននរណាម្នាក់ប្រើរួចហើយ សូមប្រើលេខផ្សេង'
+    password_used: 'លេខសម្ងាត់នេះមាននរណាម្នាក់ប្រើរួចហើយ សូមប្រើលេខផ្សេង',
+    name_used: 'ឈ្មោះនេះមានអ្នកក្រុមការងារម្នាក់ទៀតប្រើរួចហើយ',
+    not_found: 'រកមិនឃើញអ្នកនេះទេ (ប្រហែលត្រូវបានដកចេញហើយ)',
+    bad_action: 'សូម Deploy version ថ្មីនៃ chat-db.gs សិន'
   };
   const teamErr = e => TEAM_ERR[e] || ERRORS[e] || e;
   async function loadTeam() {
@@ -1043,12 +1074,50 @@
     } catch (err) { $('#teamList').innerHTML = '<li class="none">⚠️ ' + esc(err.message.includes('fetch') ? 'ភ្ជាប់មិនបាន' : err.message) + '</li>'; }
   }
   function renderTeam() {
-    $('#teamList').innerHTML = team.length ? team.map(t => `<li>
+    $('#teamList').innerHTML = team.length ? team.map(t => `<li class="${t.paused ? 'paused' : ''}" data-name="${esc(t.name)}">
         <span class="av">${esc(t.name.trim().charAt(0))}</span>
-        <span class="nm"><b>${esc(t.name)}</b><small>បន្ថែមនៅ ${esc(t.added || '')}</small></span>
-        <button class="rm" type="button" data-rm="${esc(t.name)}">🗑️ ដកចេញ</button></li>`).join('')
+        <span class="nm"><b>${esc(t.name)}</b>${t.paused ? '<span class="badge">⏸️ បានផ្អាក</span>' : ''}<small>បន្ថែមនៅ ${esc(t.added || '')}</small></span>
+        <span class="acts">
+          <button class="ed" type="button" data-edit>✏️ កែ</button>
+          <button class="ps${t.paused ? ' go' : ''}" type="button" data-pause>${t.paused ? '▶️ បើកវិញ' : '⏸️ ផ្អាក'}</button>
+          <button class="rm" type="button" data-rm="${esc(t.name)}">🗑️ ដកចេញ</button>
+        </span></li>`).join('')
       : '<li class="none">មិនទាន់មានអ្នកជួយតបទេ — បន្ថែមខាងលើ 👆</li>';
   }
+  // ✏️ edit: a small form opens under the name (empty password = keep the old one)
+  function openEdit(li) {
+    document.querySelectorAll('#teamList .edit').forEach(x => x.remove());
+    const name = li.dataset.name, box = document.createElement('form');
+    box.className = 'edit'; box.autocomplete = 'off';
+    box.innerHTML = `<input class="field" name="n" maxlength="30" required placeholder="ឈ្មោះ">
+      <input class="field" name="p" type="password" minlength="6" placeholder="លេខសម្ងាត់ថ្មី (ទុកទទេ = មិនប្តូរ)" autocomplete="new-password">
+      <button class="btn btn-gold" type="submit">💾 រក្សាទុក</button>
+      <button class="btn btn-line" type="button" data-cancel>បោះបង់</button>
+      <small>ប្តូរឈ្មោះ ឬលេខសម្ងាត់ ឬទាំងពីរ។ លេខសម្ងាត់ថ្មី ត្រូវប្រាប់គេដោយផ្ទាល់។</small>`;
+    box.n.value = name;
+    li.appendChild(box); box.n.focus();
+    box.querySelector('[data-cancel]').addEventListener('click', () => box.remove());
+    box.addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = box.querySelector('[type=submit]'), msg = box.querySelector('small'); btn.disabled = true;
+      try {
+        const d = await chatCall({ action: 'teamEdit', oldName: name, name: box.n.value.trim(), newPassword: box.p.value });
+        if (!d.ok) throw new Error(teamErr(d.error));
+        $('#teamMsg').className = 'team-msg ok'; $('#teamMsg').textContent = '✅ បានរក្សាទុកការកែប្រែ "' + box.n.value.trim() + '" ហើយ។';
+        await loadTeam();
+      } catch (err) { msg.className = 'err'; msg.textContent = '⚠️ ' + (err.message.includes('fetch') ? 'ភ្ជាប់មិនបាន' : err.message); btn.disabled = false; }
+    });
+  }
+  $('#teamList').addEventListener('click', async e => {
+    const li = e.target.closest('li[data-name]'); if (!li) return;
+    if (e.target.closest('[data-edit]')) return openEdit(li);
+    const p = e.target.closest('[data-pause]'); if (!p) return;
+    const t = team.find(x => x.name === li.dataset.name) || {}, pause = !t.paused;
+    if (pause && !confirm('ផ្អាក "' + t.name + '"? គេនឹងចូល និងឆ្លើយឆាតមិនបាន រហូតដល់អ្នកចុច ▶️ បើកវិញ។')) return;
+    p.disabled = true;
+    try { const d = await chatCall({ action: 'teamPause', name: t.name, paused: pause }); if (!d.ok) throw new Error(teamErr(d.error)); await loadTeam(); }
+    catch (err) { alert('មិនបាន: ' + err.message); p.disabled = false; }
+  });
   $('#tEye').innerHTML = $('#pwEye').innerHTML;
   $('#tEye').addEventListener('click', () => { const f = $('#tPw'), sh = f.type === 'password'; f.type = sh ? 'text' : 'password'; $('#tEye').classList.toggle('on', sh); });
   $('#teamForm').addEventListener('submit', async e => {

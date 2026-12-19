@@ -16,6 +16,7 @@
  *    POST {action:'end', password, chatId, staff}     → ends the chat; 1 minute later all its rows are deleted
  *    POST {action:'whoami', password}                 → {role:'admin'|'staff', name}
  *    POST {action:'team' | 'teamAdd' {name,newPassword} | 'teamRemove' {name}, password}   (admin only)
+ *    POST {action:'teamEdit' {oldName,name,newPassword?} | 'teamPause' {name,paused}, password}  (admin only)
  *  Team members log in with their OWN password (added by the admin on admin.html → 👥 ក្រុមការងារ):
  *    they can use inbox / open / reply only, and always answer under their own name.
  *
@@ -65,7 +66,11 @@ function doPost(e) {
   const pw = String(d.password || '');
   let user = null;
   if (pw === real) user = { role: 'admin', name: staff_(d.staff) };
-  else { const t = findStaff_(pw); if (t) user = { role: 'staff', name: t.name }; }
+  else {
+    const t = findStaff_(pw);
+    if (t && t.paused) return json_({ ok: false, error: 'paused' });   // right password, but the admin paused this member
+    if (t) user = { role: 'staff', name: t.name };
+  }
   if (!user) {
     cache.put('wrong', String(wrong + 1), 15 * 60);
     Utilities.sleep(800);
@@ -79,9 +84,11 @@ function doPost(e) {
   if (d.action === 'open') return json_({ ok: true, messages: openChat_(cleanId_(d.chatId), staff_(d.staff)) });
   if (d.action === 'reply') return adminReply_(d);
   // only the admin (owner) can delete chats and manage the team
-  if (['delete', 'team', 'teamAdd', 'teamRemove'].indexOf(d.action) >= 0 && user.role !== 'admin') return json_({ ok: false, error: 'admin_only' });
+  if (['delete', 'team', 'teamAdd', 'teamRemove', 'teamEdit', 'teamPause'].indexOf(d.action) >= 0 && user.role !== 'admin') return json_({ ok: false, error: 'admin_only' });
   if (d.action === 'delete') return json_({ ok: true, deleted: deleteChat_(cleanId_(d.chatId)) });
-  if (d.action === 'team') return json_({ ok: true, team: team_().map(t => ({ name: t.name, added: t.added })) });
+  if (d.action === 'team') return json_({ ok: true, team: team_().map(t => ({ name: t.name, added: t.added, paused: !!t.paused })) });
+  if (d.action === 'teamEdit') return teamEdit_(d);
+  if (d.action === 'teamPause') return teamPause_(staff_(d.name), !!d.paused);
   if (d.action === 'teamAdd') return teamAdd_(d);
   if (d.action === 'teamRemove') return json_({ ok: true, removed: teamRemove_(staff_(d.name)) });
   return json_({ ok: false, error: 'bad_action' });
@@ -214,6 +221,31 @@ function teamAdd_(d) {
   const t = team_().filter(x => x.name !== name);                                            // same name = change their password
   const salt = Utilities.getUuid();
   t.push({ name: name, salt: salt, hash: hash_(salt, pw), added: Utilities.formatDate(new Date(), TIME_ZONE, 'yyyy-MM-dd') });
+  saveTeam_(t);
+  return json_({ ok: true });
+}
+// the admin changes a member's name and/or password (empty password = keep the old one)
+function teamEdit_(d) {
+  const old = staff_(d.oldName), name = staff_(d.name), pw = String(d.newPassword || '');
+  const t = team_(), me = t.filter(x => x.name === old)[0];
+  if (!me) return json_({ ok: false, error: 'not_found' });
+  if (!name) return json_({ ok: false, error: 'no_name' });
+  if (t.some(x => x !== me && x.name === name)) return json_({ ok: false, error: 'name_used' });
+  if (pw) {
+    if (pw.length < 6) return json_({ ok: false, error: 'short_password' });
+    const real = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD') || '';
+    if (pw === real || t.some(x => x !== me && hash_(x.salt, pw) === x.hash)) return json_({ ok: false, error: 'password_used' });
+    me.salt = Utilities.getUuid(); me.hash = hash_(me.salt, pw);
+  }
+  me.name = name;
+  saveTeam_(t);
+  return json_({ ok: true });
+}
+// pause = the member can't log in or answer for now (nothing is deleted); resume = allowed again
+function teamPause_(name, paused) {
+  const t = team_(), me = t.filter(x => x.name === name)[0];
+  if (!me) return json_({ ok: false, error: 'not_found' });
+  me.paused = paused;
   saveTeam_(t);
   return json_({ ok: true });
 }
