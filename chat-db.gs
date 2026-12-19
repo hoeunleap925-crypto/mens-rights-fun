@@ -12,6 +12,7 @@
  *    POST {action:'inbox', password}                  → list of chats, newest first, with unread counts
  *    POST {action:'open',  password, chatId}          → whole chat, marks it as read
  *    POST {action:'reply', password, chatId, text}    → saves the admin's answer
+ *    POST {action:'delete', password, chatId}         → deletes the whole chat (all its rows)
  *
  * SET UP (one time):
  *  1. Make a new Google Sheet, name it "MRO Chats". Extensions → Apps Script.
@@ -60,6 +61,7 @@ function doPost(e) {
   if (d.action === 'inbox') return json_({ ok: true, chats: inbox_() });
   if (d.action === 'open') return json_({ ok: true, messages: openChat_(cleanId_(d.chatId)) });
   if (d.action === 'reply') return adminReply_(d);
+  if (d.action === 'delete') return json_({ ok: true, deleted: deleteChat_(cleanId_(d.chatId)) });
   return json_({ ok: false, error: 'bad_action' });
 }
 
@@ -107,6 +109,22 @@ function openChat_(chatId) {
   if (!chatId) return [];
   markRead_(chatId);
   return rowsOf_(chatId).map(m => ({ n: m.n, from: m.from, name: m.name, text: m.text, at: m.at }));
+}
+
+function deleteChat_(chatId) {
+  if (!chatId) return 0;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = sheet_(), last = sh.getLastRow();
+    if (last < 2) return 0;
+    const ids = sh.getRange(2, 2, last - 1, 1).getValues();
+    let n = 0;
+    for (let i = ids.length - 1; i >= 0; i--) {            // from the bottom, so row numbers don't shift
+      if (String(ids[i][0]) === chatId) { sh.deleteRow(i + 2); n++; }
+    }
+    return n;
+  } finally { lock.releaseLock(); }
 }
 
 /* ---------------- sheet helpers ---------------- */

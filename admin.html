@@ -150,6 +150,73 @@
   .details dt{color:var(--muted);font-size:.84rem}
   .details dd{margin:0;font-weight:500;word-break:break-word;white-space:pre-wrap;line-height:1.6}
 
+  /* ---------- left sidebar (after login) ---------- */
+  .side{display:none}
+  .side-btn{display:none}
+  body.in main{max-width:none;padding:0;display:grid;grid-template-columns:272px minmax(0,1fr);align-items:start;min-height:calc(100vh - 65px);background:linear-gradient(to right,#1E293B 272px,transparent 272px)}
+  body.in #dash{padding:24px 24px 60px;max-width:1240px;width:100%}
+  body.in .side{display:flex;flex-direction:column;gap:18px;position:sticky;top:0;max-height:100vh;overflow-y:auto;background:#1E293B;padding:20px 18px 24px;color:#fff}
+  .side-card{position:relative;overflow:hidden;border-radius:16px;padding:22px 16px 18px;text-align:center;
+    background:linear-gradient(150deg,#1d4b8f 0%,#0F2C59 100%);box-shadow:0 10px 24px rgba(0,0,0,.25);border:1px solid rgba(244,196,48,.35)}
+  .side-card .ribbon{position:absolute;top:18px;right:-34px;width:130px;transform:rotate(45deg);background:var(--gold);color:var(--navy);
+    font:700 .7rem/1 'Poppins',sans-serif;letter-spacing:1.5px;padding:6px 0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .side-card .av{width:92px;height:92px;border-radius:50%;border:4px solid #fff;background:#fff;box-shadow:0 0 0 3px var(--gold),0 8px 18px rgba(0,0,0,.3)}
+  .side-card .bal{display:inline-flex;gap:8px;margin:14px 0 8px;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.14);font-size:.8rem;font-weight:600}
+  .side-card .bal b{font-family:'Poppins',sans-serif;color:var(--gold)}
+  .side-card .who{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:1rem}
+  .side-card .who svg{width:18px;height:18px;flex:none}
+  .side-nav{display:flex;flex-direction:column;gap:6px}
+  .side-nav button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:2px solid transparent;border-radius:12px;background:none;
+    color:#E2E8F0;font:500 .95rem 'Kantumruy Pro','Poppins',sans-serif;cursor:pointer;text-align:left;transition:background .15s,color .15s}
+  .side-nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+  .side-nav button.on{background:#0F2C59;border-color:#fff;color:#fff;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+  .side-nav .ic{width:24px;text-align:center;font-size:1.1rem}
+  .side-nav .lb{flex:1}
+  .side-nav .num{font:600 .72rem 'Poppins',sans-serif;background:rgba(255,255,255,.12);color:#CBD5E1;border-radius:999px;padding:2px 8px}
+  .side-nav .num.red{background:#e53935;color:#fff}
+  .side-nav hr{border:0;border-top:1px solid rgba(255,255,255,.1);margin:6px 4px}
+  .side-out{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:12px 16px;border:0;border-radius:12px;cursor:pointer;
+    background:var(--gold);color:var(--navy);font:700 .95rem 'Kantumruy Pro','Poppins',sans-serif;transition:background .15s}
+  .side-out:hover{background:#ffd24d}
+  .side-shade{display:none}
+  /* chat is its own page in the menu */
+  body.in .chat-panel{margin-top:0}
+  body.view-chat #stats, body.view-chat #tablePanel, body.view-table .chat-panel{display:none}
+  body:not(.view-home) #homeHello{display:none}
+  body.view-home #tablePanel, body.view-home .chat-panel, body:not(.view-home) #homePanel{display:none}
+  /* home page */
+  body.view-home .stat.on{border-color:var(--line);box-shadow:var(--shadow)}
+  body.view-home .stat.on::before{display:none}
+  .home-hello{display:flex;align-items:center;gap:14px;margin-bottom:18px;padding:18px 20px;border-radius:var(--radius);color:#fff;
+    background:linear-gradient(120deg,var(--navy),#1d4b8f);box-shadow:var(--shadow);border-bottom:3px solid var(--gold)}
+  .home-hello .big{font-size:2rem}
+  .home-hello h2{margin:0;font-size:1.15rem}
+  .home-hello p{margin:2px 0 0;font-size:.84rem;color:rgba(255,255,255,.75)}
+  .home-hello .btn{margin-left:auto}
+  .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .home-box h3{margin:0;font-size:.98rem;color:var(--navy);display:flex;align-items:center;gap:8px;flex:1}
+  .home-box .toolbar{padding:12px 16px}
+  .home-box .more{border:0;background:none;color:var(--blue);font:600 .8rem inherit;cursor:pointer;font-family:inherit}
+  .home-list{list-style:none;margin:0;padding:4px 0}
+  .home-list li button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px;border:0;background:none;cursor:pointer;text-align:left;font:inherit;color:inherit}
+  .home-list li button:hover{background:#F8FAFF}
+  .home-list .id{font:600 .8rem 'Poppins',sans-serif;color:var(--navy);min-width:86px}
+  .home-list .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.88rem}
+  .home-list .tm{color:var(--muted);font-size:.74rem;white-space:nowrap}
+  .home-list .un{background:#e53935;color:#fff;border-radius:999px;font-size:.7rem;font-weight:700;padding:1px 7px}
+  .home-list .none{padding:22px 16px;color:var(--muted);text-align:center;font-size:.86rem}
+  @media (max-width:760px){ .home-grid{grid-template-columns:1fr} .home-hello .btn span{display:none} }
+  @media (max-width:900px){
+    body.in main{display:block;background:none}
+    body.in #dash{padding:16px 12px 40px}
+    body.in .side{position:fixed;left:0;top:0;bottom:0;max-height:none;z-index:90;width:280px;transform:translateX(-105%);transition:transform .25s;box-shadow:8px 0 30px rgba(0,0,0,.35)}
+    body.side-open .side{transform:none}
+    body.in .side-out{margin-top:auto}
+    body.side-open .side-shade{display:block;position:fixed;inset:0;z-index:89;background:rgba(10,25,47,.5)}
+    body.in .side-btn{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+    body.in .side-btn svg{width:22px;height:22px}
+  }
+
   /* ---------- small screens ---------- */
   @media (max-width:760px){
     main{padding:16px 12px 40px}
@@ -187,6 +254,8 @@
   .convo-head{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid #e8ecf3;font-weight:700}
   .convo-head .back{display:none;border:0;background:#eef1f5;border-radius:8px;padding:4px 10px;cursor:pointer;font:inherit}
   .convo-head small{font-weight:400;color:#94a3b8;font-family:monospace}
+  .convo-head .del{margin-left:auto;border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:8px;padding:5px 11px;font:600 .8rem inherit;font-family:inherit;cursor:pointer}
+  .convo-head .del:hover{background:#b91c1c;color:#fff;border-color:#b91c1c}
   .convo-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
   .convo-body .empty{margin:auto;color:#94a3b8;text-align:center}
   .bub{max-width:75%;padding:9px 13px;border-radius:16px;font-size:.9rem;line-height:1.55;white-space:pre-wrap;word-break:break-word}
@@ -214,10 +283,34 @@
     <div><div class="t1">អង្គការសិទ្ធិបុរស · Admin</div><div class="t2">MEN'S RIGHTS ORGANIZATION</div></div>
     <div class="sp"></div>
     <button class="btn btn-ghost hidden" id="logout" type="button">ចាកចេញ</button>
+    <button class="side-btn" id="sideBtn" type="button" aria-label="ម៉ឺនុយ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </div>
 </header>
 
 <main>
+  <!-- left sidebar (shows after login) -->
+  <aside class="side" id="side" aria-label="ម៉ឺនុយ Admin">
+    <div class="side-card">
+      <div class="ribbon">ADMIN</div>
+      <img class="av" src="logo-web.png?v=3" alt="">
+      <div class="bal">ទិន្នន័យសរុប: <b id="sideTotal">0</b></div>
+      <div class="who">អ្នកគ្រប់គ្រង
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#F4C430"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#0A192F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <nav class="side-nav" id="sideNav">
+      <button type="button" data-go="home"><span class="ic">🏠</span><span class="lb">ទំព័រដើម</span></button>
+      <button type="button" data-go="members"><span class="ic">🪪</span><span class="lb">សមាជិក</span><span class="num" id="nMembers">0</span></button>
+      <button type="button" data-go="letters"><span class="ic">📝</span><span class="lb">លិខិតសុំច្បាប់</span><span class="num" id="nLetters">0</span></button>
+      <button type="button" data-go="complaints"><span class="ic">⚖️</span><span class="lb">ពាក្យបណ្តឹង</span><span class="num" id="nComplaints">0</span></button>
+      <button type="button" data-go="chat"><span class="ic">💬</span><span class="lb">ឆាតពីអ្នកចូលមើល</span><span class="num" id="nChat">0</span></button>
+      <hr>
+      <button type="button" data-go="reload"><span class="ic">🔄</span><span class="lb">ទាញទិន្នន័យថ្មី</span></button>
+    </nav>
+    <button class="side-out" id="sideOut" type="button"><span>ចាកចេញ</span><span aria-hidden="true">🚪</span></button>
+  </aside>
+  <div class="side-shade" id="sideShade"></div>
+
   <!-- login -->
   <form class="login" id="loginForm">
     <img src="logo-web.png?v=3" alt="">
@@ -232,9 +325,15 @@
   <!-- dashboard -->
   <section class="hidden" id="dash">
     <div class="demo hidden" id="demoNote2">⚠️ របៀបសាកល្បង: ទិន្នន័យទាំងនេះជាឧទាហរណ៍ មិនមែនពី Google Sheet ពិតទេ។</div>
+    <div class="home-hello" id="homeHello">
+      <div class="big" aria-hidden="true">👋</div>
+      <div><h2>សួស្តី អ្នកគ្រប់គ្រង!</h2><p id="homeDate"></p></div>
+      <a class="btn btn-gold" href="index.html" target="_blank" rel="noopener">🌐 <span>មើល Website</span></a>
+    </div>
     <div class="stats" id="stats"></div>
+    <div class="home-grid" id="homePanel"></div>
 
-    <div class="panel">
+    <div class="panel" id="tablePanel">
       <div class="toolbar">
         <h2 id="tblTitle"></h2>
         <label class="search">
@@ -266,7 +365,7 @@
       <div class="chat-wrap" id="chatWrap">
         <div class="inbox" id="inbox"><div class="none">⏳</div></div>
         <div class="convo">
-          <div class="convo-head"><button class="back" id="chatBack" type="button">‹</button><span id="convoName">ជ្រើសរើសឆាតមួយ</span><small id="convoId"></small></div>
+          <div class="convo-head"><button class="back" id="chatBack" type="button">‹</button><span id="convoName">ជ្រើសរើសឆាតមួយ</span><small id="convoId"></small><button class="del hidden" id="chatDel" type="button" title="លុបឆាតនេះ">🗑️ លុប</button></div>
           <div class="convo-body" id="convoBody"><div class="empty">👈 ចុចលើឆាតមួយ ដើម្បីអាន និងឆ្លើយ</div></div>
           <form class="reply hidden" id="replyForm">
             <textarea id="replyText" maxlength="500" placeholder="សរសេរចម្លើយ... (Enter = ផ្ញើ)"></textarea>
@@ -357,6 +456,7 @@
 
   $('#logout').addEventListener('click', () => {
     password = ''; data = null; clearInterval(chatTimer); chatOpen = '';
+    document.body.classList.remove('in', 'side-open', 'view-chat', 'view-table', 'view-home');
     try { sessionStorage.removeItem('mroAdmin'); } catch {}
     $('#dash').classList.add('hidden'); $('#logout').classList.add('hidden'); $('#loginForm').classList.remove('hidden');
   });
@@ -376,6 +476,7 @@
   function show(d, keepView) {
     data = d;
     $('#loginForm').classList.add('hidden'); $('#dash').classList.remove('hidden'); $('#logout').classList.remove('hidden');
+    document.body.classList.add('in'); if (!keepView) setView('home'); else if (view === 'home') renderHome();
     $('#updated').textContent = 'ទាញទិន្នន័យចុងក្រោយ: ' + (d.at || '');
     if (!keepView) page = 1;
     renderStats(); setupFilter(); renderTable();
@@ -396,10 +497,11 @@
         <div class="badge-ic" aria-hidden="true">${KINDS[k].ic}</div>
       </button>`;
     }).join('');
+    renderSide();
     document.querySelectorAll('.stat').forEach(b => b.addEventListener('click', () => {
-      if (kind === b.dataset.k) return;
+      if (kind === b.dataset.k && view === 'table') return;
       kind = b.dataset.k; page = 1; $('#q').value = '';
-      renderStats(); setupFilter(); renderTable();
+      renderStats(); setupFilter(); renderTable(); if (typeof setView === 'function') setView('table');
     }));
   }
 
@@ -593,6 +695,7 @@
       if (body.action === 'inbox') return { ok: true, chats: Object.entries(demoChats).map(([id, m]) => ({ chatId: id, name: m[0].name, last: m[m.length - 1].text, lastAt: m[m.length - 1].at,
         lastFrom: m[m.length - 1].from, unread: m.filter(x => x.from === 'visitor' && !x.read).length, count: m.length })) };
       const m = demoChats[body.chatId] || [];
+      if (body.action === 'delete') { delete demoChats[body.chatId]; return { ok: true, deleted: 1 }; }
       if (body.action === 'reply') m.push({ n: Date.now(), from: 'admin', name: 'MRO', text: body.text, at: today() + ' ' + new Date().toTimeString().slice(0, 5) });
       m.forEach(x => x.read = true);
       return { ok: true, messages: m };
@@ -604,12 +707,13 @@
     try {
       const d = await chatCall({ action: 'inbox' });
       if (!d.ok) throw new Error(ERRORS[d.error] || d.error);
-      chats = d.chats; renderInbox();
+      chats = d.chats; renderInbox(); if (view === 'home') renderHome();
     } catch (err) {
       $('#inbox').innerHTML = '<div class="none">⚠️ ' + esc(err.message.includes('fetch') ? 'ភ្ជាប់មិនបាន' : err.message) + '</div>';
     }
   }
   function renderInbox() {
+    renderSide();
     const unread = chats.reduce((a, c) => a + c.unread, 0);
     $('#chatTitle').innerHTML = '💬 ឆាតពីអ្នកចូលមើល <span class="count' + (unread ? ' red' : '') + '">' + (unread ? unread + ' ថ្មី' : chats.length) + '</span>';
     $('#inbox').innerHTML = chats.length ? chats.map(c => `<button type="button" class="${c.chatId === chatOpen ? 'on' : ''}" data-id="${esc(c.chatId)}">
@@ -623,7 +727,7 @@
     chatOpen = id; $('#chatWrap').classList.add('reading');
     const c = chats.find(x => x.chatId === id) || {};
     $('#convoName').textContent = c.name || 'ភ្ញៀវ'; $('#convoId').textContent = '#' + id.slice(0, 6);
-    $('#replyForm').classList.remove('hidden');
+    $('#replyForm').classList.remove('hidden'); $('#chatDel').classList.remove('hidden');
     renderInbox();
     try {
       const d = await chatCall({ action: 'open', chatId: id });
@@ -638,6 +742,22 @@
     b.scrollTop = b.scrollHeight;
   }
   $('#inbox').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) openChat(b.dataset.id); });
+  $('#chatDel').addEventListener('click', async () => {
+    if (!chatOpen) return;
+    const c = chats.find(x => x.chatId === chatOpen) || {};
+    if (!confirm('លុបឆាតជាមួយ "' + (c.name || 'ភ្ញៀវ') + '" ទាំងអស់? (លុបហើយ យកមកវិញមិនបានទេ)')) return;
+    const b = $('#chatDel'); b.disabled = true;
+    try {
+      const d = await chatCall({ action: 'delete', chatId: chatOpen });
+      if (!d.ok) throw new Error(d.error === 'bad_action' ? 'សូម Deploy version ថ្មីនៃ chat-db.gs សិន' : (ERRORS[d.error] || d.error));
+      chatOpen = ''; $('#chatWrap').classList.remove('reading');
+      $('#convoName').textContent = 'ជ្រើសរើសឆាតមួយ'; $('#convoId').textContent = '';
+      $('#convoBody').innerHTML = '<div class="empty">🗑️ បានលុបឆាតហើយ</div>';
+      $('#replyForm').classList.add('hidden'); b.classList.add('hidden');
+      await loadInbox();
+    } catch (err) { alert('លុបមិនបាន: ' + err.message); }
+    finally { b.disabled = false; }
+  });
   $('#chatBack').addEventListener('click', () => { chatOpen = ''; $('#chatWrap').classList.remove('reading'); renderInbox(); });
   $('#chatReload').addEventListener('click', async () => { await loadInbox(); if (chatOpen) openChat(chatOpen); });
   $('#replyText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#replyForm').requestSubmit(); } });
@@ -658,6 +778,74 @@
     clearInterval(chatTimer);
     chatTimer = setInterval(() => { if (!document.hidden && password) loadInbox(); }, 30000);   // new chats every 30 s
   }
+
+  /* ================= home page ================= */
+  const HOME_NAME = { members: 'Name', letters: 'Man', complaints: 'Plaintiff' };
+  function renderHome() {
+    if (!data) return;
+    $('#homeDate').textContent = 'ថ្ងៃនេះ ' + today() + ' · ទិន្នន័យចុងក្រោយ ' + (data.at || '');
+    const boxes = Object.keys(KINDS).map(k => {
+      const t = data[k] || { headers: [], rows: [] };
+      const idI = t.headers.findIndex(h => ID_COLS.includes(h)), nmI = t.headers.indexOf(HOME_NAME[k]);
+      const last = t.rows.map((r, i) => ({ r, i })).slice(-5).reverse();
+      return `<div class="panel home-box"><div class="toolbar"><h3>${KINDS[k].ic} ${KINDS[k].title} ថ្មីៗ</h3>
+        <button class="more" type="button" data-open="${k}">មើលទាំងអស់ ›</button></div>
+        <ul class="home-list">${last.length ? last.map(({ r, i }) => `<li><button type="button" data-k="${k}" data-row="${i}">
+          <span class="id">${esc(idI >= 0 ? r[idI] : '#' + (i + 1))}</span><span class="nm">${esc(nmI >= 0 ? r[nmI] : '')}</span>
+          <span class="tm">${esc(String(r[1] || '').slice(5, 16))}</span></button></li>`).join('')
+          : '<li class="none">📭 មិនទាន់មាន</li>'}</ul></div>`;
+    });
+    const unread = chats.reduce((a, c) => a + c.unread, 0);
+    boxes.push(`<div class="panel home-box"><div class="toolbar"><h3>💬 ឆាតថ្មីៗ ${unread ? '<span class="un" style="background:#e53935;color:#fff;border-radius:999px;font-size:.7rem;padding:1px 7px">' + unread + ' ថ្មី</span>' : ''}</h3>
+      <button class="more" type="button" data-open="chat">មើលទាំងអស់ ›</button></div>
+      <ul class="home-list">${chats.length ? chats.slice(0, 5).map(c => `<li><button type="button" data-chat="${esc(c.chatId)}">
+        <span class="nm"><b>${esc(c.name)}</b> · ${esc(c.last)}</span>${c.unread ? '<span class="un">' + c.unread + '</span>' : ''}
+        <span class="tm">${esc(String(c.lastAt).slice(5))}</span></button></li>`).join('') : '<li class="none">📭 មិនទាន់មានឆាតទេ</li>'}</ul></div>`);
+    $('#homePanel').innerHTML = boxes.join('');
+  }
+  $('#homePanel').addEventListener('click', e => {
+    const open = e.target.closest('[data-open]'), row = e.target.closest('[data-row]'), ch = e.target.closest('[data-chat]');
+    if (open) return $('#sideNav [data-go="' + open.dataset.open + '"]').click();
+    if (row) { kind = row.dataset.k; page = 1; $('#q').value = ''; renderStats(); setupFilter(); renderTable(); openDetails(+row.dataset.row); }
+    if (ch) { $('#sideNav [data-go="chat"]').click(); openChat(ch.dataset.chat); }
+  });
+
+  /* ================= sidebar ================= */
+  let view = 'home';
+  function setView(v) {
+    view = v;
+    document.body.classList.toggle('view-chat', v === 'chat');
+    document.body.classList.toggle('view-table', v === 'table');
+    document.body.classList.toggle('view-home', v === 'home');
+    if (v === 'home') renderHome();
+    renderSide();
+  }
+  function renderSide() {
+    if (!data) return;
+    const n = k => ((data[k] || {}).rows || []).length;
+    $('#nMembers').textContent = n('members').toLocaleString();
+    $('#nLetters').textContent = n('letters').toLocaleString();
+    $('#nComplaints').textContent = n('complaints').toLocaleString();
+    $('#sideTotal').textContent = (n('members') + n('letters') + n('complaints')).toLocaleString();
+    const unread = chats.reduce((a, c) => a + c.unread, 0);
+    $('#nChat').textContent = unread ? unread + ' ថ្មី' : chats.length;
+    $('#nChat').classList.toggle('red', unread > 0);
+    document.querySelectorAll('#sideNav [data-go]').forEach(b =>
+      b.classList.toggle('on', view === 'table' ? b.dataset.go === kind : b.dataset.go === view));
+  }
+  $('#sideNav').addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    const go = b.dataset.go;
+    document.body.classList.remove('side-open');
+    if (go === 'reload') { (view === 'chat' ? $('#chatReload') : $('#reload')).click(); return; }
+    if (go === 'home') { setView('home'); loadInbox(); }
+    else if (go === 'chat') { setView('chat'); loadInbox(); }
+    else { if (kind !== go) { kind = go; page = 1; $('#q').value = ''; renderStats(); setupFilter(); renderTable(); } setView('table'); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $('#sideOut').addEventListener('click', () => { document.body.classList.remove('side-open'); $('#logout').click(); });
+  $('#sideBtn').addEventListener('click', () => document.body.classList.toggle('side-open'));
+  $('#sideShade').addEventListener('click', () => document.body.classList.remove('side-open'));
 
   // stay logged in while this tab is open
   if (!ADMIN_API) { $('#demoNote').classList.remove('hidden'); $('#demoNote2').classList.remove('hidden'); }
