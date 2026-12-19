@@ -351,8 +351,10 @@
   .bub .by{display:block;font-size:.7rem;font-weight:700;color:var(--gold);margin-bottom:2px}
   .join-line{align-self:center;font-size:.74rem;color:#64748b;background:#fff;border:1px solid #e8ecf3;border-radius:999px;padding:3px 12px}
   .join-line::before{content:"🟢 "}
+  .staff .lbl{white-space:nowrap}
   .staff{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--slate);font-weight:600}
   .staff input{width:150px;padding:8px 12px;font-size:.88rem;border-radius:10px}
+  .staff.locked input{width:200px}
   .staff input.need{border-color:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.15)}
   @media (max-width:760px){ .staff{flex:1 1 100%} .staff input{flex:1;width:auto} }
   .reply{display:flex;gap:10px;padding:10px 12px;background:#fff;border-top:1px solid #e8ecf3}
@@ -458,7 +460,7 @@
     <div class="panel chat-panel">
       <div class="toolbar">
         <h2 id="chatTitle">💬 ឆាតពីអ្នកចូលមើល</h2>
-        <label class="staff">👤 ឈ្មោះអ្នក<span id="staffVf"></span>: <input class="field" id="staffName" maxlength="30" placeholder="ឧ. ដារា" autocomplete="nickname"></label>
+        <label class="staff"><span class="lbl">👤 ឈ្មោះអ្នក<span id="staffVf"></span>:</span> <input class="field" id="staffName" maxlength="30" placeholder="ឧ. ដារា" autocomplete="nickname"></label>
         <button class="btn btn-line snd-btn" id="chatSound" type="button" title="សម្លេងពេលមានសារថ្មី">🔔 សម្លេង</button><button class="btn btn-line" id="chatReload" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg><span>ទាញថ្មី</span>
         </button>
@@ -585,6 +587,13 @@
     $('#brandT1').textContent = 'អង្គការសិទ្ធិបុរស · Admin តបឆាត';
     $('#loginBtn').textContent = 'ចូលឆាត';
   }
+  // the admin (owner) always answers as the president of the organization, with the ✔ badge
+  const BOSS_NAME = 'ប្រធានអង្គការ-MRO';
+  function lockName(name, verified, title) {
+    const f = $('#staffName');
+    f.value = name; f.readOnly = true; f.title = title; f.parentElement.classList.add('locked');
+    if (verified) $('#staffVf').innerHTML = VF;
+  }
   function showStaff(name, isAdmin, verified) {
     staffMode = !isAdmin;
     data = { members: { headers: [], rows: [] }, letters: { headers: [], rows: [] }, complaints: { headers: [], rows: [] } };
@@ -596,8 +605,8 @@
       $('#sideWho').innerHTML = esc(name) + VF;
       $('#staffVf').innerHTML = VF;
     }
-    if (isAdmin) document.body.classList.add('chat-admin');    // the owner on the chat page: may delete chats, writes any name
-    else { $('#staffName').value = name; $('#staffName').readOnly = true; $('#staffName').title = 'ឈ្មោះនេះកំណត់ដោយ Admin (ប្តូរមិនបាន)'; $('#staffName').parentElement.classList.add('locked'); }   // a team member always answers under their own name
+    if (isAdmin) { document.body.classList.add('chat-admin'); lockName(BOSS_NAME, true, 'អ្នកគ្រប់គ្រងឆ្លើយក្នុងនាម ' + BOSS_NAME); }    // the owner on the chat page: may delete chats, writes any name
+    else lockName(name, verified, 'ឈ្មោះនេះកំណត់ដោយ Admin (ប្តូរមិនបាន)');   // a team member always answers under their own name
     setView('chat'); startChat();
   }
 
@@ -653,6 +662,7 @@
     $('#updated').textContent = 'ទាញទិន្នន័យចុងក្រោយ: ' + (d.at || '');
     if (!keepView) page = 1;
     renderStats(); setupFilter(); renderTable();
+    lockName(BOSS_NAME, true, 'អ្នកគ្រប់គ្រងឆ្លើយក្នុងនាម ' + BOSS_NAME);
     if (!keepView) startChat();
   }
 
@@ -884,7 +894,7 @@
       if (body.action === 'teamPause') { const me = demoTeam.find(t => t.name === body.name); if (me) me.paused = body.paused; return { ok: true }; }
       if (body.action === 'teamRemove') { demoTeam = demoTeam.filter(t => t.name !== body.name); return { ok: true, removed: 1 }; }
       if (body.action === 'inbox') return { ok: true, chats: Object.entries(demoChats).map(([id, all]) => { const m = all.filter(x => x.from !== 'system'), l = m[m.length - 1];
-        return { chatId: id, ended: all.some(x => x.text === 'ended'), name: m[0].name, last: l.text, lastAt: l.at, lastFrom: l.from, staff: l.from === 'admin' ? l.name : '', helper: (all.filter(x => x.from !== 'visitor').pop() || {}).name || '', get helperVerified() { return demoTeam.some(t => t.verified && t.name === this.helper); }, unread: m.filter(x => x.from === 'visitor' && !x.read).length, count: m.length }; }) };
+        return { chatId: id, ended: all.some(x => x.text === 'ended'), name: m[0].name, last: l.text, lastAt: l.at, lastFrom: l.from, staff: l.from === 'admin' ? l.name : '', helper: (all.filter(x => x.from !== 'visitor').pop() || {}).name || '', get helperVerified() { return this.helper === BOSS_NAME || demoTeam.some(t => t.verified && t.name === this.helper); }, unread: m.filter(x => x.from === 'visitor' && !x.read).length, count: m.length }; }) };
       const m = demoChats[body.chatId] || [];
       if ((body.action === 'open' || body.action === 'reply') && body.staff && !m.some(x => x.from === 'system' && x.name === body.staff))
         m.push({ n: Date.now() - 1, from: 'system', name: body.staff, text: 'joined', at: '' });
@@ -894,7 +904,7 @@
         return { ok: true };
       }
       if (body.action === 'reply') m.push({ n: Date.now(), from: 'admin', name: body.staff || 'MRO', text: body.text, at: today() + ' ' + new Date().toTimeString().slice(0, 5) });
-      m.forEach(x => { x.read = true; x.verified = x.from !== 'visitor' && demoTeam.some(t => t.verified && t.name === x.name); });
+      m.forEach(x => { x.read = true; x.verified = x.from !== 'visitor' && (x.name === BOSS_NAME || demoTeam.some(t => t.verified && t.name === x.name)); });
       return { ok: true, messages: m };
     }
     const res = await fetch(CHAT_API, { method: 'POST', body: JSON.stringify(Object.assign({ password }, body)) });   // plain text body = no CORS pre-check

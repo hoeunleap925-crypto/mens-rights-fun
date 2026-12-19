@@ -34,6 +34,7 @@ const CHAT_SHEET = 'Chats';
 const CHAT_HEADERS = ['Time', 'Chat ID', 'From', 'Name', 'Message', 'Read'];
 const TIME_ZONE = 'Asia/Phnom_Penh';
 const MAX_TEXT = 500;
+const BOSS_NAME = 'ប្រធានអង្គការ-MRO';   // the admin (owner) always answers under this name, with the ✔ badge
 const END_AFTER_MS = 60 * 1000;   // an ended chat is deleted 1 minute after 'End chat'
 const MAX_WRONG = 8;              // wrong admin passwords in 15 minutes → admin locked for 15 minutes
 
@@ -66,7 +67,7 @@ function doPost(e) {
   if (real.length < 8) return json_({ ok: false, error: 'no_password_set' });
   const pw = String(d.password || '');
   let user = null;
-  if (pw === real) user = { role: 'admin', name: staff_(d.staff) };
+  if (pw === real) user = { role: 'admin', name: BOSS_NAME, verified: true };
   else {
     const t = findStaff_(pw);
     if (t && t.paused) return json_({ ok: false, error: 'paused' });   // right password, but the admin paused this member
@@ -78,7 +79,7 @@ function doPost(e) {
     return json_({ ok: false, error: 'wrong_password' });
   }
   if (d.action === 'whoami') return json_({ ok: true, role: user.role, name: user.name, verified: !!user.verified });
-  if (user.role === 'staff') d.staff = user.name;          // a team member always answers under their own name
+  d.staff = user.name;                                     // everyone answers under their own name (admin = BOSS_NAME)          // a team member always answers under their own name
 
   if (d.action === 'inbox') { purgeEnded_(); return json_({ ok: true, chats: inbox_() }); }
   if (d.action === 'end') return endChat_(cleanId_(d.chatId), staff_(d.staff) || 'MRO');
@@ -220,6 +221,7 @@ function findStaff_(pw) {
 function teamAdd_(d) {
   const name = staff_(d.name), pw = String(d.newPassword || '');
   if (!name) return json_({ ok: false, error: 'no_name' });
+  if (name === BOSS_NAME) return json_({ ok: false, error: 'name_used' });
   if (pw.length < 6) return json_({ ok: false, error: 'short_password' });
   const real = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD') || '';
   if (pw === real || findStaff_(pw)) return json_({ ok: false, error: 'password_used' });   // every password must be different
@@ -235,7 +237,7 @@ function teamEdit_(d) {
   const t = team_(), me = t.filter(x => x.name === old)[0];
   if (!me) return json_({ ok: false, error: 'not_found' });
   if (!name) return json_({ ok: false, error: 'no_name' });
-  if (t.some(x => x !== me && x.name === name)) return json_({ ok: false, error: 'name_used' });
+  if (name === BOSS_NAME || t.some(x => x !== me && x.name === name)) return json_({ ok: false, error: 'name_used' });
   if (pw) {
     if (pw.length < 6) return json_({ ok: false, error: 'short_password' });
     const real = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD') || '';
@@ -265,6 +267,7 @@ function teamVerify_(name, verified) {
 function verifiedNames_() {
   const v = {};
   team_().forEach(t => { if (t.verified) v[t.name] = true; });
+  v[BOSS_NAME] = true;
   return v;
 }
 function teamRemove_(name) {
