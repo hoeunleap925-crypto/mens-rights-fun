@@ -236,6 +236,7 @@
   /* the chat page login looks a little different: navy top band */
   body.chat-page .login{border-top:5px solid var(--gold)}
   body.chat-page .login h1{color:var(--navy)}
+  #staffName.saved{border-color:var(--green)!important;box-shadow:0 0 0 3px rgba(22,163,74,.18)}
   .staff input[readonly]{background:var(--slate-bg);color:var(--navy);font-weight:700;cursor:default}
   body.view-team #stats, body.view-team #tablePanel, body.view-team .chat-panel{display:none}
   body:not(.view-team) #teamPanel{display:none}
@@ -555,6 +556,7 @@
     $('#brandT1').textContent = 'អង្គការសិទ្ធិបុរស · Admin តបឆាត';
     $('#loginBtn').textContent = 'ចូលឆាត';
   }
+  let myName = '';
   function showStaff(name, isAdmin) {
     staffMode = !isAdmin;
     data = { members: { headers: [], rows: [] }, letters: { headers: [], rows: [] }, complaints: { headers: [], rows: [] } };
@@ -562,7 +564,7 @@
     document.body.classList.add('in', 'staff-mode');
     $('#sideRibbon').textContent = isAdmin ? 'ADMIN' : 'TEAM'; $('#sideWho').textContent = isAdmin ? 'អ្នកគ្រប់គ្រង' : name;
     if (isAdmin) document.body.classList.add('chat-admin');    // the owner on the chat page: may delete chats, writes any name
-    else { $('#staffName').value = name; $('#staffName').readOnly = true; }   // a team member always answers under their own name
+    else { $('#staffName').value = name; myName = name; }   // a team member can change their own name (saved in chat-db.gs)
     setView('chat'); startChat();
   }
 
@@ -832,6 +834,7 @@
     if (!CHAT_API) {
       await new Promise(r => setTimeout(r, 200));
       if (body.action === 'team') return { ok: true, team: demoTeam };
+      if (body.action === 'rename') return { ok: true, name: body.name };
       if (body.action === 'teamAdd') {
         if (!body.name) return { ok: false, error: 'no_name' };
         if ((body.newPassword || '').length < 6) return { ok: false, error: 'short_password' };
@@ -987,7 +990,23 @@
   // each team member writes their name once; it stays in this browser
   const staffName = () => $('#staffName').value.trim();
   try { $('#staffName').value = localStorage.getItem('mroStaffName') || ''; } catch {}
-  $('#staffName').addEventListener('input', e => { e.target.classList.remove('need'); try { localStorage.setItem('mroStaffName', staffName()); } catch {} });
+  $('#staffName').addEventListener('input', e => { e.target.classList.remove('need'); if (!staffMode) try { localStorage.setItem('mroStaffName', staffName()); } catch {} });
+  // a team member changes their name: saved when they leave the box or press Enter
+  async function saveMyName() {
+    const f = $('#staffName'), name = staffName();
+    if (!staffMode || name === myName) return;
+    if (!name) { f.value = myName; return; }
+    f.disabled = true;
+    try {
+      const d = await chatCall({ action: 'rename', name });
+      if (!d.ok) throw new Error(d.error === 'name_used' ? 'ឈ្មោះនេះមានអ្នកក្រុមការងារម្នាក់ទៀតប្រើរួចហើយ' : d.error === 'bad_action' ? 'សូម Deploy version ថ្មីនៃ chat-db.gs សិន' : (ERRORS[d.error] || d.error));
+      myName = d.name || name; f.value = myName; $('#sideWho').textContent = myName;
+      f.classList.add('saved'); setTimeout(() => f.classList.remove('saved'), 1500);
+    } catch (err) { alert('ប្តូរឈ្មោះមិនបាន: ' + (err.message.includes('fetch') ? 'ភ្ជាប់មិនបាន' : err.message)); f.value = myName; }
+    finally { f.disabled = false; }
+  }
+  $('#staffName').addEventListener('blur', saveMyName);
+  $('#staffName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
   function startChat() {
     loadInbox();
     clearInterval(chatTimer);
