@@ -167,6 +167,44 @@
     .details .row{grid-template-columns:1fr;gap:2px}
     .pager{justify-content:center}
   }
+
+  /* ---------- chat inbox ---------- */
+  .chat-panel{margin-top:18px}
+  .chat-panel .toolbar h2 .count.red{background:#e53935;color:#fff}
+  .chat-wrap{display:grid;grid-template-columns:300px 1fr;height:560px;border-top:1px solid #e8ecf3}
+  .inbox{overflow-y:auto;overflow-x:hidden;border-right:1px solid #e8ecf3;background:#fafbfd}
+  .inbox button{display:flex;gap:10px;width:100%;text-align:left;padding:12px 14px;border:0;border-bottom:1px solid #eef1f5;background:none;cursor:pointer;font:inherit;color:inherit;align-items:flex-start}
+  .inbox button:hover{background:#f1f4f9}
+  .inbox button.on{background:#fff8dc;box-shadow:inset 3px 0 0 var(--gold)}
+  .inbox .av{width:38px;height:38px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-weight:700;flex:none}
+  .inbox .mid{flex:1;min-width:0;display:block}
+  .inbox .nm{font-weight:700;font-size:.9rem;display:flex;justify-content:space-between;gap:6px}
+  .inbox .nm small{font-weight:400;color:#94a3b8;font-size:.72rem;white-space:nowrap}
+  .inbox .last{display:block;font-size:.82rem;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .inbox .un{background:#e53935;color:#fff;border-radius:999px;font-size:.7rem;font-weight:700;padding:1px 7px;align-self:center}
+  .inbox .none{padding:40px 16px;text-align:center;color:#94a3b8}
+  .convo{display:flex;flex-direction:column;min-width:0;background:#f4f6f9}
+  .convo-head{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border-bottom:1px solid #e8ecf3;font-weight:700}
+  .convo-head .back{display:none;border:0;background:#eef1f5;border-radius:8px;padding:4px 10px;cursor:pointer;font:inherit}
+  .convo-head small{font-weight:400;color:#94a3b8;font-family:monospace}
+  .convo-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .convo-body .empty{margin:auto;color:#94a3b8;text-align:center}
+  .bub{max-width:75%;padding:9px 13px;border-radius:16px;font-size:.9rem;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+  .bub .tm{display:block;font-size:.68rem;opacity:.65;margin-top:3px}
+  .bub.v{align-self:flex-start;background:#fff;border-bottom-left-radius:5px;box-shadow:0 1px 2px rgba(10,25,47,.08)}
+  .bub.a{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:5px}
+  .bub.a .tm{text-align:right}
+  .reply{display:flex;gap:10px;padding:10px 12px;background:#fff;border-top:1px solid #e8ecf3}
+  .reply textarea{flex:1;resize:none;height:44px;box-sizing:border-box;border:1px solid #e1e6ef;border-radius:22px;padding:11px 16px;font:inherit;font-size:.9rem}
+  .reply textarea:focus{outline:none;border-color:var(--gold)}
+  .reply .btn{border-radius:22px}
+  @media (max-width:760px){
+    .chat-wrap{grid-template-columns:1fr;height:520px}
+    .chat-wrap .convo{display:none}
+    .chat-wrap.reading .inbox{display:none}
+    .chat-wrap.reading .convo{display:flex}
+    .convo-head .back{display:block}
+  }
 </style>
 </head>
 <body>
@@ -214,6 +252,28 @@
       <div class="updated" id="updated"></div>
       <div class="tbl-wrap"><table id="tbl"></table></div>
       <div class="pager" id="pager"></div>
+    </div>
+
+    <!-- chat inbox (messages from the chat bubble on the website) -->
+    <div class="panel chat-panel">
+      <div class="toolbar">
+        <h2 id="chatTitle">💬 ឆាតពីអ្នកចូលមើល</h2>
+        <div class="sp" style="flex:1"></div>
+        <button class="btn btn-line" id="chatReload" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg><span>ទាញថ្មី</span>
+        </button>
+      </div>
+      <div class="chat-wrap" id="chatWrap">
+        <div class="inbox" id="inbox"><div class="none">⏳</div></div>
+        <div class="convo">
+          <div class="convo-head"><button class="back" id="chatBack" type="button">‹</button><span id="convoName">ជ្រើសរើសឆាតមួយ</span><small id="convoId"></small></div>
+          <div class="convo-body" id="convoBody"><div class="empty">👈 ចុចលើឆាតមួយ ដើម្បីអាន និងឆ្លើយ</div></div>
+          <form class="reply hidden" id="replyForm">
+            <textarea id="replyText" maxlength="500" placeholder="សរសេរចម្លើយ... (Enter = ផ្ញើ)"></textarea>
+            <button class="btn btn-gold" id="replyBtn" type="submit">ផ្ញើ</button>
+          </form>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -296,7 +356,7 @@
   });
 
   $('#logout').addEventListener('click', () => {
-    password = ''; data = null;
+    password = ''; data = null; clearInterval(chatTimer); chatOpen = '';
     try { sessionStorage.removeItem('mroAdmin'); } catch {}
     $('#dash').classList.add('hidden'); $('#logout').classList.add('hidden'); $('#loginForm').classList.remove('hidden');
   });
@@ -319,6 +379,7 @@
     $('#updated').textContent = 'ទាញទិន្នន័យចុងក្រោយ: ' + (d.at || '');
     if (!keepView) page = 1;
     renderStats(); setupFilter(); renderTable();
+    if (!keepView) startChat();
   }
 
   // today in Cambodia time, like "2026-12-17"
@@ -515,6 +576,87 @@
           'ប្រពន្ធយក remote ទៅមើលរឿងភាគរហូតដល់ម៉ោង ១១ យប់ ខ្ញុំអត់បានមើលបាល់សោះ។ ពេលខ្ញុំសុំមើលបន្តិច ត្រូវកាត់លុយហោប៉ៅ ៣ ថ្ងៃទៀត។',
           i % 2 ? 'Yes' : 'No', d, st[i % 4]]) }
     };
+  }
+
+  /* ================= chat inbox ================= */
+  /* Web app link of chat-db.gs (same password as this page). Empty = demo chats. */
+  const CHAT_API = 'https://script.google.com/macros/s/AKfycbxfly_4hbxYRQsMOKuoskzpM4vmNOjst32nangEsbi1F3cP1n7LGw4CQ9756h-mNeNX/exec';
+  let chats = [], chatOpen = '', chatTimer = null;
+  const demoChats = {
+    k8Tq2LmXv9RbWc4NzP7sYd: [{ n: 1, from: 'visitor', name: 'សុខ ដារា', text: 'សួស្តី តើចុះឈ្មោះសមាជិកយ៉ាងម៉េច?', at: today() + ' 09:12' }],
+    Hn3Jf6Gw2KpQe8RtVb5Mxa: [{ n: 2, from: 'visitor', name: 'ភ្ញៀវ', text: 'លិខិតសុំច្បាប់ ប្រពន្ធខ្ញុំមិនព្រមចុះហត្ថលេខា 😂', at: today() + ' 08:40' },
+                             { n: 3, from: 'admin', name: 'MRO', text: 'សូមព្យាយាមម្តងទៀតពេលគាត់សប្បាយចិត្ត 🙏', at: today() + ' 08:45' }]
+  };
+  async function chatCall(body) {
+    if (!CHAT_API) {
+      await new Promise(r => setTimeout(r, 200));
+      if (body.action === 'inbox') return { ok: true, chats: Object.entries(demoChats).map(([id, m]) => ({ chatId: id, name: m[0].name, last: m[m.length - 1].text, lastAt: m[m.length - 1].at,
+        lastFrom: m[m.length - 1].from, unread: m.filter(x => x.from === 'visitor' && !x.read).length, count: m.length })) };
+      const m = demoChats[body.chatId] || [];
+      if (body.action === 'reply') m.push({ n: Date.now(), from: 'admin', name: 'MRO', text: body.text, at: today() + ' ' + new Date().toTimeString().slice(0, 5) });
+      m.forEach(x => x.read = true);
+      return { ok: true, messages: m };
+    }
+    const res = await fetch(CHAT_API, { method: 'POST', body: JSON.stringify(Object.assign({ password }, body)) });   // plain text body = no CORS pre-check
+    return res.json();
+  }
+  async function loadInbox() {
+    try {
+      const d = await chatCall({ action: 'inbox' });
+      if (!d.ok) throw new Error(ERRORS[d.error] || d.error);
+      chats = d.chats; renderInbox();
+    } catch (err) {
+      $('#inbox').innerHTML = '<div class="none">⚠️ ' + esc(err.message.includes('fetch') ? 'ភ្ជាប់មិនបាន' : err.message) + '</div>';
+    }
+  }
+  function renderInbox() {
+    const unread = chats.reduce((a, c) => a + c.unread, 0);
+    $('#chatTitle').innerHTML = '💬 ឆាតពីអ្នកចូលមើល <span class="count' + (unread ? ' red' : '') + '">' + (unread ? unread + ' ថ្មី' : chats.length) + '</span>';
+    $('#inbox').innerHTML = chats.length ? chats.map(c => `<button type="button" class="${c.chatId === chatOpen ? 'on' : ''}" data-id="${esc(c.chatId)}">
+        <span class="av">${esc((c.name || '?').trim().charAt(0) || '?')}</span>
+        <span class="mid"><span class="nm">${esc(c.name)}<small>${esc(String(c.lastAt).slice(5))}</small></span>
+        <span class="last">${c.lastFrom === 'admin' ? '✓ អ្នក: ' : ''}${esc(c.last)}</span></span>
+        ${c.unread ? '<span class="un">' + c.unread + '</span>' : ''}</button>`).join('')
+      : '<div class="none">📭 មិនទាន់មានឆាតទេ</div>';
+  }
+  async function openChat(id) {
+    chatOpen = id; $('#chatWrap').classList.add('reading');
+    const c = chats.find(x => x.chatId === id) || {};
+    $('#convoName').textContent = c.name || 'ភ្ញៀវ'; $('#convoId').textContent = '#' + id.slice(0, 6);
+    $('#replyForm').classList.remove('hidden');
+    renderInbox();
+    try {
+      const d = await chatCall({ action: 'open', chatId: id });
+      if (!d.ok) throw new Error(ERRORS[d.error] || d.error);
+      renderConvo(d.messages);
+      c.unread = 0; renderInbox();
+    } catch (err) { $('#convoBody').innerHTML = '<div class="empty">⚠️ ' + esc(err.message) + '</div>'; }
+  }
+  function renderConvo(msgs) {
+    const b = $('#convoBody');
+    b.innerHTML = msgs.map(m => `<div class="bub ${m.from === 'admin' ? 'a' : 'v'}">${esc(m.text)}<span class="tm">${esc(m.at)}</span></div>`).join('') || '<div class="empty">—</div>';
+    b.scrollTop = b.scrollHeight;
+  }
+  $('#inbox').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) openChat(b.dataset.id); });
+  $('#chatBack').addEventListener('click', () => { chatOpen = ''; $('#chatWrap').classList.remove('reading'); renderInbox(); });
+  $('#chatReload').addEventListener('click', async () => { await loadInbox(); if (chatOpen) openChat(chatOpen); });
+  $('#replyText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#replyForm').requestSubmit(); } });
+  $('#replyForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const t = $('#replyText').value.trim(); if (!t || !chatOpen) return;
+    const btn = $('#replyBtn'); btn.disabled = true;
+    try {
+      const d = await chatCall({ action: 'reply', chatId: chatOpen, text: t });
+      if (!d.ok) throw new Error(ERRORS[d.error] || d.error);
+      $('#replyText').value = '';
+      await loadInbox(); await openChat(chatOpen);
+    } catch (err) { alert('ផ្ញើមិនបាន: ' + err.message); }
+    finally { btn.disabled = false; $('#replyText').focus(); }
+  });
+  function startChat() {
+    loadInbox();
+    clearInterval(chatTimer);
+    chatTimer = setInterval(() => { if (!document.hidden && password) loadInbox(); }, 30000);   // new chats every 30 s
   }
 
   // stay logged in while this tab is open
