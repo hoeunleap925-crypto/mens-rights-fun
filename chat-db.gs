@@ -70,14 +70,14 @@ function doPost(e) {
   else {
     const t = findStaff_(pw);
     if (t && t.paused) return json_({ ok: false, error: 'paused' });   // right password, but the admin paused this member
-    if (t) user = { role: 'staff', name: t.name };
+    if (t) user = { role: 'staff', name: t.name, verified: !!t.verified };
   }
   if (!user) {
     cache.put('wrong', String(wrong + 1), 15 * 60);
     Utilities.sleep(800);
     return json_({ ok: false, error: 'wrong_password' });
   }
-  if (d.action === 'whoami') return json_({ ok: true, role: user.role, name: user.name });
+  if (d.action === 'whoami') return json_({ ok: true, role: user.role, name: user.name, verified: !!user.verified });
   if (user.role === 'staff') d.staff = user.name;          // a team member always answers under their own name
 
   if (d.action === 'inbox') { purgeEnded_(); return json_({ ok: true, chats: inbox_() }); }
@@ -138,6 +138,8 @@ function inbox_() {
     else { c.staff = m.name; c.helper = m.name; }
     c.last = m.text; c.lastAt = m.at; c.lastFrom = m.from;
   });
+  const vf = verifiedNames_();
+  Object.keys(by).forEach(k => { const c = by[k]; c.helperVerified = !!(c.helper && vf[c.helper]); });
   return Object.keys(by).map(k => by[k]).sort((a, b) => a.lastAt < b.lastAt ? 1 : -1);
 }
 

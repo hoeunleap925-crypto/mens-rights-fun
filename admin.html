@@ -264,6 +264,10 @@
   .team-list .ps:hover{background:var(--gold);color:var(--navy);border-color:var(--gold)}
   .team-list .ps.go{border-color:#bbf7d0;color:var(--green);background:#F0FDF4}
   .team-list .ps.go:hover{background:var(--green);color:#fff;border-color:var(--green)}
+  .vf-pill{display:none;margin:6px auto 0;width:max-content;font-size:.72rem;font-weight:700;color:#fff;background:#1d9bf0;border-radius:999px;padding:2px 10px}
+  body.is-verified .vf-pill{display:block}
+  body.is-verified .who > svg{display:none}
+  .who .vf{width:17px;height:17px;vertical-align:-3px}
   .vf{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-left:4px;flex:none}
   .team-list .vb{border:1px solid #bfdbfe;background:#EFF6FF;color:#1d4ed8;border-radius:8px;padding:6px 11px;font:600 .8rem inherit;font-family:inherit;cursor:pointer}
   .team-list .vb:hover{background:#1d9bf0;color:#fff;border-color:#1d9bf0}
@@ -383,6 +387,7 @@
       <img class="av" src="logo-web.png?v=3" alt="">
       <div class="bal admin-only">ទិន្នន័យសរុប: <b id="sideTotal">0</b></div>
       <div class="bal staff-only">💬 អ្នកជួយតបឆាត</div>
+      <div class="vf-pill">✔ Verified · ក្រុមការងារពិតប្រាកដ</div>
       <div class="who"><span id="sideWho">អ្នកគ្រប់គ្រង</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#F4C430"/><path d="m7 12.5 3.2 3.2L17 9" fill="none" stroke="#0A192F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
@@ -453,7 +458,7 @@
     <div class="panel chat-panel">
       <div class="toolbar">
         <h2 id="chatTitle">💬 ឆាតពីអ្នកចូលមើល</h2>
-        <label class="staff">👤 ឈ្មោះអ្នក: <input class="field" id="staffName" maxlength="30" placeholder="ឧ. ដារា" autocomplete="nickname"></label>
+        <label class="staff">👤 ឈ្មោះអ្នក<span id="staffVf"></span>: <input class="field" id="staffName" maxlength="30" placeholder="ឧ. ដារា" autocomplete="nickname"></label>
         <button class="btn btn-line snd-btn" id="chatSound" type="button" title="សម្លេងពេលមានសារថ្មី">🔔 សម្លេង</button><button class="btn btn-line" id="chatReload" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg><span>ទាញថ្មី</span>
         </button>
@@ -559,12 +564,12 @@
   let staffMode = false;
   async function login(pw) {
     if (!CHAT_API) {                                    // demo: password "staff" = a team member
-      if (pw === 'staff') { await new Promise(r => setTimeout(r, 300)); return { ok: true, staff: 'សុភា' }; }
+      if (pw === 'staff') { await new Promise(r => setTimeout(r, 300)); return { ok: true, staff: 'សុភា', verified: demoTeam.some(t => t.name === 'សុភា' && t.verified) }; }
       return load(pw);
     }
     try {
       const r = await (await fetch(CHAT_API, { method: 'POST', body: JSON.stringify({ action: 'whoami', password: pw }) })).json();
-      if (r.ok && r.role === 'staff') return { ok: true, staff: r.name };
+      if (r.ok && r.role === 'staff') return { ok: true, staff: r.name, verified: !!r.verified };
       if (!r.ok && r.error !== 'bad_action') return r;  // wrong password / locked
     } catch {}                                          // chat script not reachable: try the admin data
     return load(pw);
@@ -580,12 +585,17 @@
     $('#brandT1').textContent = 'អង្គការសិទ្ធិបុរស · Admin តបឆាត';
     $('#loginBtn').textContent = 'ចូលឆាត';
   }
-  function showStaff(name, isAdmin) {
+  function showStaff(name, isAdmin, verified) {
     staffMode = !isAdmin;
     data = { members: { headers: [], rows: [] }, letters: { headers: [], rows: [] }, complaints: { headers: [], rows: [] } };
     $('#loginForm').classList.add('hidden'); $('#dash').classList.remove('hidden'); $('#logout').classList.remove('hidden');
     document.body.classList.add('in', 'staff-mode');
     $('#sideRibbon').textContent = isAdmin ? 'ADMIN' : 'TEAM'; $('#sideWho').textContent = isAdmin ? 'អ្នកគ្រប់គ្រង' : name;
+    if (!isAdmin && verified) {                     // ✔ the admin verified this team member: blue badge on their name
+      document.body.classList.add('is-verified');
+      $('#sideWho').innerHTML = esc(name) + VF;
+      $('#staffVf').innerHTML = VF;
+    }
     if (isAdmin) document.body.classList.add('chat-admin');    // the owner on the chat page: may delete chats, writes any name
     else { $('#staffName').value = name; $('#staffName').readOnly = true; $('#staffName').title = 'ឈ្មោះនេះកំណត់ដោយ Admin (ប្តូរមិនបាន)'; $('#staffName').parentElement.classList.add('locked'); }   // a team member always answers under their own name
     setView('chat'); startChat();
@@ -599,7 +609,7 @@
       if (!d.ok) throw new Error(ERRORS[d.error] || 'មានបញ្ហា: ' + d.error);
       password = $('#pw').value; $('#pw').value = ''; $('#pw').type = 'password'; $('#pwEye').classList.remove('on');
       try { sessionStorage.setItem('mroAdmin', password); } catch {}    // stays only until this tab is closed
-      if (d.staff) showStaff(d.staff); else if (CHAT_PAGE) showStaff('', true); else show(d);
+      if (d.staff) showStaff(d.staff, false, d.verified); else if (CHAT_PAGE) showStaff('', true); else show(d);
     } catch (err) {
       $('#loginMsg').textContent = err.message.includes('fetch') ? 'ភ្ជាប់មិនបាន។ សូមពិនិត្យ internet។' : err.message;
     } finally { btn.disabled = false; btn.textContent = CHAT_PAGE ? 'ចូលឆាត' : 'ចូល'; }
@@ -616,7 +626,8 @@
 
   $('#logout').addEventListener('click', () => {
     password = ''; data = null; clearInterval(chatTimer); chatOpen = ''; lastUnread = -1;
-    document.body.classList.remove('in', 'side-open', 'view-chat', 'view-table', 'view-home', 'view-team', 'staff-mode', 'chat-admin');
+    document.body.classList.remove('in', 'side-open', 'view-chat', 'view-table', 'view-home', 'view-team', 'staff-mode', 'chat-admin', 'is-verified');
+    $('#staffVf').innerHTML = '';
     staffMode = false; $('#sideRibbon').textContent = 'ADMIN'; $('#sideWho').textContent = 'អ្នកគ្រប់គ្រង';
     $('#staffName').readOnly = false; $('#staffName').title = ''; $('#staffName').parentElement.classList.remove('locked'); try { $('#staffName').value = localStorage.getItem('mroStaffName') || ''; } catch {}
     try { sessionStorage.removeItem('mroAdmin'); } catch {}
@@ -847,7 +858,7 @@
   const CHAT_API = 'https://script.google.com/macros/s/AKfycbxfly_4hbxYRQsMOKuoskzpM4vmNOjst32nangEsbi1F3cP1n7LGw4CQ9756h-mNeNX/exec';
   let chats = [], chatOpen = '', chatTimer = null;
   const DEMO_END_MS = 60000;
-  let demoTeam = [{ name: 'សុភា', added: '2026-12-19' }];
+  let demoTeam = [{ name: 'សុភា', added: '2026-12-19', verified: true }];
   const demoChats = {
     k8Tq2LmXv9RbWc4NzP7sYd: [{ n: 1, from: 'visitor', name: 'សុខ ដារា', text: 'សួស្តី តើចុះឈ្មោះសមាជិកយ៉ាងម៉េច?', at: today() + ' 09:12' }],
     Hn3Jf6Gw2KpQe8RtVb5Mxa: [{ n: 2, from: 'visitor', name: 'ភ្ញៀវ', text: 'លិខិតសុំច្បាប់ ប្រពន្ធខ្ញុំមិនព្រមចុះហត្ថលេខា 😂', at: today() + ' 08:40' },
@@ -873,7 +884,7 @@
       if (body.action === 'teamPause') { const me = demoTeam.find(t => t.name === body.name); if (me) me.paused = body.paused; return { ok: true }; }
       if (body.action === 'teamRemove') { demoTeam = demoTeam.filter(t => t.name !== body.name); return { ok: true, removed: 1 }; }
       if (body.action === 'inbox') return { ok: true, chats: Object.entries(demoChats).map(([id, all]) => { const m = all.filter(x => x.from !== 'system'), l = m[m.length - 1];
-        return { chatId: id, ended: all.some(x => x.text === 'ended'), name: m[0].name, last: l.text, lastAt: l.at, lastFrom: l.from, staff: l.from === 'admin' ? l.name : '', helper: (all.filter(x => x.from !== 'visitor').pop() || {}).name || '', unread: m.filter(x => x.from === 'visitor' && !x.read).length, count: m.length }; }) };
+        return { chatId: id, ended: all.some(x => x.text === 'ended'), name: m[0].name, last: l.text, lastAt: l.at, lastFrom: l.from, staff: l.from === 'admin' ? l.name : '', helper: (all.filter(x => x.from !== 'visitor').pop() || {}).name || '', get helperVerified() { return demoTeam.some(t => t.verified && t.name === this.helper); }, unread: m.filter(x => x.from === 'visitor' && !x.read).length, count: m.length }; }) };
       const m = demoChats[body.chatId] || [];
       if ((body.action === 'open' || body.action === 'reply') && body.staff && !m.some(x => x.from === 'system' && x.name === body.staff))
         m.push({ n: Date.now() - 1, from: 'system', name: body.staff, text: 'joined', at: '' });
@@ -943,7 +954,7 @@
         <span class="av">${esc((c.name || '?').trim().charAt(0) || '?')}</span>
         <span class="mid"><span class="nm">${esc(c.name)}<small>${esc(String(c.lastAt).slice(5))}</small></span>
         <span class="last">${c.lastFrom === 'admin' ? '✓ ' + esc(c.staff || 'MRO') + ': ' : ''}${esc(c.last)}</span>
-        <span class="tags">${c.ended ? '<span class="tag t-end">🔚 បានបញ្ចប់</span>' : c.unread ? '<span class="tag t-new">📩 សារថ្មី</span>' : c.lastFrom === 'visitor' ? '<span class="tag t-wait">⏳ រង់ចាំចម្លើយ</span>' : '<span class="tag t-done">✓ បានឆ្លើយ</span>'}${c.helper ? '<span class="tag t-staff' + (popped.has(c.chatId + c.helper) ? '' : ' pop') + '">👤 ' + esc(c.helper) + '</span>' : '<span class="tag t-free">គ្មានអ្នកជួយ</span>'}</span></span>
+        <span class="tags">${c.ended ? '<span class="tag t-end">🔚 បានបញ្ចប់</span>' : c.unread ? '<span class="tag t-new">📩 សារថ្មី</span>' : c.lastFrom === 'visitor' ? '<span class="tag t-wait">⏳ រង់ចាំចម្លើយ</span>' : '<span class="tag t-done">✓ បានឆ្លើយ</span>'}${c.helper ? '<span class="tag t-staff' + (popped.has(c.chatId + c.helper) ? '' : ' pop') + '">👤 ' + esc(c.helper) + (c.helperVerified ? VF : '') + '</span>' : '<span class="tag t-free">គ្មានអ្នកជួយ</span>'}</span></span>
         ${c.unread ? '<span class="un">' + c.unread + '</span>' : ''}</button>`).join('')
       : '<div class="none">📭 មិនទាន់មានឆាតទេ</div>';
     chats.forEach(c => { if (c.helper) popped.add(c.chatId + c.helper); });   // the name pops only the first time
