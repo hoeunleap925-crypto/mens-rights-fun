@@ -12,7 +12,11 @@
  *    POST {action:'inbox', password}                  → list of chats, newest first, with unread counts
  *    POST {action:'open',  password, chatId, staff}   → whole chat, marks it as read; the first time, adds "<staff> joined"
  *    POST {action:'reply', password, chatId, text, staff} → saves the answer under the team member's name
- *    POST {action:'delete', password, chatId}         → deletes the whole chat (all its rows)
+ *    POST {action:'delete', password, chatId}         → deletes the whole chat (all its rows)          (admin only)
+ *    POST {action:'whoami', password}                 → {role:'admin'|'staff', name}
+ *    POST {action:'team' | 'teamAdd' {name,newPassword} | 'teamRemove' {name}, password}   (admin only)
+ *  Team members log in with their OWN password (added by the admin on admin.html → 👥 ក្រុមការងារ):
+ *    they can use inbox / open / reply only, and always answer under their own name.
  *
  * SET UP (one time):
  *  1. Make a new Google Sheet, name it "MRO Chats". Extensions → Apps Script.
@@ -49,21 +53,33 @@ function doPost(e) {
 
   if (d.action === 'send') return visitorSend_(d);
 
-  // everything else is for the admin
+  // everything else needs a password: the admin's, or a team member's own password
   const cache = CacheService.getScriptCache();
   const wrong = parseInt(cache.get('wrong') || '0', 10);
   if (wrong >= MAX_WRONG) return json_({ ok: false, error: 'locked' });
   const real = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD') || '';
   if (real.length < 8) return json_({ ok: false, error: 'no_password_set' });
-  if (String(d.password || '') !== real) {
+  const pw = String(d.password || '');
+  let user = null;
+  if (pw === real) user = { role: 'admin', name: staff_(d.staff) };
+  else { const t = findStaff_(pw); if (t) user = { role: 'staff', name: t.name }; }
+  if (!user) {
     cache.put('wrong', String(wrong + 1), 15 * 60);
     Utilities.sleep(800);
     return json_({ ok: false, error: 'wrong_password' });
   }
+  if (d.action === 'whoami') return json_({ ok: true, role: user.role, name: user.name });
+  if (user.role === 'staff') d.staff = user.name;          // a team member always answers under their own name
+
   if (d.action === 'inbox') return json_({ ok: true, chats: inbox_() });
   if (d.action === 'open') return json_({ ok: true, messages: openChat_(cleanId_(d.chatId), staff_(d.staff)) });
   if (d.action === 'reply') return adminReply_(d);
+  // only the admin (owner) can delete chats and manage the team
+  if (['delete', 'team', 'teamAdd', 'teamRemove'].indexOf(d.action) >= 0 && user.role !== 'admin') return json_({ ok: false, error: 'admin_only' });
   if (d.action === 'delete') return json_({ ok: true, deleted: deleteChat_(cleanId_(d.chatId)) });
+  if (d.action === 'team') return json_({ ok: true, team: team_().map(t => ({ name: t.name, added: t.added })) });
+  if (d.action === 'teamAdd') return teamAdd_(d);
+  if (d.action === 'teamRemove') return json_({ ok: true, removed: teamRemove_(staff_(d.name)) });
   return json_({ ok: false, error: 'bad_action' });
 }
 
@@ -102,10 +118,10 @@ function inbox_() {
   const by = {};
   allRows_().forEach(m => {
     const c = by[m.chatId] || (by[m.chatId] = { chatId: m.chatId, name: 'ភ្ញៀវ', last: '', lastAt: '', lastFrom: '', unread: 0, count: 0 });
-    if (m.from === 'system') return;          // 'joined' lines are not messages
+    if (m.from === 'system') { c.helper = m.name; return; }   // 'joined' lines are not messages; remember who is helping
     c.count++;
     if (m.from === 'visitor') { c.name = m.name || c.name; if (!m.read) c.unread++; }
-    else c.staff = m.name;
+    else { c.staff = m.name; c.helper = m.name; }
     c.last = m.text; c.lastAt = m.at; c.lastFrom = m.from;
   });
   return Object.keys(by).map(k => by[k]).sort((a, b) => a.lastAt < b.lastAt ? 1 : -1);
@@ -141,6 +157,39 @@ function deleteChat_(chatId) {
     }
     return n;
   } finally { lock.releaseLock(); }
+}
+
+/* ---------------- team members (people who answer chats) ----------------
+   Saved in Script Properties as TEAM (passwords are never saved as they are, only a scrambled 'hash').
+   A team member logs in to admin.html with their own password and can ONLY see and answer chats. */
+function team_() {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('TEAM') || '[]'); } catch (e) { return []; }
+}
+function saveTeam_(t) { PropertiesService.getScriptProperties().setProperty('TEAM', JSON.stringify(t)); }
+function hash_(salt, pw) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + pw, Utilities.Charset.UTF_8)
+    .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
+}
+function findStaff_(pw) {
+  if (!pw) return null;
+  return team_().filter(t => hash_(t.salt, pw) === t.hash)[0] || null;
+}
+function teamAdd_(d) {
+  const name = staff_(d.name), pw = String(d.newPassword || '');
+  if (!name) return json_({ ok: false, error: 'no_name' });
+  if (pw.length < 6) return json_({ ok: false, error: 'short_password' });
+  const real = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD') || '';
+  if (pw === real || findStaff_(pw)) return json_({ ok: false, error: 'password_used' });   // every password must be different
+  const t = team_().filter(x => x.name !== name);                                            // same name = change their password
+  const salt = Utilities.getUuid();
+  t.push({ name: name, salt: salt, hash: hash_(salt, pw), added: Utilities.formatDate(new Date(), TIME_ZONE, 'yyyy-MM-dd') });
+  saveTeam_(t);
+  return json_({ ok: true });
+}
+function teamRemove_(name) {
+  const t = team_(), left = t.filter(x => x.name !== name);
+  saveTeam_(left);
+  return t.length - left.length;
 }
 
 /* ---------------- sheet helpers ---------------- */
