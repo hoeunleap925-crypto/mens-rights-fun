@@ -299,6 +299,11 @@
   .convo-head .back{display:none;border:0;background:#eef1f5;border-radius:8px;padding:4px 10px;cursor:pointer;font:inherit}
   .convo-head small{font-weight:400;color:#94a3b8;font-family:monospace}
   .convo-head .del{margin-left:auto;border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:8px;padding:5px 11px;font:600 .8rem inherit;font-family:inherit;cursor:pointer}
+  .convo-head .end{margin-left:auto;border:1px solid #fde68a;background:#FFFBEB;color:#92400e;border-radius:8px;padding:5px 11px;font:600 .8rem inherit;font-family:inherit;cursor:pointer}
+  .convo-head .end:hover{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+  .convo-head .end:not(.hidden) + .del{margin-left:8px}
+  .end-line{align-self:center;font-size:.76rem;color:#92400e;background:#FFFBEB;border:1px solid #fde68a;border-radius:999px;padding:4px 14px;text-align:center}
+  .inbox .t-end{background:#FFFBEB;color:#92400e;border:1px solid #fde68a}
   .convo-head .del:hover{background:#b91c1c;color:#fff;border-color:#b91c1c}
   .convo-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
   .convo-body .empty{margin:auto;color:#94a3b8;text-align:center}
@@ -424,7 +429,7 @@
       <div class="chat-wrap" id="chatWrap">
         <div class="inbox" id="inbox"><div class="none">⏳</div></div>
         <div class="convo">
-          <div class="convo-head"><button class="back" id="chatBack" type="button">‹</button><span id="convoName">ជ្រើសរើសឆាតមួយ</span><small id="convoId"></small><button class="del hidden" id="chatDel" type="button" title="លុបឆាតនេះ">🗑️ លុប</button></div>
+          <div class="convo-head"><button class="back" id="chatBack" type="button">‹</button><span id="convoName">ជ្រើសរើសឆាតមួយ</span><small id="convoId"></small><button class="end hidden" id="chatEnd" type="button" title="បញ្ចប់ការសន្ទនា (ទិន្នន័យនឹងលុបក្នុង ១ នាទី)">🔚 បញ្ចប់ឆាត</button><button class="del hidden" id="chatDel" type="button" title="លុបឆាតនេះ">🗑️ លុប</button></div>
           <div class="convo-body" id="convoBody"><div class="empty">👈 ចុចលើឆាតមួយ ដើម្បីអាន និងឆ្លើយ</div></div>
           <form class="reply hidden" id="replyForm">
             <textarea id="replyText" maxlength="500" placeholder="សរសេរចម្លើយ... (Enter = ផ្ញើ)"></textarea>
@@ -796,6 +801,7 @@
   /* Web app link of chat-db.gs (same password as this page). Empty = demo chats. */
   const CHAT_API = 'https://script.google.com/macros/s/AKfycbxfly_4hbxYRQsMOKuoskzpM4vmNOjst32nangEsbi1F3cP1n7LGw4CQ9756h-mNeNX/exec';
   let chats = [], chatOpen = '', chatTimer = null;
+  const DEMO_END_MS = 60000;
   let demoTeam = [{ name: 'សុភា', added: '2026-12-19' }];
   const demoChats = {
     k8Tq2LmXv9RbWc4NzP7sYd: [{ n: 1, from: 'visitor', name: 'សុខ ដារា', text: 'សួស្តី តើចុះឈ្មោះសមាជិកយ៉ាងម៉េច?', at: today() + ' 09:12' }],
@@ -813,11 +819,15 @@
       }
       if (body.action === 'teamRemove') { demoTeam = demoTeam.filter(t => t.name !== body.name); return { ok: true, removed: 1 }; }
       if (body.action === 'inbox') return { ok: true, chats: Object.entries(demoChats).map(([id, all]) => { const m = all.filter(x => x.from !== 'system'), l = m[m.length - 1];
-        return { chatId: id, name: m[0].name, last: l.text, lastAt: l.at, lastFrom: l.from, staff: l.from === 'admin' ? l.name : '', helper: (all.filter(x => x.from !== 'visitor').pop() || {}).name || '', unread: m.filter(x => x.from === 'visitor' && !x.read).length, count: m.length }; }) };
+        return { chatId: id, ended: all.some(x => x.text === 'ended'), name: m[0].name, last: l.text, lastAt: l.at, lastFrom: l.from, staff: l.from === 'admin' ? l.name : '', helper: (all.filter(x => x.from !== 'visitor').pop() || {}).name || '', unread: m.filter(x => x.from === 'visitor' && !x.read).length, count: m.length }; }) };
       const m = demoChats[body.chatId] || [];
       if ((body.action === 'open' || body.action === 'reply') && body.staff && !m.some(x => x.from === 'system' && x.name === body.staff))
         m.push({ n: Date.now() - 1, from: 'system', name: body.staff, text: 'joined', at: '' });
       if (body.action === 'delete') { delete demoChats[body.chatId]; return { ok: true, deleted: 1 }; }
+      if (body.action === 'end') {
+        if (!m.some(x => x.text === 'ended')) { m.push({ n: Date.now(), from: 'system', name: body.staff || 'MRO', text: 'ended', at: '' }); setTimeout(() => { delete demoChats[body.chatId]; }, DEMO_END_MS); }
+        return { ok: true };
+      }
       if (body.action === 'reply') m.push({ n: Date.now(), from: 'admin', name: body.staff || 'MRO', text: body.text, at: today() + ' ' + new Date().toTimeString().slice(0, 5) });
       m.forEach(x => x.read = true);
       return { ok: true, messages: m };
@@ -830,6 +840,12 @@
       const d = await chatCall({ action: 'inbox' });
       if (!d.ok) throw new Error(ERRORS[d.error] || d.error);
       chats = d.chats; renderInbox(); if (view === 'home') renderHome();
+      if (chatOpen && !chats.some(c => c.chatId === chatOpen)) {
+        chatOpen = ''; $('#chatWrap').classList.remove('reading');
+        $('#convoName').textContent = 'ជ្រើសរើសឆាតមួយ'; $('#convoId').textContent = '';
+        $('#convoBody').innerHTML = '<div class="empty">🔚 ឆាតបានបញ្ចប់ ហើយទិន្នន័យត្រូវបានលុប</div>';
+        $('#replyForm').classList.add('hidden'); $('#chatDel').classList.add('hidden'); $('#chatEnd').classList.add('hidden');
+      }
     } catch (err) {
       $('#inbox').innerHTML = '<div class="none">⚠️ ' + esc(err.message.includes('fetch') ? 'ភ្ជាប់មិនបាន' : err.message) + '</div>';
     }
@@ -843,7 +859,7 @@
         <span class="av">${esc((c.name || '?').trim().charAt(0) || '?')}</span>
         <span class="mid"><span class="nm">${esc(c.name)}<small>${esc(String(c.lastAt).slice(5))}</small></span>
         <span class="last">${c.lastFrom === 'admin' ? '✓ ' + esc(c.staff || 'MRO') + ': ' : ''}${esc(c.last)}</span>
-        <span class="tags">${c.unread ? '<span class="tag t-new">📩 សារថ្មី</span>' : c.lastFrom === 'visitor' ? '<span class="tag t-wait">⏳ រង់ចាំចម្លើយ</span>' : '<span class="tag t-done">✓ បានឆ្លើយ</span>'}${c.helper ? '<span class="tag t-staff' + (popped.has(c.chatId + c.helper) ? '' : ' pop') + '">👤 ' + esc(c.helper) + '</span>' : '<span class="tag t-free">គ្មានអ្នកជួយ</span>'}</span></span>
+        <span class="tags">${c.ended ? '<span class="tag t-end">🔚 បានបញ្ចប់</span>' : c.unread ? '<span class="tag t-new">📩 សារថ្មី</span>' : c.lastFrom === 'visitor' ? '<span class="tag t-wait">⏳ រង់ចាំចម្លើយ</span>' : '<span class="tag t-done">✓ បានឆ្លើយ</span>'}${c.helper ? '<span class="tag t-staff' + (popped.has(c.chatId + c.helper) ? '' : ' pop') + '">👤 ' + esc(c.helper) + '</span>' : '<span class="tag t-free">គ្មានអ្នកជួយ</span>'}</span></span>
         ${c.unread ? '<span class="un">' + c.unread + '</span>' : ''}</button>`).join('')
       : '<div class="none">📭 មិនទាន់មានឆាតទេ</div>';
     chats.forEach(c => { if (c.helper) popped.add(c.chatId + c.helper); });   // the name pops only the first time
@@ -852,12 +868,15 @@
     chatOpen = id; $('#chatWrap').classList.add('reading');
     const c = chats.find(x => x.chatId === id) || {};
     $('#convoName').textContent = c.name || 'ភ្ញៀវ'; $('#convoId').textContent = '#' + id.slice(0, 6);
-    $('#replyForm').classList.remove('hidden'); $('#chatDel').classList.remove('hidden');
+    $('#replyForm').classList.toggle('hidden', !!c.ended); $('#chatDel').classList.remove('hidden'); $('#chatEnd').classList.toggle('hidden', !!c.ended);
     renderInbox();
     try {
       const d = await chatCall({ action: 'open', chatId: id, staff: staffName() });
       if (!d.ok) throw new Error(ERRORS[d.error] || d.error);
       renderConvo(d.messages);
+      const ended = d.messages.some(m => m.from === 'system' && m.text === 'ended');
+      c.ended = ended || c.ended;
+      $('#chatEnd').classList.toggle('hidden', !!c.ended); $('#replyForm').classList.toggle('hidden', !!c.ended);
       c.unread = 0; if (!c.helper && staffName()) c.helper = staffName();   // the name shows on the list right away
       renderInbox();
     } catch (err) { $('#convoBody').innerHTML = '<div class="empty">⚠️ ' + esc(err.message) + '</div>'; }
@@ -865,7 +884,8 @@
   function renderConvo(msgs) {
     const b = $('#convoBody');
     b.innerHTML = msgs.map(m => m.from === 'system'
-      ? `<div class="join-line">${esc(m.name)} បានចូលមកជួយ</div>`
+      ? (m.text === 'ended' ? `<div class="end-line">🔚 ${esc(m.name)} បានបញ្ចប់ការសន្ទនា · ទិន្នន័យនឹងលុបក្នុង ១ នាទី</div>`
+        : `<div class="join-line">${esc(m.name)} បានចូលមកជួយ</div>`)
       : `<div class="bub ${m.from === 'admin' ? 'a' : 'v'}">${m.from === 'admin' ? '<span class="by">' + esc(m.name || 'MRO') + '</span>' : ''}${esc(m.text)}<span class="tm">${esc(m.at)}</span></div>`).join('') || '<div class="empty">—</div>';
     b.scrollTop = b.scrollHeight;
   }
@@ -881,9 +901,23 @@
       chatOpen = ''; $('#chatWrap').classList.remove('reading');
       $('#convoName').textContent = 'ជ្រើសរើសឆាតមួយ'; $('#convoId').textContent = '';
       $('#convoBody').innerHTML = '<div class="empty">🗑️ បានលុបឆាតហើយ</div>';
-      $('#replyForm').classList.add('hidden'); b.classList.add('hidden');
+      $('#replyForm').classList.add('hidden'); b.classList.add('hidden'); $('#chatEnd').classList.add('hidden');
       await loadInbox();
     } catch (err) { alert('លុបមិនបាន: ' + err.message); }
+    finally { b.disabled = false; }
+  });
+  // End chat: the visitor sees 'ended', and 1 minute later the whole chat is deleted
+  $('#chatEnd').addEventListener('click', async () => {
+    if (!chatOpen) return;
+    const c = chats.find(x => x.chatId === chatOpen) || {};
+    if (!confirm('បញ្ចប់ការសន្ទនាជាមួយ "' + (c.name || 'ភ្ញៀវ') + '"?\n\nភ្ញៀវនឹងឃើញថាការសន្ទនាបានបញ្ចប់ ហើយ ១ នាទីក្រោយ ទិន្នន័យឆាតនេះនឹងលុបទាំងអស់។')) return;
+    const b = $('#chatEnd'); b.disabled = true;
+    try {
+      const d = await chatCall({ action: 'end', chatId: chatOpen, staff: staffName() });
+      if (!d.ok) throw new Error(ERRORS[d.error] || d.error);
+      c.ended = true;
+      await openChat(chatOpen); await loadInbox();
+    } catch (err) { alert('បញ្ចប់មិនបាន: ' + err.message); }
     finally { b.disabled = false; }
   });
   $('#chatBack').addEventListener('click', () => { chatOpen = ''; $('#chatWrap').classList.remove('reading'); renderInbox(); });

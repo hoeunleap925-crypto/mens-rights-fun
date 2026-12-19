@@ -654,6 +654,8 @@
   .msg .who{font-size:.72rem;color:#64748b;margin:0 0 3px 4px;font-weight:600}
   .msg.them .ini{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--navy);color:var(--gold);
     font-weight:700;font-size:.8rem;box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.15)}
+  .chat-end{align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;font-size:.76rem;color:#92400e;background:#FFFBEB;border:1px solid #fde68a;border-radius:14px;padding:8px 12px;margin:6px 0}
+  .chat-end b{font-size:.8rem}
   .chat-join{align-self:center;display:flex;align-items:center;gap:6px;font-size:.74rem;color:#64748b;background:#fff;border:1px solid #e8ecf3;border-radius:999px;padding:3px 12px;margin:4px 0}
   .chat-join::before{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e}
   .chat-seen{align-self:flex-end;font-size:.7rem;color:#64748b;margin:-4px 4px 0}
@@ -2409,16 +2411,25 @@
     const day = document.createElement('div'); day.className = 'chat-day'; day.textContent = 'ថ្ងៃនេះ'; body.appendChild(day);
     body.appendChild(bubble('admin', GREETING, msgs.length ? msgs[0].at : ''));
     msgs.forEach(m => {
-      if (m.from === 'system') {                     // "<name> joined"
+      if (m.from === 'system' && m.text === 'ended') {   // the team ended the chat
+        const j = document.createElement('div'); j.className = 'chat-end';
+        j.innerHTML = '<b></b><span>អរគុណដែលបានទាក់ទងមកយើង 🙏 ចង់សួរទៀត សរសេរសារថ្មីខាងក្រោម</span>';
+        j.querySelector('b').textContent = '🔚 ' + (m.name || 'ក្រុមការងារ') + ' បានបញ្ចប់ការសន្ទនា'; body.appendChild(j);
+      } else if (m.from === 'system') {              // "<name> joined"
         const j = document.createElement('div'); j.className = 'chat-join'; j.textContent = (m.name || 'ក្រុមការងារ') + ' បានចូលមកជួយអ្នក'; body.appendChild(j);
       } else body.appendChild(bubble(m.from, m.text, m.at, '', m.from === 'admin' ? m.name : ''));
     });
     const lastMsg = msgs.filter(m => m.from !== 'system').pop();
     if (teamSeen && lastMsg && lastMsg.from === 'visitor') { const sn = document.createElement('div'); sn.className = 'chat-seen'; sn.textContent = '✓ បានឃើញ'; body.appendChild(sn); }
     const staff = msgs.filter(m => m.from !== 'visitor' && m.name && m.name !== 'MRO').pop();
-    $('#chatStatus').textContent = staff ? staff.name + ' កំពុងជួយអ្នក' : 'យើងនឹងឆ្លើយតបឆាប់ៗ';
+    $('#chatStatus').textContent = isEnded() ? 'ការសន្ទនាបានបញ្ចប់' : staff ? staff.name + ' កំពុងជួយអ្នក' : 'យើងនឹងឆ្លើយតបឆាប់ៗ';
     body.scrollTop = body.scrollHeight;
     nameRow.classList.toggle('hidden', msgs.some(m => m.from === 'visitor'));
+  }
+  const isEnded = () => msgs.some(m => m.from === 'system' && m.text === 'ended');
+  function freshChat() {                       // forget the ended chat: the next message starts a new one
+    chatId = newId(); msgs = []; seen = 0; teamSeen = false;
+    store.set('mroChatId', chatId); store.set('mroChatMsgs', []); store.set('mroChatSeen', 0);
   }
   function updateBadge() {
     const unread = msgs.filter(m => m.from === 'admin' && m.n > seen).length + (store.get('mroChatOpened', false) ? 0 : 1);
@@ -2451,6 +2462,7 @@
     e.preventDefault();
     const t = text.value.trim(); if (!t || busy) return;
     if (!chatId) { chatId = newId(); store.set('mroChatId', chatId); }
+    if (isEnded()) { freshChat(); render(); }
     const name = nameIn.value.trim(); store.set('mroChatName', name);
     text.value = ''; text.dispatchEvent(new Event('input'));
     const row = bubble('visitor', t, '', 'wait'); body.appendChild(row); body.scrollTop = body.scrollHeight;
@@ -2459,8 +2471,9 @@
       let n;
       if (!CHAT_API) { await new Promise(r => setTimeout(r, 300)); n = Date.now(); }
       else {
-        const res = await fetch(CHAT_API, { method: 'POST', body: JSON.stringify({ action: 'send', chatId, name, text: t }) });   // plain text body = no CORS pre-check
-        const d = await res.json();
+        const post = () => fetch(CHAT_API, { method: 'POST', body: JSON.stringify({ action: 'send', chatId, name, text: t }) }).then(r => r.json());   // plain text body = no CORS pre-check
+        let d = await post();
+        if (!d.ok && d.error === 'ended') { freshChat(); render(); body.appendChild(row); d = await post(); }   // that chat was ended: start a new one
         if (!d.ok) throw new Error(d.error === 'too_fast' ? 'សូមរង់ចាំបន្តិច រួចផ្ញើម្តងទៀត' : d.error === 'too_many' ? 'ផ្ញើច្រើនពេក សូមសាកម្តងទៀតក្រោយមួយម៉ោង' : 'ផ្ញើមិនបាន (' + d.error + ')');
         n = d.n;
       }
@@ -2468,7 +2481,8 @@
       store.set('mroChatMsgs', msgs.slice(-200));
       row.classList.remove('wait');
       nameRow.classList.add('hidden');
-      if (!CHAT_API) setTimeout(() => {           // demo answer from a team member
+      if (!CHAT_API && t === 'end') { setTimeout(() => { msgs.push({ n: Date.now(), from: 'system', name: 'ដារា', text: 'ended', at: '' }); store.set('mroChatMsgs', msgs); render(); }, 800); }
+      else if (!CHAT_API) setTimeout(() => {           // demo answer from a team member
         if (!msgs.some(m => m.from === 'system')) msgs.push({ n: Date.now() - 1, from: 'system', name: 'ដារា', text: 'joined', at: '' });
         msgs.push({ n: Date.now(), from: 'admin', name: 'ដារា', text: '(របៀបសាកល្បង) អរគុណ! យើងបានទទួលសាររបស់អ្នកហើយ 🙏', at: '' });
         store.set('mroChatMsgs', msgs.slice(-200)); if (open) { render(); markSeen(); } else updateBadge();

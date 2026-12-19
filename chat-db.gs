@@ -13,6 +13,7 @@
  *    POST {action:'open',  password, chatId, staff}   → whole chat, marks it as read; the first time, adds "<staff> joined"
  *    POST {action:'reply', password, chatId, text, staff} → saves the answer under the team member's name
  *    POST {action:'delete', password, chatId}         → deletes the whole chat (all its rows)          (admin only)
+ *    POST {action:'end', password, chatId, staff}     → ends the chat; 1 minute later all its rows are deleted
  *    POST {action:'whoami', password}                 → {role:'admin'|'staff', name}
  *    POST {action:'team' | 'teamAdd' {name,newPassword} | 'teamRemove' {name}, password}   (admin only)
  *  Team members log in with their OWN password (added by the admin on admin.html → 👥 ក្រុមការងារ):
@@ -32,18 +33,20 @@ const CHAT_SHEET = 'Chats';
 const CHAT_HEADERS = ['Time', 'Chat ID', 'From', 'Name', 'Message', 'Read'];
 const TIME_ZONE = 'Asia/Phnom_Penh';
 const MAX_TEXT = 500;
+const END_AFTER_MS = 60 * 1000;   // an ended chat is deleted 1 minute after 'End chat'
 const MAX_WRONG = 8;              // wrong admin passwords in 15 minutes → admin locked for 15 minutes
 
 /* ---------------- web app ---------------- */
 function doGet(e) {
   const p = (e && e.parameter) || {};
   const chatId = cleanId_(p.chat);
+  purgeEnded_();
   if (!chatId) return json_({ ok: true, message: 'MRO chat is running' });
   const after = Math.max(0, parseInt(p.after || '0', 10) || 0);
   const rows = rowsOf_(chatId);
   const msgs = rows.filter(m => m.n > after).map(m => ({ n: m.n, from: m.from, name: m.from === 'visitor' ? '' : m.name, text: m.text, at: m.at }));
   const lastVisitor = rows.filter(m => m.from === 'visitor').pop();
-  return json_({ ok: true, messages: msgs, seen: !!(lastVisitor && lastVisitor.read) });   // seen = the team has read the visitor's last message
+  return json_({ ok: true, messages: msgs, seen: !!(lastVisitor && lastVisitor.read), ended: !!ended_()[chatId] });   // seen = the team has read the visitor's last message
 }
 
 function doPost(e) {
@@ -71,7 +74,8 @@ function doPost(e) {
   if (d.action === 'whoami') return json_({ ok: true, role: user.role, name: user.name });
   if (user.role === 'staff') d.staff = user.name;          // a team member always answers under their own name
 
-  if (d.action === 'inbox') return json_({ ok: true, chats: inbox_() });
+  if (d.action === 'inbox') { purgeEnded_(); return json_({ ok: true, chats: inbox_() }); }
+  if (d.action === 'end') return endChat_(cleanId_(d.chatId), staff_(d.staff) || 'MRO');
   if (d.action === 'open') return json_({ ok: true, messages: openChat_(cleanId_(d.chatId), staff_(d.staff)) });
   if (d.action === 'reply') return adminReply_(d);
   // only the admin (owner) can delete chats and manage the team
@@ -89,6 +93,7 @@ function visitorSend_(d) {
   const text = text_(d.text, MAX_TEXT);
   const name = text_(d.name, 40) || 'ភ្ញៀវ';
   if (!chatId || !text) return json_({ ok: false, error: 'empty' });
+  if (ended_()[chatId]) return json_({ ok: false, error: 'ended' });   // this chat was ended: the website starts a new one
 
   // anti-spam: 1 message every 2 seconds and 40 messages an hour per chat, 600 an hour for the whole site
   const cache = CacheService.getScriptCache();
@@ -118,7 +123,7 @@ function inbox_() {
   const by = {};
   allRows_().forEach(m => {
     const c = by[m.chatId] || (by[m.chatId] = { chatId: m.chatId, name: 'ភ្ញៀវ', last: '', lastAt: '', lastFrom: '', unread: 0, count: 0 });
-    if (m.from === 'system') { c.helper = m.name; return; }   // 'joined' lines are not messages; remember who is helping
+    if (m.from === 'system') { if (m.text === 'ended') c.ended = true; else c.helper = m.name; return; }   // 'joined'/'ended' lines are not messages
     c.count++;
     if (m.from === 'visitor') { c.name = m.name || c.name; if (!m.read) c.unread++; }
     else { c.staff = m.name; c.helper = m.name; }
@@ -137,7 +142,8 @@ function openChat_(chatId, staff) {
 // The first time a team member opens or answers a chat, the visitor sees '<name> joined' (like Facebook).
 function ensureJoin_(chatId, staff) {
   if (!rowsOf_(chatId).some(m => m.from === 'visitor')) return;           // empty chat: nothing to join
-  if (rowsOf_(chatId).some(m => m.from === 'system' && m.name === staff)) return;
+  if (ended_()[chatId]) return;
+  if (rowsOf_(chatId).some(m => m.from === 'system' && m.text === 'joined' && m.name === staff)) return;
   append_(chatId, 'system', staff, 'joined');
 }
 // team member names: letters only, max 30
@@ -157,6 +163,31 @@ function deleteChat_(chatId) {
     }
     return n;
   } finally { lock.releaseLock(); }
+}
+
+/* ---------------- end chat ----------------
+   'End chat' adds a line '<staff> ended the chat' (the visitor sees it), and remembers the time in the
+   Script Property ENDED. One minute later the next check (visitor or admin page) deletes the whole chat,
+   and the visitor's website starts a fresh chat. */
+function ended_() {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('ENDED') || '{}'); } catch (e) { return {}; }
+}
+function endChat_(chatId, staff) {
+  if (!chatId) return json_({ ok: false, error: 'empty' });
+  const e = ended_();
+  if (!e[chatId]) {
+    append_(chatId, 'system', staff, 'ended');
+    e[chatId] = Date.now();
+    PropertiesService.getScriptProperties().setProperty('ENDED', JSON.stringify(e));
+  }
+  return json_({ ok: true, deleteAt: e[chatId] + END_AFTER_MS });
+}
+function purgeEnded_() {
+  const e = ended_(), now = Date.now();
+  const due = Object.keys(e).filter(id => now - e[id] >= END_AFTER_MS);
+  if (!due.length) return;
+  due.forEach(id => { deleteChat_(id); delete e[id]; });
+  PropertiesService.getScriptProperties().setProperty('ENDED', JSON.stringify(e));
 }
 
 /* ---------------- team members (people who answer chats) ----------------
