@@ -550,7 +550,7 @@
   if (CHAT_PAGE) {
     document.title = 'Admin តបឆាត · អង្គការសិទ្ធិបុរស';
     document.body.classList.add('chat-page');
-    $('#loginTitle').textContent = '💬 Admin តបឆាត';
+    $('#loginTitle').textContent = 'Admin តបឆាត';
     $('#loginSub').textContent = 'សម្រាប់ក្រុមការងារឆ្លើយតបឆាតជាមួយភ្ញៀវ';
     $('#brandT1').textContent = 'អង្គការសិទ្ធិបុរស · Admin តបឆាត';
     $('#loginBtn').textContent = 'ចូលឆាត';
@@ -577,7 +577,7 @@
       if (d.staff) showStaff(d.staff); else if (CHAT_PAGE) showStaff('', true); else show(d);
     } catch (err) {
       $('#loginMsg').textContent = err.message.includes('fetch') ? 'ភ្ជាប់មិនបាន។ សូមពិនិត្យ internet។' : err.message;
-    } finally { btn.disabled = false; btn.textContent = 'ចូល'; }
+    } finally { btn.disabled = false; btn.textContent = CHAT_PAGE ? 'ចូលឆាត' : 'ចូល'; }
   });
 
   // eye button: show / hide the password
