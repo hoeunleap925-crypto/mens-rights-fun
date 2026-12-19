@@ -2358,8 +2358,9 @@
     get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
   };
-  const newId = () => { const a = new Uint8Array(18); crypto.getRandomValues(a); return Array.from(a, b => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 56]).join(''); };
+  const newId = () => { const a = new Uint8Array(24); crypto.getRandomValues(a); return Array.from(a, b => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 56]).join(''); };
   let chatId = store.get('mroChatId', '');
+  if (!/^[A-Za-z0-9]{20,40}$/.test(chatId)) { chatId = ''; store.set('mroChatMsgs', []); }   // old 18-letter ids were refused by chat-db.gs
   let msgs = store.get('mroChatMsgs', []);            // [{n, from:'visitor'|'admin', text, at}]
   let seen = store.get('mroChatSeen', 0);             // newest admin message the visitor has seen
   let open = false, timer = null, busy = false;
@@ -2425,7 +2426,7 @@
       else {
         const res = await fetch(CHAT_API, { method: 'POST', body: JSON.stringify({ action: 'send', chatId, name, text: t }) });   // plain text body = no CORS pre-check
         const d = await res.json();
-        if (!d.ok) throw new Error(d.error === 'too_fast' ? 'សូមរង់ចាំបន្តិច រួចផ្ញើម្តងទៀត' : d.error === 'too_many' ? 'ផ្ញើច្រើនពេក សូមសាកម្តងទៀតក្រោយមួយម៉ោង' : 'ផ្ញើមិនបាន');
+        if (!d.ok) throw new Error(d.error === 'too_fast' ? 'សូមរង់ចាំបន្តិច រួចផ្ញើម្តងទៀត' : d.error === 'too_many' ? 'ផ្ញើច្រើនពេក សូមសាកម្តងទៀតក្រោយមួយម៉ោង' : 'ផ្ញើមិនបាន (' + d.error + ')');
         n = d.n;
       }
       msgs.push({ n, from: 'visitor', text: t, at: new Date().toISOString().slice(0, 16).replace('T', ' ') });
