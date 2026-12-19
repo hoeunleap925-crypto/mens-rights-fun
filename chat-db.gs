@@ -10,8 +10,8 @@
  *                                                       made by the visitor's browser, so nobody can read other chats)
  *  Admin (password = Script Property ADMIN_PASSWORD, the same password as the admin page):
  *    POST {action:'inbox', password}                  → list of chats, newest first, with unread counts
- *    POST {action:'open',  password, chatId}          → whole chat, marks it as read
- *    POST {action:'reply', password, chatId, text}    → saves the admin's answer
+ *    POST {action:'open',  password, chatId, staff}   → whole chat, marks it as read; the first time, adds "<staff> joined"
+ *    POST {action:'reply', password, chatId, text, staff} → saves the answer under the team member's name
  *    POST {action:'delete', password, chatId}         → deletes the whole chat (all its rows)
  *
  * SET UP (one time):
@@ -36,8 +36,10 @@ function doGet(e) {
   const chatId = cleanId_(p.chat);
   if (!chatId) return json_({ ok: true, message: 'MRO chat is running' });
   const after = Math.max(0, parseInt(p.after || '0', 10) || 0);
-  const msgs = rowsOf_(chatId).filter(m => m.n > after).map(m => ({ n: m.n, from: m.from, text: m.text, at: m.at }));
-  return json_({ ok: true, messages: msgs });
+  const rows = rowsOf_(chatId);
+  const msgs = rows.filter(m => m.n > after).map(m => ({ n: m.n, from: m.from, name: m.from === 'visitor' ? '' : m.name, text: m.text, at: m.at }));
+  const lastVisitor = rows.filter(m => m.from === 'visitor').pop();
+  return json_({ ok: true, messages: msgs, seen: !!(lastVisitor && lastVisitor.read) });   // seen = the team has read the visitor's last message
 }
 
 function doPost(e) {
@@ -59,7 +61,7 @@ function doPost(e) {
     return json_({ ok: false, error: 'wrong_password' });
   }
   if (d.action === 'inbox') return json_({ ok: true, chats: inbox_() });
-  if (d.action === 'open') return json_({ ok: true, messages: openChat_(cleanId_(d.chatId)) });
+  if (d.action === 'open') return json_({ ok: true, messages: openChat_(cleanId_(d.chatId), staff_(d.staff)) });
   if (d.action === 'reply') return adminReply_(d);
   if (d.action === 'delete') return json_({ ok: true, deleted: deleteChat_(cleanId_(d.chatId)) });
   return json_({ ok: false, error: 'bad_action' });
@@ -89,7 +91,9 @@ function visitorSend_(d) {
 function adminReply_(d) {
   const chatId = cleanId_(d.chatId), text = text_(d.text, MAX_TEXT);
   if (!chatId || !text) return json_({ ok: false, error: 'empty' });
-  const n = append_(chatId, 'admin', 'MRO', text);
+  const staff = staff_(d.staff) || 'MRO';
+  ensureJoin_(chatId, staff);
+  const n = append_(chatId, 'admin', staff, text);
   markRead_(chatId);
   return json_({ ok: true, n: n });
 }
@@ -98,18 +102,30 @@ function inbox_() {
   const by = {};
   allRows_().forEach(m => {
     const c = by[m.chatId] || (by[m.chatId] = { chatId: m.chatId, name: 'ភ្ញៀវ', last: '', lastAt: '', lastFrom: '', unread: 0, count: 0 });
+    if (m.from === 'system') return;          // 'joined' lines are not messages
     c.count++;
     if (m.from === 'visitor') { c.name = m.name || c.name; if (!m.read) c.unread++; }
+    else c.staff = m.name;
     c.last = m.text; c.lastAt = m.at; c.lastFrom = m.from;
   });
   return Object.keys(by).map(k => by[k]).sort((a, b) => a.lastAt < b.lastAt ? 1 : -1);
 }
 
-function openChat_(chatId) {
+function openChat_(chatId, staff) {
   if (!chatId) return [];
   markRead_(chatId);
+  if (staff) ensureJoin_(chatId, staff);
   return rowsOf_(chatId).map(m => ({ n: m.n, from: m.from, name: m.name, text: m.text, at: m.at }));
 }
+
+// The first time a team member opens or answers a chat, the visitor sees '<name> joined' (like Facebook).
+function ensureJoin_(chatId, staff) {
+  if (!rowsOf_(chatId).some(m => m.from === 'visitor')) return;           // empty chat: nothing to join
+  if (rowsOf_(chatId).some(m => m.from === 'system' && m.name === staff)) return;
+  append_(chatId, 'system', staff, 'joined');
+}
+// team member names: letters only, max 30
+function staff_(v) { return text_(v, 30).replace(/[<>]/g, ''); }
 
 function deleteChat_(chatId) {
   if (!chatId) return 0;
@@ -146,7 +162,7 @@ function append_(chatId, from, name, text) {
   try {
     const sh = sheet_();
     const now = new Date();
-    sh.appendRow([now, chatId, from, safe_(name), safe_(text), from === 'admin' ? 'yes' : '']);
+    sh.appendRow([now, chatId, from, safe_(name), safe_(text), from === 'visitor' ? '' : 'yes']);
     SpreadsheetApp.flush();
     return now.getTime();            // the time (in ms) is the message number (n), so deleting rows never mixes them up
   } finally { lock.releaseLock(); }

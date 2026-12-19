@@ -53,6 +53,14 @@
   .field{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:1rem;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
   .field:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft)}
   .login .field{margin-bottom:12px}
+  .pw-wrap{position:relative}
+  .pw-wrap .field{padding-right:48px}
+  .eye{position:absolute;right:6px;top:6px;width:38px;height:38px;border:0;border-radius:10px;background:none;color:#94a3b8;cursor:pointer;display:grid;place-items:center}
+  .eye:hover{background:var(--slate-bg);color:var(--navy)}
+  .eye svg{width:20px;height:20px}
+  .eye .shut{display:none}
+  .eye.on .open{display:none}
+  .eye.on .shut{display:block}
   .login .btn{width:100%;padding:12px}
   .msg{min-height:1.3em;font-size:.86rem;color:var(--red);margin-top:12px}
   .demo{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:12px;padding:9px 13px;font-size:.82rem;margin-bottom:16px;text-align:left}
@@ -263,6 +271,13 @@
   .bub.v{align-self:flex-start;background:#fff;border-bottom-left-radius:5px;box-shadow:0 1px 2px rgba(10,25,47,.08)}
   .bub.a{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:5px}
   .bub.a .tm{text-align:right}
+  .bub .by{display:block;font-size:.7rem;font-weight:700;color:var(--gold);margin-bottom:2px}
+  .join-line{align-self:center;font-size:.74rem;color:#64748b;background:#fff;border:1px solid #e8ecf3;border-radius:999px;padding:3px 12px}
+  .join-line::before{content:"🟢 "}
+  .staff{display:flex;align-items:center;gap:8px;font-size:.84rem;color:var(--slate);font-weight:600}
+  .staff input{width:150px;padding:8px 12px;font-size:.88rem;border-radius:10px}
+  .staff input.need{border-color:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.15)}
+  @media (max-width:760px){ .staff{flex:1 1 100%} .staff input{flex:1;width:auto} }
   .reply{display:flex;gap:10px;padding:10px 12px;background:#fff;border-top:1px solid #e8ecf3}
   .reply textarea{flex:1;resize:none;height:44px;box-sizing:border-box;border:1px solid #e1e6ef;border-radius:22px;padding:11px 16px;font:inherit;font-size:.9rem}
   .reply textarea:focus{outline:none;border-color:var(--gold)}
@@ -317,7 +332,13 @@
     <h1>🔒 ទំព័រ Admin</h1>
     <p>សម្រាប់តែអ្នកគ្រប់គ្រងប៉ុណ្ណោះ</p>
     <div class="demo hidden" id="demoNote">⚠️ របៀបសាកល្បង: មិនទាន់ភ្ជាប់ ADMIN_API ទេ ទិន្នន័យខាងក្រោមជាឧទាហរណ៍។ វាយលេខសម្ងាត់អ្វីក៏បាន។</div>
-    <input class="field" type="password" id="pw" placeholder="លេខសម្ងាត់" autocomplete="current-password" required>
+    <div class="pw-wrap">
+      <input class="field" type="password" id="pw" placeholder="លេខសម្ងាត់" autocomplete="current-password" required>
+      <button class="eye" id="pwEye" type="button" aria-label="បង្ហាញលេខសម្ងាត់" aria-pressed="false">
+        <svg class="open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg class="shut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3 3.9M6.6 6.6A17.3 17.3 0 0 0 2 12s3.6 7 10 7a10.4 10.4 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/></svg>
+      </button>
+    </div>
     <button class="btn btn-gold" id="loginBtn" type="submit">ចូល</button>
     <div class="msg" id="loginMsg"></div>
   </form>
@@ -357,7 +378,7 @@
     <div class="panel chat-panel">
       <div class="toolbar">
         <h2 id="chatTitle">💬 ឆាតពីអ្នកចូលមើល</h2>
-        <div class="sp" style="flex:1"></div>
+        <label class="staff">👤 ឈ្មោះអ្នក: <input class="field" id="staffName" maxlength="30" placeholder="ឧ. ដារា" autocomplete="nickname"></label>
         <button class="btn btn-line" id="chatReload" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg><span>ទាញថ្មី</span>
         </button>
@@ -446,12 +467,21 @@
     try {
       const d = await load($('#pw').value);
       if (!d.ok) throw new Error(ERRORS[d.error] || 'មានបញ្ហា: ' + d.error);
-      password = $('#pw').value; $('#pw').value = '';
+      password = $('#pw').value; $('#pw').value = ''; $('#pw').type = 'password'; $('#pwEye').classList.remove('on');
       try { sessionStorage.setItem('mroAdmin', password); } catch {}    // stays only until this tab is closed
       show(d);
     } catch (err) {
       $('#loginMsg').textContent = err.message.includes('fetch') ? 'ភ្ជាប់មិនបាន។ សូមពិនិត្យ internet។' : err.message;
     } finally { btn.disabled = false; btn.textContent = 'ចូល'; }
+  });
+
+  // eye button: show / hide the password
+  $('#pwEye').addEventListener('click', () => {
+    const f = $('#pw'), show = f.type === 'password';
+    f.type = show ? 'text' : 'password';
+    $('#pwEye').classList.toggle('on', show); $('#pwEye').setAttribute('aria-pressed', show);
+    $('#pwEye').setAttribute('aria-label', show ? 'លាក់លេខសម្ងាត់' : 'បង្ហាញលេខសម្ងាត់');
+    f.focus();
   });
 
   $('#logout').addEventListener('click', () => {
@@ -687,16 +717,18 @@
   const demoChats = {
     k8Tq2LmXv9RbWc4NzP7sYd: [{ n: 1, from: 'visitor', name: 'សុខ ដារា', text: 'សួស្តី តើចុះឈ្មោះសមាជិកយ៉ាងម៉េច?', at: today() + ' 09:12' }],
     Hn3Jf6Gw2KpQe8RtVb5Mxa: [{ n: 2, from: 'visitor', name: 'ភ្ញៀវ', text: 'លិខិតសុំច្បាប់ ប្រពន្ធខ្ញុំមិនព្រមចុះហត្ថលេខា 😂', at: today() + ' 08:40' },
-                             { n: 3, from: 'admin', name: 'MRO', text: 'សូមព្យាយាមម្តងទៀតពេលគាត់សប្បាយចិត្ត 🙏', at: today() + ' 08:45' }]
+                             { n: 3, from: 'admin', name: 'សុភា', text: 'សូមព្យាយាមម្តងទៀតពេលគាត់សប្បាយចិត្ត 🙏', at: today() + ' 08:45' }]
   };
   async function chatCall(body) {
     if (!CHAT_API) {
       await new Promise(r => setTimeout(r, 200));
-      if (body.action === 'inbox') return { ok: true, chats: Object.entries(demoChats).map(([id, m]) => ({ chatId: id, name: m[0].name, last: m[m.length - 1].text, lastAt: m[m.length - 1].at,
-        lastFrom: m[m.length - 1].from, unread: m.filter(x => x.from === 'visitor' && !x.read).length, count: m.length })) };
+      if (body.action === 'inbox') return { ok: true, chats: Object.entries(demoChats).map(([id, all]) => { const m = all.filter(x => x.from !== 'system'), l = m[m.length - 1];
+        return { chatId: id, name: m[0].name, last: l.text, lastAt: l.at, lastFrom: l.from, staff: l.from === 'admin' ? l.name : '', unread: m.filter(x => x.from === 'visitor' && !x.read).length, count: m.length }; }) };
       const m = demoChats[body.chatId] || [];
+      if ((body.action === 'open' || body.action === 'reply') && body.staff && !m.some(x => x.from === 'system' && x.name === body.staff))
+        m.push({ n: Date.now() - 1, from: 'system', name: body.staff, text: 'joined', at: '' });
       if (body.action === 'delete') { delete demoChats[body.chatId]; return { ok: true, deleted: 1 }; }
-      if (body.action === 'reply') m.push({ n: Date.now(), from: 'admin', name: 'MRO', text: body.text, at: today() + ' ' + new Date().toTimeString().slice(0, 5) });
+      if (body.action === 'reply') m.push({ n: Date.now(), from: 'admin', name: body.staff || 'MRO', text: body.text, at: today() + ' ' + new Date().toTimeString().slice(0, 5) });
       m.forEach(x => x.read = true);
       return { ok: true, messages: m };
     }
@@ -719,7 +751,7 @@
     $('#inbox').innerHTML = chats.length ? chats.map(c => `<button type="button" class="${c.chatId === chatOpen ? 'on' : ''}" data-id="${esc(c.chatId)}">
         <span class="av">${esc((c.name || '?').trim().charAt(0) || '?')}</span>
         <span class="mid"><span class="nm">${esc(c.name)}<small>${esc(String(c.lastAt).slice(5))}</small></span>
-        <span class="last">${c.lastFrom === 'admin' ? '✓ អ្នក: ' : ''}${esc(c.last)}</span></span>
+        <span class="last">${c.lastFrom === 'admin' ? '✓ ' + esc(c.staff || 'MRO') + ': ' : ''}${esc(c.last)}</span></span>
         ${c.unread ? '<span class="un">' + c.unread + '</span>' : ''}</button>`).join('')
       : '<div class="none">📭 មិនទាន់មានឆាតទេ</div>';
   }
@@ -730,7 +762,7 @@
     $('#replyForm').classList.remove('hidden'); $('#chatDel').classList.remove('hidden');
     renderInbox();
     try {
-      const d = await chatCall({ action: 'open', chatId: id });
+      const d = await chatCall({ action: 'open', chatId: id, staff: staffName() });
       if (!d.ok) throw new Error(ERRORS[d.error] || d.error);
       renderConvo(d.messages);
       c.unread = 0; renderInbox();
@@ -738,7 +770,9 @@
   }
   function renderConvo(msgs) {
     const b = $('#convoBody');
-    b.innerHTML = msgs.map(m => `<div class="bub ${m.from === 'admin' ? 'a' : 'v'}">${esc(m.text)}<span class="tm">${esc(m.at)}</span></div>`).join('') || '<div class="empty">—</div>';
+    b.innerHTML = msgs.map(m => m.from === 'system'
+      ? `<div class="join-line">${esc(m.name)} បានចូលមកជួយ</div>`
+      : `<div class="bub ${m.from === 'admin' ? 'a' : 'v'}">${m.from === 'admin' ? '<span class="by">' + esc(m.name || 'MRO') + '</span>' : ''}${esc(m.text)}<span class="tm">${esc(m.at)}</span></div>`).join('') || '<div class="empty">—</div>';
     b.scrollTop = b.scrollHeight;
   }
   $('#inbox').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) openChat(b.dataset.id); });
@@ -764,15 +798,20 @@
   $('#replyForm').addEventListener('submit', async e => {
     e.preventDefault();
     const t = $('#replyText').value.trim(); if (!t || !chatOpen) return;
+    if (!staffName()) { const f = $('#staffName'); f.classList.add('need'); f.focus(); alert('សូមសរសេរឈ្មោះរបស់អ្នកសិន (👤 ឈ្មោះអ្នក) ដើម្បីឲ្យភ្ញៀវដឹងថានរណាកំពុងជួយ'); return; }
     const btn = $('#replyBtn'); btn.disabled = true;
     try {
-      const d = await chatCall({ action: 'reply', chatId: chatOpen, text: t });
+      const d = await chatCall({ action: 'reply', chatId: chatOpen, text: t, staff: staffName() });
       if (!d.ok) throw new Error(ERRORS[d.error] || d.error);
       $('#replyText').value = '';
       await loadInbox(); await openChat(chatOpen);
     } catch (err) { alert('ផ្ញើមិនបាន: ' + err.message); }
     finally { btn.disabled = false; $('#replyText').focus(); }
   });
+  // each team member writes their name once; it stays in this browser
+  const staffName = () => $('#staffName').value.trim();
+  try { $('#staffName').value = localStorage.getItem('mroStaffName') || ''; } catch {}
+  $('#staffName').addEventListener('input', e => { e.target.classList.remove('need'); try { localStorage.setItem('mroStaffName', staffName()); } catch {} });
   function startChat() {
     loadInbox();
     clearInterval(chatTimer);

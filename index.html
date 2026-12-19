@@ -651,6 +651,12 @@
   .msg.them{align-self:flex-start}
   .msg.them img{width:28px;height:28px;border-radius:50%;background:#fff;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.12)}
   .msg.them .b{background:#fff;color:#1d2433;border-bottom-left-radius:6px;box-shadow:0 1px 2px rgba(15,44,89,.08)}
+  .msg .who{font-size:.72rem;color:#64748b;margin:0 0 3px 4px;font-weight:600}
+  .msg.them .ini{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--navy);color:var(--gold);
+    font-weight:700;font-size:.8rem;box-shadow:0 0 0 2px #fff,0 1px 3px rgba(0,0,0,.15)}
+  .chat-join{align-self:center;display:flex;align-items:center;gap:6px;font-size:.74rem;color:#64748b;background:#fff;border:1px solid #e8ecf3;border-radius:999px;padding:3px 12px;margin:4px 0}
+  .chat-join::before{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e}
+  .chat-seen{align-self:flex-end;font-size:.7rem;color:#64748b;margin:-4px 4px 0}
   .msg.me{align-self:flex-end;flex-direction:row-reverse}
   .msg.me .b{background:var(--navy);color:#fff;border-bottom-right-radius:6px}
   .msg.me .tm{text-align:right}
@@ -2344,7 +2350,7 @@
 <div class="chat-box" id="chatBox" role="dialog" aria-label="Online Support" aria-hidden="true">
   <div class="chat-head">
     <img src="logo-web.png?v=3" alt="">
-    <div><div class="t">អង្គការសិទ្ធិបុរស — Online Support</div><div class="s">យើងនឹងឆ្លើយតបឆាប់ៗ</div></div>
+    <div><div class="t">អង្គការសិទ្ធិបុរស — Online Support</div><div class="s" id="chatStatus">យើងនឹងឆ្លើយតបឆាប់ៗ</div></div>
     <button class="close" id="chatClose" type="button" aria-label="បិទ">✕</button>
   </div>
   <div class="chat-body" id="chatBody" aria-live="polite"></div>
@@ -2363,7 +2369,7 @@
    CHAT_API empty = demo mode (messages stay in this browser, with a test answer). */
 (() => {
   // true = chat bubble shows on the website, false = chat is switched off (hidden)
-  const CHAT_ON = false;
+  const CHAT_ON = true;
   if (!CHAT_ON) { ['chatFab', 'chatBox', 'chatTip'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); }); return; }
   const CHAT_API = 'https://script.google.com/macros/s/AKfycbxfly_4hbxYRQsMOKuoskzpM4vmNOjst32nangEsbi1F3cP1n7LGw4CQ9756h-mNeNX/exec';
   const $ = s => document.querySelector(s);
@@ -2378,15 +2384,21 @@
   if (!/^[A-Za-z0-9]{20,40}$/.test(chatId)) { chatId = ''; store.set('mroChatMsgs', []); }   // old 18-letter ids were refused by chat-db.gs
   let msgs = store.get('mroChatMsgs', []);            // [{n, from:'visitor'|'admin', text, at}]
   let seen = store.get('mroChatSeen', 0);             // newest admin message the visitor has seen
+  let teamSeen = false;                               // the team has read the visitor's last message
   let open = false, timer = null, busy = false;
   const GREETING = 'សួស្តី 👋 តើយើងអាចជួយអ្វីបានខ្លះ? សូមសរសេរសាររបស់អ្នកខាងក្រោម ហើយក្រុមការងារនឹងឆ្លើយតបក្នុងពេលឆាប់ៗ។';
   const time = at => { const d = at ? new Date(String(at).replace(' ', 'T')) : new Date(); return isNaN(d) ? '' : d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
 
-  function bubble(from, txt, at, cls = '') {
+  // name = the team member who answered (shown above the bubble, like Facebook)
+  function bubble(from, txt, at, cls = '', name = '') {
     const row = document.createElement('div');
     row.className = 'msg ' + (from === 'visitor' ? 'me' : 'them') + (cls ? ' ' + cls : '');
-    if (from !== 'visitor') { const im = document.createElement('img'); im.src = 'logo-web.png?v=3'; im.alt = ''; row.appendChild(im); }
+    if (from !== 'visitor') {
+      if (name && name !== 'MRO') { const ini = document.createElement('span'); ini.className = 'ini'; ini.textContent = name.trim().charAt(0); row.appendChild(ini); }
+      else { const im = document.createElement('img'); im.src = 'logo-web.png?v=3'; im.alt = ''; row.appendChild(im); }
+    }
     const wrap = document.createElement('div');
+    if (from !== 'visitor' && name) { const w = document.createElement('div'); w.className = 'who'; w.textContent = name + ' · ក្រុមការងារ MRO'; wrap.appendChild(w); }
     const b = document.createElement('div'); b.className = 'b'; b.textContent = txt;       // textContent: never runs as HTML
     const tm = document.createElement('div'); tm.className = 'tm'; tm.textContent = time(at);
     wrap.append(b, tm); row.appendChild(wrap);
@@ -2396,7 +2408,15 @@
     body.innerHTML = '';
     const day = document.createElement('div'); day.className = 'chat-day'; day.textContent = 'ថ្ងៃនេះ'; body.appendChild(day);
     body.appendChild(bubble('admin', GREETING, msgs.length ? msgs[0].at : ''));
-    msgs.forEach(m => body.appendChild(bubble(m.from, m.text, m.at)));
+    msgs.forEach(m => {
+      if (m.from === 'system') {                     // "<name> joined"
+        const j = document.createElement('div'); j.className = 'chat-join'; j.textContent = (m.name || 'ក្រុមការងារ') + ' បានចូលមកជួយអ្នក'; body.appendChild(j);
+      } else body.appendChild(bubble(m.from, m.text, m.at, '', m.from === 'admin' ? m.name : ''));
+    });
+    const lastMsg = msgs.filter(m => m.from !== 'system').pop();
+    if (teamSeen && lastMsg && lastMsg.from === 'visitor') { const sn = document.createElement('div'); sn.className = 'chat-seen'; sn.textContent = '✓ បានឃើញ'; body.appendChild(sn); }
+    const staff = msgs.filter(m => m.from !== 'visitor' && m.name && m.name !== 'MRO').pop();
+    $('#chatStatus').textContent = staff ? staff.name + ' កំពុងជួយអ្នក' : 'យើងនឹងឆ្លើយតបឆាប់ៗ';
     body.scrollTop = body.scrollHeight;
     nameRow.classList.toggle('hidden', msgs.some(m => m.from === 'visitor'));
   }
@@ -2448,8 +2468,9 @@
       store.set('mroChatMsgs', msgs.slice(-200));
       row.classList.remove('wait');
       nameRow.classList.add('hidden');
-      if (!CHAT_API) setTimeout(() => {           // demo answer
-        msgs.push({ n: Date.now(), from: 'admin', text: '(របៀបសាកល្បង) អរគុណ! យើងបានទទួលសាររបស់អ្នកហើយ 🙏', at: '' });
+      if (!CHAT_API) setTimeout(() => {           // demo answer from a team member
+        if (!msgs.some(m => m.from === 'system')) msgs.push({ n: Date.now() - 1, from: 'system', name: 'ដារា', text: 'joined', at: '' });
+        msgs.push({ n: Date.now(), from: 'admin', name: 'ដារា', text: '(របៀបសាកល្បង) អរគុណ! យើងបានទទួលសាររបស់អ្នកហើយ 🙏', at: '' });
         store.set('mroChatMsgs', msgs.slice(-200)); if (open) { render(); markSeen(); } else updateBadge();
       }, 1200);
       schedule();
@@ -2467,10 +2488,11 @@
     try {
       const res = await fetch(CHAT_API + '?chat=' + encodeURIComponent(chatId) + '&after=' + after);
       const d = await res.json();
-      if (!d.ok || !d.messages.length) return;
+      if (!d.ok) return;
+      const seenChanged = !!d.seen !== teamSeen; teamSeen = !!d.seen;
       const have = new Set(msgs.map(m => m.n));
-      const fresh = d.messages.filter(m => !have.has(m.n));
-      if (!fresh.length) return;
+      const fresh = (d.messages || []).filter(m => !have.has(m.n));
+      if (!fresh.length) { if (seenChanged && open) render(); return; }
       msgs = msgs.concat(fresh).sort((a, b) => a.n - b.n);
       store.set('mroChatMsgs', msgs.slice(-200));
       if (open) { render(); markSeen(); } else updateBadge();
@@ -2495,5 +2517,6 @@
   updateBadge(); schedule(); if (chatId) poll();
 })();
 </script>
+
 </body>
 </html>
