@@ -618,6 +618,17 @@
   .chat-fab .x{display:none;font-size:1.5rem;line-height:1}
   body.chat-open .chat-fab svg{display:none}
   body.chat-open .chat-fab .x{display:block}
+  .chat-tip{position:fixed;right:18px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:80;max-width:270px;display:flex;align-items:flex-start;gap:8px;
+    background:#fff;color:#1d2433;border-radius:16px;padding:12px 34px 12px 14px;box-shadow:0 12px 30px rgba(15,44,89,.22);border:1px solid #eef1f5;
+    font:600 .9rem/1.5 'Kantumruy Pro','Poppins',sans-serif;cursor:pointer;opacity:0;transform:translateY(10px) scale(.96);pointer-events:none;transition:opacity .3s,transform .3s}
+  .chat-tip.show{opacity:1;transform:none;pointer-events:auto}
+  .chat-tip::after{content:"";position:absolute;right:24px;bottom:-7px;width:14px;height:14px;background:#fff;transform:rotate(45deg);border-right:1px solid #eef1f5;border-bottom:1px solid #eef1f5}
+  .chat-tip .wave{font-size:1.15rem;line-height:1.3;display:inline-block;animation:chatWave 1.6s ease-in-out 2}
+  .chat-tip .x2{position:absolute;top:6px;right:6px;width:24px;height:24px;border:0;border-radius:50%;background:none;color:#94a3b8;font-size:.9rem;cursor:pointer}
+  .chat-tip .x2:hover{background:#f1f4f9;color:#1d2433}
+  body.chat-open .chat-tip{display:none}
+  @keyframes chatWave{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(18deg)}40%,80%{transform:rotate(-10deg)}}
+  @media (prefers-reduced-motion:reduce){ .chat-tip .wave{animation:none} }
   .chat-badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e53935;color:#fff;
     font:700 .75rem/22px 'Poppins',sans-serif;border:2px solid #fff;display:none}
   .chat-badge.on{display:block;animation:chatPop .3s ease}
@@ -2329,6 +2340,7 @@
   <span class="x" aria-hidden="true">✕</span>
   <span class="chat-badge" id="chatBadge">1</span>
 </button>
+<div class="chat-tip" id="chatTip" role="button" tabindex="0"><span class="wave" aria-hidden="true">👋</span><span>ត្រូវការជំនួយ? ចុចទីនេះដើម្បីឆាតជាមួយយើង</span><button class="x2" id="chatTipX" type="button" aria-label="បិទ">✕</button></div>
 <div class="chat-box" id="chatBox" role="dialog" aria-label="Online Support" aria-hidden="true">
   <div class="chat-head">
     <img src="logo-web.png?v=3" alt="">
@@ -2467,6 +2479,15 @@
     timer = setInterval(poll, open ? 5000 : 45000);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+
+  // the 'need help?' popup: shows 3 s after the page opens, until the visitor closes it or opens the chat (once per visit)
+  const tip = $('#chatTip');
+  const hideTip = () => { tip.classList.remove('show'); try { sessionStorage.setItem('mroChatTip', '1'); } catch {} };
+  tip.addEventListener('click', e => { if (e.target.closest('#chatTipX')) { e.stopPropagation(); hideTip(); return; } hideTip(); setOpen(true); });
+  tip.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === tip) { hideTip(); setOpen(true); } });
+  fab.addEventListener('click', hideTip);
+  let tipSeen = false; try { tipSeen = !!sessionStorage.getItem('mroChatTip'); } catch {}
+  if (!tipSeen && !msgs.length) setTimeout(() => { if (!open) tip.classList.add('show'); }, 3000);
 
   updateBadge(); schedule(); if (chatId) poll();
 })();
